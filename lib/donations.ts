@@ -113,27 +113,28 @@ export async function attachCustomData(
       const base = process.env.NEXT_PUBLIC_BASE_URL || 'https://www.kafool.com'
       const slug = (c as { slug?: string })?.slug || ''
       const { data: don } = await supabase
-        .from('donations').select('donor_name, group_id, amount, payment_type, monthly_amount, installments').eq('id', args.donationId).maybeSingle()
-      const d = don as { donor_name?: string; group_id?: string | null; amount?: number; payment_type?: string; monthly_amount?: number | null; installments?: number | null } | null
+        .from('donations').select('donor_name, donor_phone, group_id, amount, payment_type, monthly_amount, installments, custom_data').eq('id', args.donationId).maybeSingle()
+      const d = don as { donor_name?: string; donor_phone?: string | null; group_id?: string | null; amount?: number; payment_type?: string; monthly_amount?: number | null; installments?: number | null; custom_data?: Record<string, unknown> | null } | null
+      const anonymous = String(d?.custom_data?.anonymous ?? '') === 'true'
       let link = `${base}/${slug}`
 
       const groupId = d?.group_id
-      type Grp = { name?: string; slug?: string; manager_phone?: string; goal_amount?: number | null }
+      type Grp = { name?: string; slug?: string; manager_name?: string | null; manager_phone?: string; goal_amount?: number | null }
       let grp: Grp | null = null
-      let group: { name: string; raised: number; goal: number } | null = null
+      let group: { name: string; managerName: string | null; raised: number; goal: number } | null = null
       if (groupId) {
-        const { data } = await supabase.from('groups').select('name, slug, manager_phone, goal_amount').eq('id', groupId).maybeSingle()
+        const { data } = await supabase.from('groups').select('name, slug, manager_name, manager_phone, goal_amount').eq('id', groupId).maybeSingle()
         grp = data as Grp | null
         // Donations through an ambassador: share the ambassador's page, so the
         // friends' donations count toward the same ambassador.
         if (grp?.slug) link = `${base}/${slug}/${grp.slug}`
         const { data: gd } = await supabase.from('donations').select('amount').eq('group_id', groupId).eq('payment_status', 'completed')
         const raised = Math.round(((gd as { amount: number | null }[] | null) || []).reduce((s, x) => s + (Number(x.amount) || 0), 0))
-        group = { name: grp?.name || '', raised, goal: Math.round(Number(grp?.goal_amount) || 0) }
+        group = { name: grp?.name || '', managerName: grp?.manager_name || null, raised, goal: Math.round(Number(grp?.goal_amount) || 0) }
       }
 
       const msgs = buildDonationMessages(waMessages, {
-        donorName: d?.donor_name || '', campaignTitle, link, group,
+        donorName: d?.donor_name || '', donorPhone: d?.donor_phone || args.phone, anonymous, campaignTitle, link, group,
         amount: amountText({ total: Number(d?.amount) || args.amount, paymentType: d?.payment_type, monthly: d?.monthly_amount, installments: d?.installments }),
       })
       // Donor thank-you (chosen template + optional media). Skipped when a Meta

@@ -23,6 +23,7 @@ export async function POST(req: NextRequest) {
   const b = await req.json().catch(() => ({})) as {
     donorPhone?: string; ambassadorPhone?: string; donorName?: string
     monthly?: number; months?: number; campaignSlug?: string; imageUrl?: string; kind?: 'one_time' | 'hok'
+    ambassadorName?: string; anonymous?: boolean
   }
   const hok = b.kind === 'hok'
   const donorPhone = String(b.donorPhone || '').trim()
@@ -46,9 +47,10 @@ export async function POST(req: NextRequest) {
   const base = process.env.NEXT_PUBLIC_BASE_URL || 'https://www.kafool.com'
   const total = hok && months > 0 ? monthly * months : monthly
   const msgs = buildDonationMessages(messages, {
-    donorName: String(b.donorName || 'ישראל ישראלי'), campaignTitle: c.title || '', link: `${base}/${c.slug}`,
+    donorName: String(b.donorName || 'ישראל ישראלי'), donorPhone, anonymous: !!b.anonymous,
+    campaignTitle: c.title || '', link: `${base}/${c.slug}`,
     amount: hok ? amountText({ total, paymentType: 'hok', monthly, installments: months }) : amountText({ total }),
-    group: { name: 'קבוצת ההדגמה', raised: 6000, goal: 10000 },
+    group: { name: 'קבוצת ההדגמה', managerName: String(b.ambassadorName || '').trim() || null, raised: 6000, goal: 10000 },
   })
   const image = String(b.imageUrl || '').trim() || msgs.share.media_url
 

@@ -36,7 +36,7 @@ export default function WhatsAppClient() {
   const [testing, setTesting] = useState(false)
   const [testMsg, setTestMsg] = useState<{ ok: boolean; msg: string } | null>(null)
   // full sample: donor thank-you → share (with image) → ambassador
-  const [demo, setDemo] = useState({ kind: 'hok' as 'one_time' | 'hok', donorPhone: '', ambassadorPhone: '', donorName: '', monthly: '350', months: '12', campaignSlug: 'einav', imageUrl: 'https://www.kafool.com/marketing/einav.jpg' })
+  const [demo, setDemo] = useState({ kind: 'hok' as 'one_time' | 'hok', anonymous: false, donorPhone: '', ambassadorPhone: '', ambassadorName: '', donorName: '', monthly: '350', months: '12', campaignSlug: 'einav', imageUrl: 'https://www.kafool.com/marketing/einav.jpg' })
   const [demoBusy, setDemoBusy] = useState(false)
   const [demoMsg, setDemoMsg] = useState<{ ok: boolean; msg: string } | null>(null)
 
@@ -197,6 +197,7 @@ export default function WhatsAppClient() {
             ['donorPhone', 'טלפון התורם', '0501234567', 'ltr'],
             ['ambassadorPhone', 'טלפון השגריר', '0501234567', 'ltr'],
             ['donorName', 'שם התורם', 'ישראל ישראלי', 'rtl'],
+            ['ambassadorName', 'שם השגריר', 'הרב משה כהן', 'rtl'],
             ['campaignSlug', 'קמפיין (כתובת)', 'einav', 'ltr'],
             ['monthly', demo.kind === 'hok' ? 'סכום לחודש (₪)' : 'סכום התרומה (₪)', '350', 'ltr'],
             ...(demo.kind === 'hok' ? [['months', 'מספר חודשים (0 = ללא הגבלה)', '12', 'ltr'] as const] : []),
@@ -211,6 +212,10 @@ export default function WhatsAppClient() {
             <input value={demo.imageUrl} onChange={e => setDemo(d => ({ ...d, imageUrl: e.target.value }))} dir="ltr" className={field} />
           </div>
         </div>
+        <label className="mt-3 flex items-center gap-2 min-h-11 text-sm text-gray-700 cursor-pointer">
+          <input type="checkbox" checked={demo.anonymous} onChange={e => setDemo(d => ({ ...d, anonymous: e.target.checked }))} className="w-5 h-5 accent-emerald-600" />
+          תורם אנונימי (השגריר לא יקבל את השם והטלפון)
+        </label>
         {Number(demo.monthly) > 0 && (
           <p className="text-xs text-gray-500 mt-2">
             {demo.kind === 'one_time' || Number(demo.months) === 1

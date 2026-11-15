@@ -19,6 +19,7 @@ export function renderTemplate(template: string, vars: Record<string, string>): 
     'הקדשה': 'dedication', 'טלפון': 'phone', 'donor_phone': 'phone',
     'קישור': 'link', 'קבוצה': 'group', 'סיבה': 'reason',
     'נאסף': 'raised', 'יעד': 'goal', 'נשאר': 'remaining', 'התקדמות': 'progress',
+    'שגריר': 'ambassador', 'תודה לתורם': 'thank_hint',
   }
   return template.replace(/\{\{?\s*([^{}]+?)\s*\}\}?/g, (_m, raw) => {
     const key = String(raw).trim()
