@@ -213,6 +213,7 @@ export default async function ThanksPage({
       phone: (sp.dp || '').trim(),
       donorName: (sp.dn || '').trim() || null,
       amount: (Number(sp.total ?? sp.Sum ?? 0)) / 100,
+      reason: sp.errorText || sp.errorDescription || sp.ErrorText || sp.message || null,
     }).catch(() => {})
   }
 

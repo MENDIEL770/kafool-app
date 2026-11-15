@@ -4,11 +4,10 @@ import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { getClientOrgId } from '@/lib/tenancy-client'
 import { uploadImage } from '@/lib/image-client'
-import { MESSAGE_PRESETS, type WaMsgCategory, type WaMessages } from '@/lib/whatsapp-messages'
-import { Check, Upload, X, MessageSquareText } from 'lucide-react'
+import { MESSAGE_PRESETS, isCustomText, type WaMsgCategory, type WaMessages } from '@/lib/whatsapp-messages'
+import { Check, Upload, X, MessageSquareText, Shuffle } from 'lucide-react'
 
 const CATEGORIES = Object.keys(MESSAGE_PRESETS) as WaMsgCategory[]
-const VARS = ['{{שם}}', '{{סכום}}', '{{קמפיין}}', '{{קבוצה}}', '{{קישור}}']
 
 export default function WaMessagesEditor() {
   const supabase = createClient()
@@ -82,15 +81,19 @@ export default function WaMessagesEditor() {
         <MessageSquareText className="w-5 h-5 text-emerald-600" />
         <h2 className="font-bold text-gray-800">נוסחי ההודעות</h2>
       </div>
-      <p className="text-xs text-gray-400 -mt-3">בחרו נוסח לכל סוג הודעה, ערכו כרצונכם, וצרפו קובץ (אופציונלי). משתנים זמינים: {VARS.join(' ')}</p>
+      <p className="text-xs text-gray-400 -mt-3">כל עוד הנוסח הוא אחד מהמוכנים, המערכת מחליפה ביניהם אוטומטית בכל שליחה. כתבתם נוסח משלכם? הוא יישלח תמיד כפי שכתבתם. אפשר לצרף תמונה (אופציונלי).</p>
 
       {CATEGORIES.map(c => {
         const preset = MESSAGE_PRESETS[c]
+        const custom = isCustomText(c, msgs[c].text)
         return (
           <div key={c} className="rounded-2xl border border-gray-100 p-4 space-y-2.5">
             <div>
               <div className="font-semibold text-gray-800 text-sm">{preset.label}</div>
               <div className="text-[11px] text-gray-400">{preset.hint}</div>
+              <div className={`mt-1 inline-flex items-center gap-1 text-[11px] font-semibold ${custom ? 'text-blue-600' : 'text-emerald-600'}`}>
+                {custom ? 'נוסח אישי — יישלח תמיד כפי שכתבתם' : <><Shuffle className="w-3 h-3" /> מתחלף אוטומטית בין {preset.variants.length} הנוסחים</>}
+              </div>
             </div>
             <div className="flex flex-wrap gap-1.5">
               {preset.variants.map((v, i) => (
@@ -103,7 +106,7 @@ export default function WaMessagesEditor() {
             <textarea value={msgs[c].text} onChange={e => set(c, { text: e.target.value })} rows={3}
               className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-emerald-400 whitespace-pre-wrap" />
             <div className="flex flex-wrap gap-1.5">
-              {VARS.map(v => (
+              {preset.vars.map(v => (
                 <button key={v} type="button" onClick={() => set(c, { text: (msgs[c].text + ' ' + v).trim() })}
                   className="text-[11px] font-mono rounded-lg px-2 py-0.5 bg-gray-100 text-gray-500 hover:bg-gray-200">{v}</button>
               ))}

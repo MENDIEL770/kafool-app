@@ -1,108 +1,164 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { MessageCircle, CheckCircle2, XCircle, Check, SlidersHorizontal } from 'lucide-react'
+import { MessageCircle, CheckCircle2, XCircle, Send, RefreshCw, Settings2, Loader2 } from 'lucide-react'
 
-export default function WhatsAppClient({ partner }: { partner: boolean }) {
-  // Platform pricing / idle settings + global on/off
-  const [rate, setRate] = useState('')
-  const [idleDays, setIdleDays] = useState('')
+type Status = {
+  provider: string | null
+  state: string
+  number: string
+  webhookToken: boolean
+  sms: boolean
+  week: { sent: number; failed: number; sms: number }
+}
+
+// GreenAPI stateInstance → Hebrew label + whether it can send.
+const STATE: Record<string, { label: string; ok: boolean }> = {
+  authorized: { label: 'מחובר ושולח', ok: true },
+  notAuthorized: { label: 'לא מחובר — צריך לסרוק QR ב-Green API', ok: false },
+  blocked: { label: 'המספר חסום בוואטסאפ', ok: false },
+  suspended: { label: 'הגבלה זמנית מוואטסאפ', ok: false },
+  yellowCard: { label: 'הגבלה זמנית מוואטסאפ', ok: false },
+  starting: { label: 'מופעל מחדש (עד כ-5 דקות)', ok: false },
+  sleepMode: { label: 'הטלפון כבוי', ok: false },
+  'not-configured': { label: 'לא הוגדר — חסרים פרטי Green API ב-Vercel', ok: false },
+}
+
+export default function WhatsAppClient() {
+  const [st, setSt] = useState<Status | null>(null)
+  const [loading, setLoading] = useState(true)
   const [featureOn, setFeatureOn] = useState(true)
-  const [savingCfg, setSavingCfg] = useState(false)
-  const [savedCfg, setSavedCfg] = useState(false)
-  const [togglingFeature, setTogglingFeature] = useState(false)
+  const [toggling, setToggling] = useState(false)
+  const [delay, setDelay] = useState('10')
+  const [setupBusy, setSetupBusy] = useState(false)
+  const [setupMsg, setSetupMsg] = useState<{ ok: boolean; msg: string } | null>(null)
+  const [to, setTo] = useState('')
+  const [testing, setTesting] = useState(false)
+  const [testMsg, setTestMsg] = useState<{ ok: boolean; msg: string } | null>(null)
+
+  const load = () => fetch('/api/super-admin/whatsapp/status').then(x => x.json())
+    .then(r => { if (!r.error) setSt(r) }).catch(() => {}).finally(() => setLoading(false))
+  const refresh = () => { setLoading(true); load() }
 
   useEffect(() => {
-    fetch('/api/super-admin/whatsapp/settings').then(r => r.json()).then(d => {
-      if (d && !d.error) { setRate(String(d.dailyRate)); setIdleDays(String(d.idleDeleteDays)); setFeatureOn(d.featureEnabled !== false) }
-    }).catch(() => {})
+    fetch('/api/super-admin/whatsapp/status').then(x => x.json())
+      .then(r => { if (!r.error) setSt(r) }).catch(() => {}).finally(() => setLoading(false))
+    fetch('/api/super-admin/whatsapp/settings').then(r => r.json()).then(d => { if (d && !d.error) setFeatureOn(d.featureEnabled !== false) }).catch(() => {})
   }, [])
-
-  async function postSettings(patch: { daily_rate?: number; idle_delete_days?: number; feature_enabled?: boolean }) {
-    const r = await fetch('/api/super-admin/whatsapp/settings', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ daily_rate: Number(rate), idle_delete_days: Number(idleDays), feature_enabled: featureOn, ...patch }),
-    }).then(x => x.json())
-    if (r && !r.error) { setRate(String(r.dailyRate)); setIdleDays(String(r.idleDeleteDays)); setFeatureOn(r.featureEnabled !== false) }
-    return r
-  }
 
   async function toggleFeature() {
     const next = !featureOn
-    setTogglingFeature(true); setFeatureOn(next)
-    await postSettings({ feature_enabled: next }).catch(() => setFeatureOn(!next))
-    setTogglingFeature(false)
+    setToggling(true); setFeatureOn(next)
+    try {
+      const r = await fetch('/api/super-admin/whatsapp/settings', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ feature_enabled: next }),
+      }).then(x => x.json())
+      if (r.error) setFeatureOn(!next)
+    } catch { setFeatureOn(!next) }
+    setToggling(false)
   }
 
-  async function saveCfg() {
-    setSavingCfg(true)
-    try { const r = await postSettings({}); if (r && !r.error) { setSavedCfg(true); setTimeout(() => setSavedCfg(false), 2000) } } catch { /* ignore */ }
-    setSavingCfg(false)
+  async function setup() {
+    setSetupBusy(true); setSetupMsg(null)
+    try {
+      const res = await fetch('/api/super-admin/whatsapp/status', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ delaySec: Number(delay) }),
+      })
+      const d = await res.json().catch(() => ({}))
+      setSetupMsg(res.ok ? { ok: true, msg: `הוגדר: ${d.delaySec} שניות בין הודעות, ודיווח על הודעות שלא הגיעו. המספר יופעל מחדש תוך כמה דקות.` } : { ok: false, msg: d.error || 'ההגדרה נכשלה' })
+    } catch { setSetupMsg({ ok: false, msg: 'ההגדרה נכשלה' }) }
+    setSetupBusy(false)
   }
+
+  async function sendTest() {
+    if (!to.trim()) return
+    setTesting(true); setTestMsg(null)
+    try {
+      const res = await fetch('/api/super-admin/whatsapp/test', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ to: to.trim() }),
+      })
+      const d = await res.json().catch(() => ({}))
+      setTestMsg(res.ok ? { ok: true, msg: 'נשלח! בדקו את הוואטסאפ.' } : { ok: false, msg: d.error || 'השליחה נכשלה' })
+    } catch { setTestMsg({ ok: false, msg: 'השליחה נכשלה' }) }
+    setTesting(false)
+  }
+
+  const state = st ? (STATE[st.state] || { label: st.state, ok: false }) : null
+  const card = 'bg-white rounded-2xl border border-gray-100 shadow-sm p-5'
+  const field = 'w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-emerald-400'
+  const note = (m: { ok: boolean; msg: string }) => (
+    <div className={`mt-3 text-sm rounded-xl px-3 py-2 ${m.ok ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' : 'bg-red-50 text-red-700 border border-red-100'}`}>{m.msg}</div>
+  )
 
   return (
     <div className="space-y-5" dir="rtl">
       <div>
         <h1 className="text-2xl font-black text-gray-900 flex items-center gap-2">
           <span className="w-10 h-10 rounded-2xl bg-emerald-500 text-white flex items-center justify-center"><MessageCircle className="w-5 h-5" /></span>
-          חיבור וואטסאפ
+          וואטסאפ המערכת
         </h1>
-        <p className="text-sm text-gray-400 mt-1">שליחת תודות ותזכורות בוואטסאפ לתורמים ולמנהלי קבוצות.</p>
+        <p className="text-sm text-gray-400 mt-1">כל ההודעות של כל המוסדות יוצאות ממספר אחד של כפול. תורם בלי וואטסאפ, או כשהמספר מנותק, מקבל SMS במקום.</p>
       </div>
 
-      {/* Global on/off for the whole feature */}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex items-center justify-between gap-4">
-        <div>
-          <h2 className="font-bold text-gray-900">חיבור וואטסאפ — הפעלה לכל הלקוחות</h2>
-          <p className="text-xs text-gray-400 mt-0.5">{featureOn ? 'פעיל — מנהלי הקמפיינים רואים ויכולים לחבר וואטסאפ.' : 'כבוי — האפשרות מוסתרת מכל הלקוחות.'}</p>
+      {/* Connection state of the platform number */}
+      <div className={`rounded-2xl border p-4 flex items-center justify-between gap-3 ${state?.ok ? 'bg-emerald-50 border-emerald-100' : 'bg-amber-50 border-amber-100'}`}>
+        <div className="flex items-center gap-3">
+          {loading ? <Loader2 className="w-6 h-6 animate-spin text-gray-400" /> : state?.ok ? <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0" /> : <XCircle className="w-6 h-6 text-amber-600 shrink-0" />}
+          <div>
+            <div className="font-bold text-gray-900">המספר <span dir="ltr">{st?.number || '…'}</span></div>
+            <div className="text-xs text-gray-500">{state?.label || 'בודק…'}</div>
+          </div>
         </div>
-        <button onClick={toggleFeature} disabled={togglingFeature} role="switch" aria-checked={featureOn}
+        <button onClick={refresh} className="text-gray-400 hover:text-gray-700" aria-label="רענון"><RefreshCw className="w-4 h-4" /></button>
+      </div>
+
+      {st && (
+        <div className="grid grid-cols-3 gap-3 text-center">
+          {[['נשלחו בוואטסאפ', st.week.sent], ['נכשלו', st.week.failed], ['נשלחו ב-SMS', st.week.sms]].map(([l, n]) => (
+            <div key={l as string} className={card}><div className="text-2xl font-black text-gray-900 tabular-nums">{n}</div><div className="text-[11px] text-gray-400">{l} · 7 ימים</div></div>
+          ))}
+        </div>
+      )}
+
+      {/* Global on/off */}
+      <div className={`${card} flex items-center justify-between gap-4`}>
+        <div>
+          <h2 className="font-bold text-gray-900">שליחת הודעות לכל המוסדות</h2>
+          <p className="text-xs text-gray-400 mt-0.5">{featureOn ? 'פעיל: נשלחות הודעות בכל הקמפיינים.' : 'כבוי: לא נשלח וואטסאפ וגם לא SMS גיבוי.'}</p>
+        </div>
+        <button onClick={toggleFeature} disabled={toggling} role="switch" aria-checked={featureOn}
           className={`relative w-14 h-8 rounded-full transition-colors shrink-0 disabled:opacity-50 ${featureOn ? 'bg-emerald-500' : 'bg-gray-300'}`}>
           <span className={`absolute top-1 w-6 h-6 bg-white rounded-full shadow transition-all ${featureOn ? 'left-1' : 'left-7'}`} />
         </button>
       </div>
 
-      {/* Partner integration status */}
-      <div className={`rounded-2xl border p-4 flex items-center gap-3 ${partner ? 'bg-emerald-50 border-emerald-100' : 'bg-amber-50 border-amber-100'}`}>
-        {partner ? <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0" /> : <XCircle className="w-6 h-6 text-amber-600 shrink-0" />}
-        <div>
-          <div className="font-bold text-gray-900">{partner ? 'אינטגרציית Partner מוגדרת' : 'אינטגרציית Partner לא מוגדרת'}</div>
-          <div className="text-xs text-gray-500">
-            {partner
-              ? 'כל ארגון מחבר את המספר שלו בעצמו (הגדרות → חיבור וואטסאפ → סריקת QR). אין צורך בחיבור מספר יחיד כאן.'
-              : 'הגדירו את GREENAPI_PARTNER_TOKEN ב-Vercel כדי לאפשר חיבור פר-ארגון.'}
-          </div>
+      {/* One-click GreenAPI configuration */}
+      <div className={card}>
+        <h2 className="font-bold text-gray-800 flex items-center gap-2 mb-1"><Settings2 className="w-4 h-4 text-gray-400" /> הגדרת המספר ב-Green API</h2>
+        <p className="text-xs text-gray-400 mb-3">קובע כמה שניות בין הודעה להודעה, ומחבר את הדיווח על הודעות שלא הגיעו (בשביל ה-SMS). לוחצים פעם אחת אחרי חיבור המספר.</p>
+        {!st?.webhookToken && <p className="text-xs text-amber-700 mb-3">חסר GREENAPI_WEBHOOK_TOKEN ב-Vercel.</p>}
+        {st && !st.sms && <p className="text-xs text-amber-700 mb-3">חסר YEMOT_API_KEY — גיבוי ה-SMS לא יעבוד.</p>}
+        <div className="flex items-center gap-2">
+          <label className="text-xs text-gray-500 whitespace-nowrap">שניות בין הודעות:</label>
+          <input type="number" min={1} max={300} value={delay} onChange={e => setDelay(e.target.value)} dir="ltr" className="w-20 rounded-xl border border-gray-200 px-3 py-2 text-sm" />
+          <button onClick={setup} disabled={setupBusy || !st?.webhookToken || st?.provider !== 'green'} className="bg-gray-900 text-white text-sm font-bold px-4 py-2 rounded-xl disabled:opacity-40">
+            {setupBusy ? 'מגדיר…' : 'החל הגדרות'}
+          </button>
         </div>
+        {setupMsg && note(setupMsg)}
       </div>
 
-      {/* Pricing / idle settings */}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
-        <h2 className="font-bold text-gray-800 flex items-center gap-2 mb-1"><SlidersHorizontal className="w-4 h-4 text-gray-400" /> תמחור ומחיקה אוטומטית</h2>
-        <p className="text-xs text-gray-400 mb-3">המחיר שיוצג למנהלים לכל יום שליחה, וכמה ימי חוסר-שימוש עד שמספר לא פעיל יימחק אוטומטית (כדי לא לשלם עליו).</p>
-        <div className="grid grid-cols-2 gap-3">
-          <div className="space-y-1">
-            <label className="text-xs font-semibold text-gray-600">מחיר ליום (₪)</label>
-            <input type="number" value={rate} onChange={e => setRate(e.target.value)} dir="ltr" className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-400" />
-          </div>
-          <div className="space-y-1">
-            <label className="text-xs font-semibold text-gray-600">מחיקה אוטומטית אחרי (ימי חוסר-שימוש)</label>
-            <input type="number" value={idleDays} onChange={e => setIdleDays(e.target.value)} dir="ltr" className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-400" />
-          </div>
+      {/* Test send */}
+      <div className={card}>
+        <h2 className="font-bold text-gray-800 mb-1">הודעת בדיקה</h2>
+        <p className="text-xs text-gray-400 mb-3">שולח הודעת בדיקה ממספר המערכת (בלי גיבוי SMS).</p>
+        <div className="flex gap-2">
+          <input value={to} onChange={e => setTo(e.target.value)} dir="ltr" placeholder="0501234567" className={field} />
+          <button onClick={sendTest} disabled={testing || !to.trim()} className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold px-4 py-2.5 rounded-xl disabled:opacity-50 whitespace-nowrap">
+            <Send className="w-4 h-4" /> {testing ? 'שולח…' : 'שלח בדיקה'}
+          </button>
         </div>
-        <button onClick={saveCfg} disabled={savingCfg} className="mt-3 inline-flex items-center gap-2 bg-gray-900 text-white text-sm font-bold px-4 py-2.5 rounded-xl disabled:opacity-50">
-          {savedCfg ? <><Check className="w-4 h-4" /> נשמר!</> : savingCfg ? 'שומר…' : 'שמירת הגדרות'}
-        </button>
-      </div>
-
-      {/* How it works (partner model) */}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-2">
-        <h2 className="font-bold text-gray-800">איך זה עובד</h2>
-        <ol className="text-sm text-gray-600 space-y-1.5 list-decimal pr-5">
-          <li>ה-<span className="font-mono text-xs bg-gray-100 rounded px-1">GREENAPI_PARTNER_TOKEN</span> מוגדר ב-Vercel (פעם אחת).</li>
-          <li>כל מנהל נכנס ל<span className="font-semibold">הגדרות → חיבור וואטסאפ</span>, לוחץ ״התחברות״, וסורק QR עם המספר שלו — הכל בתוך האתר.</li>
-          <li>המנהל מפעיל את השירות לכמה ימים; המערכת סופרת ימים ומחשבת עלות לפי המחיר שנקבע למעלה.</li>
-          <li>מספרים לא-בשימוש נמחקים אוטומטית (לפי ״ימי חוסר-שימוש״) כדי לא להצטבר חיוב.</li>
-        </ol>
+        {testMsg && note(testMsg)}
       </div>
     </div>
   )

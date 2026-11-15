@@ -45,7 +45,7 @@ interface Props {
   profile: Profile
   contextOrgName?: string | null   // org currently in scope (super admin may view another org)
   viewingOtherOrg?: boolean        // super admin "entered" a specific org
-  showWhatsapp?: boolean           // WhatsApp is in pilot — show its link only for allow-listed orgs
+  showWhatsapp?: boolean           // WhatsApp messages link — hidden while the super-admin switch is off
 }
 
 const DEFAULT_CAMPAIGN_KEY = 'kafool_default_campaign'
@@ -63,7 +63,7 @@ const navItems = [
 const settingsItems = [
   { href: '/team', label: 'צוות', icon: UserCog },
   { href: '/settings/kesher', label: 'חיבור לתשלום', icon: CreditCard },
-  { href: '/settings/whatsapp', label: 'חיבור וואטסאפ', icon: MessageCircle },
+  { href: '/settings/whatsapp', label: 'הודעות וואטסאפ', icon: MessageCircle },
   { href: '/settings', label: 'הגדרות', icon: Settings },
 ]
 
@@ -72,7 +72,7 @@ const superAdminItems = [
   { href: '/super-admin/orgs', label: 'ניהול ארגונים', icon: Building2 },
   { href: '/super-admin/submissions', label: 'פניות ובקשות', icon: Inbox },
   { href: '/super-admin/readiness', label: 'בדיקות מוכנות', icon: BarChart3 },
-  { href: '/super-admin/whatsapp', label: 'חיבור וואטסאפ', icon: MessageCircle },
+  { href: '/super-admin/whatsapp', label: 'וואטסאפ המערכת', icon: MessageCircle },
   { href: '/super-admin/cms', label: 'ניהול תוכן', icon: FileText },
   { href: '/super-admin/portfolio', label: 'עיצובים / תיק עבודות', icon: ImageIcon },
   { href: '/super-admin/webhooks', label: 'ניתוח וובהוקים', icon: Webhook },

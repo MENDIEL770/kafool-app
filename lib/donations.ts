@@ -1,10 +1,10 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { sendThankYouEmail, renderKaparotHtml, sendHtmlEmail } from './email'
 import { sendYemotSms } from './sms/yemot'
-import { sendWhatsAppTemplate, whatsappEnabled, type WaConfig } from './whatsapp'
-import { serviceActive, type WaService } from './whatsapp-service'
-import { queueOrSendWhatsApp } from './whatsapp-outbox'
-import { messageFor, type WaMessages } from './whatsapp-messages'
+import { sendWhatsAppTemplate, whatsappEnabled } from './whatsapp'
+import { sendWhatsAppOrSms } from './whatsapp-outbox'
+import { messageFor, progressLine, failureReason, type WaMessages } from './whatsapp-messages'
+import { getWhatsappSettings } from './whatsapp-settings'
 import { renderTemplate } from './sms/sender'
 import { syncDonationToKafoolPlus } from './kafool-plus'
 
@@ -102,46 +102,55 @@ export async function attachCustomData(
       await sendWhatsAppTemplate(args.phone, waTemplate, [campaignTitle, `₪${Math.round(args.amount)}`])
     }
 
-    // WhatsApp free-text notifications (QR provider) — a thank-you to the donor
-    // and a heads-up to the group's manager, from the ORG's own WhatsApp number
-    // (organizations.whatsapp_config), falling back to the platform env.
-    let waCfg: WaConfig | null = null
-    let waSvc: WaService | null = null
-    let waMessages: WaMessages | undefined
-    if (waAllowed && c?.org_id) {
+    // WhatsApp free-text notifications from Kafool's shared number — a thank-you
+    // to the donor and a heads-up to the group's manager (SMS fallback inside
+    // sendWhatsAppOrSms). On for every org while the super-admin switch is on.
+    if (waAllowed && c?.org_id && whatsappEnabled() && (await getWhatsappSettings(supabase)).featureEnabled) {
+      let waMessages: WaMessages | undefined
       try {
         const { data: orgWa } = await supabase.from('organizations').select('whatsapp_config').eq('id', c.org_id).maybeSingle()
-        const wc = (orgWa as { whatsapp_config?: (WaConfig & { service?: WaService; messages?: WaMessages }) } | null)?.whatsapp_config || null
-        waCfg = wc
-        waSvc = wc?.service || null
-        waMessages = wc?.messages
-      } catch { /* column not migrated yet → env fallback */ }
-    }
-    // Send only while the manager has the paid WhatsApp add-on switched ON.
-    if (waAllowed && whatsappEnabled(waCfg) && serviceActive(waSvc)) {
+        waMessages = (orgWa as { whatsapp_config?: { messages?: WaMessages } } | null)?.whatsapp_config?.messages
+      } catch { /* column not migrated yet → presets */ }
       const base = process.env.NEXT_PUBLIC_BASE_URL || 'https://www.kafool.com'
-      const link = `${base}/${(c as { slug?: string })?.slug || ''}`
+      const slug = (c as { slug?: string })?.slug || ''
       const { data: don } = await supabase
         .from('donations').select('donor_name, group_id').eq('id', args.donationId).maybeSingle()
       const donorName = (don as { donor_name?: string })?.donor_name || ''
-      const vars = { donor_name: donorName || 'תורם', amount: String(Math.round(args.amount)), campaign_title: campaignTitle, link }
+      const vars: Record<string, string> = { donor_name: donorName || 'תורם', amount: String(Math.round(args.amount)), campaign_title: campaignTitle, link: `${base}/${slug}` }
+
+      const groupId = (don as { group_id?: string | null })?.group_id
+      type Grp = { name?: string; slug?: string; manager_phone?: string; goal_amount?: number | null }
+      let grp: Grp | null = null
+      if (groupId) {
+        const { data } = await supabase.from('groups').select('name, slug, manager_phone, goal_amount').eq('id', groupId).maybeSingle()
+        grp = data as Grp | null
+        vars.group = grp?.name || ''
+        // Donations through an ambassador: share the ambassador's page, so the
+        // friends' donations count toward the same ambassador.
+        if (grp?.slug) vars.link = `${base}/${slug}/${grp.slug}`
+      }
 
       // Donor thank-you (chosen template + optional media). Skipped when a Meta
       // template is configured, to avoid a duplicate message.
       if (args.phone && !waTemplate) {
         const m = messageFor(waMessages, 'donation_success')
-        await queueOrSendWhatsApp(supabase, { orgId: c!.org_id!, to: args.phone, message: renderTemplate(m.text, vars), mediaUrl: m.media_url, cfg: waCfg })
+        await sendWhatsAppOrSms(supabase, { orgId: c.org_id, to: args.phone, message: renderTemplate(m.text, vars), mediaUrl: m.media_url })
+        // A second, self-contained message the donor can forward to friends.
+        // WhatsApp only — an SMS copy of it wouldn't be forwarded.
+        const s = messageFor(waMessages, 'donor_share')
+        await sendWhatsAppOrSms(supabase, { orgId: c.org_id, to: args.phone, message: renderTemplate(s.text, vars), mediaUrl: s.media_url, smsFallback: false })
       }
-      // Group-manager heads-up.
-      const groupId = (don as { group_id?: string | null })?.group_id
-      if (groupId) {
-        const { data: grp } = await supabase.from('groups').select('name, manager_phone').eq('id', groupId).maybeSingle()
-        const mgrPhone = (grp as { manager_phone?: string })?.manager_phone
-        if (mgrPhone) {
-          const m = messageFor(waMessages, 'group_manager')
-          const gvars = { ...vars, group: (grp as { name?: string })?.name || '' }
-          await queueOrSendWhatsApp(supabase, { orgId: c!.org_id!, to: mgrPhone, message: renderTemplate(m.text, gvars), mediaUrl: m.media_url, cfg: waCfg })
+      // Ambassador (group manager) heads-up, with the group's progress toward its goal.
+      if (grp?.manager_phone) {
+        const { data: gd } = await supabase.from('donations').select('amount').eq('group_id', groupId!).eq('payment_status', 'completed')
+        const raised = Math.round(((gd as { amount: number | null }[] | null) || []).reduce((s, d) => s + (Number(d.amount) || 0), 0))
+        const goal = Math.round(Number(grp.goal_amount) || 0)
+        const gvars = {
+          ...vars, raised: raised.toLocaleString('he-IL'), goal: goal.toLocaleString('he-IL'),
+          remaining: Math.max(0, goal - raised).toLocaleString('he-IL'), progress: progressLine(raised, goal),
         }
+        const m = messageFor(waMessages, 'group_manager')
+        await sendWhatsAppOrSms(supabase, { orgId: c.org_id, to: grp.manager_phone, message: renderTemplate(m.text, gvars), mediaUrl: m.media_url })
       }
     }
 
@@ -204,12 +213,13 @@ export async function attachCustomData(
 
 /**
  * Send the donor a "donation failed" WhatsApp (chosen template + optional media),
- * with a retry link. Gated exactly like the success path: pilot slug allow-list,
- * a configured provider, and the add-on switched on. Best-effort / no-op.
+ * with the reason and a retry link. Gated like the success path: slug
+ * allow-list, a configured platform number, and the super-admin switch on.
+ * Best-effort / no-op.
  */
 export async function notifyDonationFailedWhatsApp(
   supabase: SupabaseClient,
-  args: { campaignId: string; phone: string | null; donorName?: string | null; amount: number },
+  args: { campaignId: string; phone: string | null; donorName?: string | null; amount: number; reason?: string | null },
 ): Promise<void> {
   if (!args.phone) return
   try {
@@ -217,17 +227,24 @@ export async function notifyDonationFailedWhatsApp(
     if (!c) return
     const waSlugs = (process.env.WHATSAPP_ENABLED_SLUGS || '*').split(',').map(s => s.trim()).filter(Boolean)
     if (!(waSlugs.includes('*') || waSlugs.includes((c as { slug?: string }).slug || ''))) return
-    if (!c.org_id) return
-    let wc: (WaConfig & { service?: WaService; messages?: WaMessages }) | null = null
+    if (!c.org_id || !whatsappEnabled() || !(await getWhatsappSettings(supabase)).featureEnabled) return
+    // The failure page can be reloaded — one notice per phone per 15 minutes.
+    const since = new Date(Date.now() - 15 * 60_000).toISOString()
+    const { count } = await supabase.from('whatsapp_outbox').select('id', { count: 'exact', head: true })
+      .eq('org_id', c.org_id).eq('to_phone', args.phone).gte('created_at', since)
+    if ((count ?? 0) > 0) return
+    let messages: WaMessages | undefined
     try {
       const { data: orgWa } = await supabase.from('organizations').select('whatsapp_config').eq('id', c.org_id).maybeSingle()
-      wc = (orgWa as { whatsapp_config?: (WaConfig & { service?: WaService; messages?: WaMessages }) } | null)?.whatsapp_config || null
-    } catch { return }
-    if (!whatsappEnabled(wc) || !serviceActive(wc?.service || null)) return
+      messages = (orgWa as { whatsapp_config?: { messages?: WaMessages } } | null)?.whatsapp_config?.messages
+    } catch { /* not migrated → presets */ }
     const base = process.env.NEXT_PUBLIC_BASE_URL || 'https://www.kafool.com'
-    const vars = { donor_name: args.donorName || 'תורם', amount: String(Math.round(args.amount)), campaign_title: c.title || '', link: `${base}/${(c as { slug?: string }).slug || ''}` }
-    const m = messageFor(wc?.messages, 'donation_failed')
-    await queueOrSendWhatsApp(supabase, { orgId: c.org_id, to: args.phone, message: renderTemplate(m.text, vars), mediaUrl: m.media_url, cfg: wc })
+    const vars = {
+      donor_name: args.donorName || 'תורם', amount: String(Math.round(args.amount)), campaign_title: c.title || '',
+      link: `${base}/${(c as { slug?: string }).slug || ''}`, reason: failureReason(args.reason),
+    }
+    const m = messageFor(messages, 'donation_failed')
+    await sendWhatsAppOrSms(supabase, { orgId: c.org_id, to: args.phone, message: renderTemplate(m.text, vars), mediaUrl: m.media_url })
   } catch (e) { console.error('notifyDonationFailedWhatsApp error:', e) }
 }
 

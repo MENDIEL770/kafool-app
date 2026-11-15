@@ -2,7 +2,6 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getContext } from '@/lib/tenancy'
 import Sidebar from '@/components/layout/Sidebar'
-import { isWhatsappPilot } from '@/lib/whatsapp-pilot'
 import { getWhatsappSettings } from '@/lib/whatsapp-settings'
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -27,17 +26,13 @@ export default async function DashboardLayout({ children }: { children: React.Re
   // Resolve the org currently in scope (own org, or the one a super admin entered)
   let contextOrgName: string | null = (profile as { organizations?: { name: string } }).organizations?.name ?? null
   let contextOrgStatus: string | undefined = (profile as { organizations?: { status: string } }).organizations?.status
-  let scopeOrgSlug: string | null = (profile as { organizations?: { slug: string } }).organizations?.slug ?? null
   if (ctx.isSuperAdmin && ctx.orgId) {
-    const { data: o } = await supabase.from('organizations').select('name, status, slug').eq('id', ctx.orgId).single()
+    const { data: o } = await supabase.from('organizations').select('name, status').eq('id', ctx.orgId).single()
     contextOrgName = o?.name ?? null
     contextOrgStatus = o?.status
-    scopeOrgSlug = o?.slug ?? null
   }
-  // Show the WhatsApp link only when the global switch is on AND the org is allowed.
-  const scopeOrgId = (ctx.isSuperAdmin && ctx.orgId) ? ctx.orgId : profile.org_id
-  const { featureEnabled: waFeatureOn } = await getWhatsappSettings(supabase)
-  const showWhatsapp = waFeatureOn && isWhatsappPilot(scopeOrgId, scopeOrgSlug)
+  // Show the WhatsApp messages link only while the global switch is on.
+  const { featureEnabled: showWhatsapp } = await getWhatsappSettings(supabase)
 
   // Org must be active (super-admins exempt)
   if (!ctx.isSuperAdmin && contextOrgStatus !== 'active') {

@@ -17,7 +17,8 @@ export function renderTemplate(template: string, vars: Record<string, string>): 
   const alias: Record<string, string> = {
     'שם': 'donor_name', 'סכום': 'amount', 'קמפיין': 'campaign_title',
     'הקדשה': 'dedication', 'טלפון': 'phone', 'donor_phone': 'phone',
-    'קישור': 'link', 'קבוצה': 'group',
+    'קישור': 'link', 'קבוצה': 'group', 'סיבה': 'reason',
+    'נאסף': 'raised', 'יעד': 'goal', 'נשאר': 'remaining', 'התקדמות': 'progress',
   }
   return template.replace(/\{\{?\s*([^{}]+?)\s*\}\}?/g, (_m, raw) => {
     const key = String(raw).trim()

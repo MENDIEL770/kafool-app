@@ -1,12 +1,11 @@
-// Provider-agnostic WhatsApp sender.
+// Provider-agnostic WhatsApp sender — ONE platform number for every org.
 //
-// Two kinds of provider are supported so we can start now with a number you
-// already own and later swap to the official API with zero code changes:
-//   • green / ultramsg — QR providers: scan a QR with an existing WhatsApp
-//     number and send FREE TEXT immediately (no template approval). Best for
-//     getting started.
-//   • meta — the official WhatsApp Business Cloud API: reliable, but business-
-//     initiated messages must use a pre-approved TEMPLATE.
+// All donor / group-manager messages go out from Kafool's own number, set once
+// in the platform env (orgs no longer connect their own number):
+//   • green / ultramsg — QR providers: a number connected by scanning a QR,
+//     sends FREE TEXT. GreenAPI is the one in use.
+//   • meta — the official WhatsApp Business Cloud API: business-initiated
+//     messages must use a pre-approved TEMPLATE.
 //
 // The active provider is chosen by WHATSAPP_PROVIDER, or auto-detected from
 // whichever credentials are present. Everything is a no-op (returns success:
@@ -15,22 +14,19 @@
 const GRAPH_VERSION = 'v21.0'
 
 export type WaProvider = 'green' | 'ultramsg' | 'meta'
-export interface WaResult { success: boolean; error?: string }
-
-// Per-organization WhatsApp config (stored in organizations.whatsapp_config).
-// Any org may connect its own number; when absent we fall back to the platform
-// env config, so one shared number still works too.
-export interface WaConfig {
-  provider?: WaProvider | null
-  green?: { id?: string; token?: string; host?: string } | null
-  ultramsg?: { instance?: string; token?: string } | null
-  meta?: { token?: string; phoneId?: string } | null
-}
+// `id` = the provider's message id (GreenAPI idMessage), used to match a later
+// delivery-status webhook back to the message.
+export interface WaResult { success: boolean; error?: string; id?: string }
 
 type Resolved =
   | { provider: 'green'; id: string; token: string; host: string }
   | { provider: 'ultramsg'; instance: string; token: string }
   | { provider: 'meta'; token: string; phoneId: string }
+
+/** The platform number, for display (e.g. "055-334-4882"). */
+export function whatsappSenderNumber(): string {
+  return process.env.WHATSAPP_SENDER_NUMBER || '055-334-4882'
+}
 
 /** Israeli/local number → WhatsApp E.164 digits (no +). 0501234567 → 972501234567. */
 export function toWaNumber(phone: string): string {
@@ -40,19 +36,9 @@ export function toWaNumber(phone: string): string {
   return d
 }
 
-// Resolve a concrete provider + credentials: the org's own config wins; else the
-// platform env. Only returns a provider whose required credentials are present.
-function resolve(cfg?: WaConfig | null): Resolved | null {
-  if (cfg) {
-    const p = (cfg.provider || '').toLowerCase()
-    if ((p === 'green' || (!p && cfg.green)) && cfg.green?.id && cfg.green?.token)
-      return { provider: 'green', id: cfg.green.id, token: cfg.green.token, host: (cfg.green.host || 'https://api.green-api.com').replace(/\/$/, '') }
-    if ((p === 'ultramsg' || (!p && cfg.ultramsg)) && cfg.ultramsg?.instance && cfg.ultramsg?.token)
-      return { provider: 'ultramsg', instance: cfg.ultramsg.instance, token: cfg.ultramsg.token }
-    if ((p === 'meta' || (!p && cfg.meta)) && cfg.meta?.token && cfg.meta?.phoneId)
-      return { provider: 'meta', token: cfg.meta.token, phoneId: cfg.meta.phoneId }
-  }
-  // Platform env fallback.
+// Resolve the platform provider + credentials from env. Only returns a provider
+// whose required credentials are present.
+function resolve(): Resolved | null {
   const explicit = (process.env.WHATSAPP_PROVIDER || '').toLowerCase()
   if ((explicit === 'green' || !explicit) && process.env.GREENAPI_ID_INSTANCE && process.env.GREENAPI_API_TOKEN)
     return { provider: 'green', id: process.env.GREENAPI_ID_INSTANCE, token: process.env.GREENAPI_API_TOKEN, host: (process.env.GREENAPI_HOST || 'https://api.green-api.com').replace(/\/$/, '') }
@@ -63,36 +49,101 @@ function resolve(cfg?: WaConfig | null): Resolved | null {
   return null
 }
 
-/** The active provider for this config (org, else env), or null. */
-export function whatsappProvider(cfg?: WaConfig | null): WaProvider | null {
-  return resolve(cfg)?.provider ?? null
+/** The active platform provider, or null. */
+export function whatsappProvider(): WaProvider | null {
+  return resolve()?.provider ?? null
 }
 
-export function whatsappEnabled(cfg?: WaConfig | null): boolean {
-  return resolve(cfg) !== null
+export function whatsappEnabled(): boolean {
+  return resolve() !== null
+}
+
+/** The GreenAPI instance id of the platform number (to validate webhooks). */
+export function greenInstanceId(): string | null {
+  const r = resolve()
+  return r?.provider === 'green' ? r.id : null
+}
+
+// Connection state, cached briefly so a burst of donations doesn't add a state
+// call per message. GreenAPI: authorized | notAuthorized | blocked | starting |
+// suspended | sleepMode | yellowCard. Other providers are assumed authorized.
+let stateCache: { at: number; state: string } | null = null
+const STATE_TTL_MS = 30_000
+
+export async function whatsappState(fresh = false): Promise<string> {
+  const r = resolve()
+  if (!r) return 'not-configured'
+  if (r.provider !== 'green') return 'authorized'
+  if (!fresh && stateCache && Date.now() - stateCache.at < STATE_TTL_MS) return stateCache.state
+  let state = 'unknown'
+  try {
+    const res = await fetch(`${r.host}/waInstance${r.id}/getStateInstance/${r.token}`, { signal: AbortSignal.timeout(8000) })
+    const d = await res.json().catch(() => null) as { stateInstance?: string } | null
+    state = d?.stateInstance || 'unknown'
+  } catch { /* network error → unknown */ }
+  stateCache = { at: Date.now(), state }
+  return state
 }
 
 /**
- * Send a free-text WhatsApp message via the resolved provider (org config first,
- * else platform env). Works with the QR providers (green / ultramsg). The
- * official Meta API can't send arbitrary free text outside a 24h window, so on
- * `meta` this returns an error — use sendWhatsAppTemplate there instead.
+ * Configure the platform GreenAPI instance: space messages out by `delayMs`,
+ * report delivery statuses (noAccount / failed) to our webhook, and ignore
+ * everything incoming. GreenAPI reboots the instance on settings change (up to
+ * ~5 min in "starting").
  */
-export async function sendWhatsAppText(to: string, message: string, cfg?: WaConfig | null): Promise<WaResult> {
-  const r = resolve(cfg)
+export async function greenSetup(webhookUrl: string, webhookToken: string, delayMs: number): Promise<WaResult> {
+  const r = resolve()
+  if (r?.provider !== 'green') return { success: false, error: 'GreenAPI not configured' }
+  try {
+    const res = await fetch(`${r.host}/waInstance${r.id}/setSettings/${r.token}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        webhookUrl,
+        webhookUrlToken: webhookToken,
+        delaySendMessagesMilliseconds: delayMs,
+        outgoingWebhook: 'yes',            // delivery statuses (needed for the SMS fallback)
+        incomingWebhook: 'no',
+        outgoingMessageWebhook: 'no',
+        outgoingAPIMessageWebhook: 'no',
+        stateWebhook: 'no',
+        pollMessageWebhook: 'no',
+        incomingCallWebhook: 'no',
+        markIncomingMessagesReaded: 'no',
+        keepOnlineStatus: 'no',
+      }),
+    })
+    if (!res.ok) return { success: false, error: `HTTP ${res.status}: ${await res.text().catch(() => '')}` }
+    stateCache = null
+    return { success: true }
+  } catch (e) {
+    return { success: false, error: String(e) }
+  }
+}
+
+async function greenSend(r: Extract<Resolved, { provider: 'green' }>, method: string, body: object): Promise<WaResult> {
+  const res = await fetch(`${r.host}/waInstance${r.id}/${method}/${r.token}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+  if (!res.ok) return { success: false, error: `HTTP ${res.status}: ${await res.text().catch(() => '')}` }
+  const d = await res.json().catch(() => null) as { idMessage?: string } | null
+  return { success: true, id: d?.idMessage }
+}
+
+/**
+ * Send a free-text WhatsApp message from the platform number. Works with the QR
+ * providers (green / ultramsg). The official Meta API can't send arbitrary free
+ * text outside a 24h window, so on `meta` this returns an error — use
+ * sendWhatsAppTemplate there instead.
+ */
+export async function sendWhatsAppText(to: string, message: string): Promise<WaResult> {
+  const r = resolve()
   if (!r) return { success: false, error: 'not configured' }
   const wa = toWaNumber(to)
   if (wa.length < 11) return { success: false, error: 'invalid phone' }
 
   try {
-    if (r.provider === 'green') {
-      const res = await fetch(`${r.host}/waInstance${r.id}/sendMessage/${r.token}`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chatId: `${wa}@c.us`, message }),
-      })
-      if (!res.ok) return { success: false, error: `HTTP ${res.status}: ${await res.text().catch(() => '')}` }
-      return { success: true }
-    }
+    if (r.provider === 'green') return await greenSend(r, 'sendMessage', { chatId: `${wa}@c.us`, message })
 
     if (r.provider === 'ultramsg') {
       const res = await fetch(`https://api.ultramsg.com/${r.instance}/messages/chat`, {
@@ -117,23 +168,16 @@ export async function sendWhatsAppText(to: string, message: string, cfg?: WaConf
  * back to a plain text send when no media URL is given, or when the provider
  * can't do media. QR providers only.
  */
-export async function sendWhatsAppMedia(to: string, caption: string, mediaUrl: string | null | undefined, cfg?: WaConfig | null): Promise<WaResult> {
-  if (!mediaUrl) return sendWhatsAppText(to, caption, cfg)
-  const r = resolve(cfg)
+export async function sendWhatsAppMedia(to: string, caption: string, mediaUrl: string | null | undefined): Promise<WaResult> {
+  if (!mediaUrl) return sendWhatsAppText(to, caption)
+  const r = resolve()
   if (!r) return { success: false, error: 'not configured' }
   const wa = toWaNumber(to)
   if (wa.length < 11) return { success: false, error: 'invalid phone' }
   const fileName = (() => { try { return decodeURIComponent(new URL(mediaUrl).pathname.split('/').pop() || 'file') } catch { return 'file' } })()
 
   try {
-    if (r.provider === 'green') {
-      const res = await fetch(`${r.host}/waInstance${r.id}/sendFileByUrl/${r.token}`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chatId: `${wa}@c.us`, urlFile: mediaUrl, fileName, caption }),
-      })
-      if (!res.ok) return { success: false, error: `HTTP ${res.status}: ${await res.text().catch(() => '')}` }
-      return { success: true }
-    }
+    if (r.provider === 'green') return await greenSend(r, 'sendFileByUrl', { chatId: `${wa}@c.us`, urlFile: mediaUrl, fileName, caption })
     if (r.provider === 'ultramsg') {
       const res = await fetch(`https://api.ultramsg.com/${r.instance}/messages/image`, {
         method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -143,7 +187,7 @@ export async function sendWhatsAppMedia(to: string, caption: string, mediaUrl: s
       if (!res.ok || (data as { error?: string }).error) return { success: false, error: (data as { error?: string }).error || `HTTP ${res.status}` }
       return { success: true }
     }
-    return sendWhatsAppText(to, caption, cfg)
+    return sendWhatsAppText(to, caption)
   } catch (e) {
     console.error('sendWhatsAppMedia error:', e)
     return { success: false, error: String(e) }
