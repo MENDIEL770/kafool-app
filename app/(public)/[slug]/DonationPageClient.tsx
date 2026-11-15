@@ -97,24 +97,24 @@ function DonorCard({ d, donorGroup, primaryColor, campaignSlug, liked, onToggleL
               <div className="flex flex-col items-end leading-none">
                 <span className="text-lg font-black leading-none" style={{ color: primaryColor }}>{donationAmount(d)}</span>
                 {d.payment_type === 'hok' && d.monthly_amount && d.installments ? (
-                  <span className="text-[10px] font-semibold text-gray-400 mt-0.5" dir="ltr">₪{d.monthly_amount.toLocaleString()}×{d.installments}</span>
+                  <span className="text-[11px] font-semibold text-gray-400 mt-0.5" dir="ltr">₪{d.monthly_amount.toLocaleString()}×{d.installments}</span>
                 ) : null}
               </div>
               <button
                 onClick={onToggleLike}
                 aria-label={liked ? 'הסר לייק' : 'תן לייק'}
                 aria-pressed={liked}
-                className="transition-colors"
+                className="tap-target transition-colors"
                 style={{ color: liked ? '#ef4444' : '#d1d5db' }}
               >
-                <Heart className={`w-3.5 h-3.5 ${liked ? 'fill-red-500' : ''}`} />
+                <Heart className={`w-4 h-4 ${liked ? 'fill-red-500' : ''}`} />
               </button>
             </div>
           </div>
           {donorGroup && (
             <a
               href={`/${campaignSlug}/${donorGroup.slug}`}
-              className="flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold hover:opacity-80 transition-opacity max-w-full w-fit"
+              className="tap-target flex items-center gap-1 mt-1.5 px-2.5 py-1 rounded-full text-xs font-semibold hover:opacity-80 transition-opacity max-w-full w-fit"
               style={{ backgroundColor: `${primaryColor}1A`, color: primaryColor }}
             >
               <span className="truncate">{t('via')} {donorGroup.name}</span>
@@ -129,7 +129,7 @@ function DonorCard({ d, donorGroup, primaryColor, campaignSlug, liked, onToggleL
       {ded && isLong && (
         <button
           onClick={() => setExpanded(v => !v)}
-          className="text-xs font-bold mt-1 self-start shrink-0"
+          className="tap-target text-xs font-bold mt-1 self-start shrink-0"
           style={{ color: primaryColor }}
         >
           {expanded ? t('readLess') : t('readMore')}
@@ -363,8 +363,8 @@ function StickyHeader({ org, campaign, primaryColor, onDonate, lang, onToggleLan
         <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={onToggleLang}
-            className="flex items-center gap-1 text-sm font-bold px-2.5 py-1.5 rounded-full border border-gray-200 text-gray-600 hover:bg-gray-50 transition-all"
-            aria-label="Switch language"
+            className="tap-target flex items-center gap-1 text-sm font-bold px-2.5 py-1.5 rounded-full border border-gray-200 text-gray-600 hover:bg-gray-50 transition-all"
+            aria-label={lang === 'he' ? 'Switch to English' : 'מעבר לעברית'}
             title="עברית / English"
           >
             <Globe className="w-3.5 h-3.5" />
@@ -379,14 +379,15 @@ function StickyHeader({ org, campaign, primaryColor, onDonate, lang, onToggleLan
           </button>
           <button
             onClick={() => onDonate()}
-            className="flex items-center gap-1.5 text-sm font-bold px-4 py-2 rounded-full text-white shadow-md hover:opacity-90 transition-all"
+            className="tap-target flex items-center gap-1.5 text-sm font-bold px-4 py-2 rounded-full text-white shadow-md hover:opacity-90 transition-all"
             style={{ backgroundColor: primaryColor }}>
             <Heart className="w-3.5 h-3.5" />
             {t('donateNow')}
           </button>
           <button
-            className="md:hidden p-1.5"
+            className="md:hidden w-11 h-11 -me-2 flex items-center justify-center rounded-full"
             aria-label={menuOpen ? 'סגור תפריט' : 'פתח תפריט'}
+            aria-expanded={menuOpen}
             onClick={() => setMenuOpen(v => !v)}
           >
             {menuOpen ? <X className="w-5 h-5 text-gray-700" /> : <Menu className="w-5 h-5 text-gray-700" />}
@@ -395,10 +396,10 @@ function StickyHeader({ org, campaign, primaryColor, onDonate, lang, onToggleLan
       </div>
 
       {menuOpen && (
-        <nav className="md:hidden bg-white border-t shadow-lg px-4 py-4 space-y-3" aria-label="תפריט נייד">
+        <nav className="md:hidden bg-white border-t shadow-lg px-4 py-2" aria-label="תפריט נייד">
           {NAV_LINKS.map(l => (
             <a key={l.href} href={l.href} onClick={() => setMenuOpen(false)}
-              className="block text-sm font-medium text-gray-700 py-1.5">{t(l.key)}</a>
+              className="flex items-center min-h-11 text-base font-medium text-gray-700">{t(l.key)}</a>
           ))}
         </nav>
       )}
@@ -536,13 +537,17 @@ function BannerCarousel({ banners, videoEmbed, onPlayVideo }: {
 
       {/* נקודות ניווט */}
       {banners.length > 1 && (
-        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 z-10">
+        <div className="absolute bottom-0 left-1/2 -translate-x-1/2 flex z-10">
           {banners.map((_, i) => (
             <button
               key={i}
               onClick={() => setIdx(i)}
-              className={`transition-all rounded-full ${i === idx ? 'w-5 h-2 bg-white' : 'w-2 h-2 bg-white/50'}`}
-            />
+              aria-label={`תמונה ${i + 1} מתוך ${banners.length}`}
+              aria-current={i === idx}
+              className="h-11 px-1.5 flex items-center"
+            >
+              <span className={`block transition-all rounded-full ${i === idx ? 'w-5 h-2 bg-white' : 'w-2 h-2 bg-white/50'}`} />
+            </button>
           ))}
         </div>
       )}
@@ -601,7 +606,7 @@ function HeroSection({ campaign, countdown, groupSettings }: {
                   <div key={item.label} className="flex items-center gap-3 md:gap-5">
                     <div className="text-center">
                       <div className="text-3xl md:text-5xl font-black tabular-nums text-gray-800 leading-none">{String(item.val).padStart(2, '0')}</div>
-                      <div className="text-[10px] md:text-xs text-gray-400 tracking-wider mt-1">{item.label}</div>
+                      <div className="text-[11px] md:text-xs text-gray-500 tracking-wider mt-1">{item.label}</div>
                     </div>
                     {i < 3 && <span className="text-gray-300 font-bold text-2xl md:text-4xl leading-none">:</span>}
                   </div>
@@ -750,7 +755,7 @@ function DonationPlans({ plans, plansEn, primaryColor, campaignSlug, groups, but
                   <div className="text-xs md:text-sm font-bold text-gray-800">
                     {planAmt(amount, amount_usd)}{payment_type === 'hok' ? ` ${t('perMonth')}` : ''}
                   </div>
-                  {label && <div className="text-[10px] md:text-[11px] text-gray-400 mt-0.5">{label}</div>}
+                  {label && <div className="text-[11px] text-gray-500 mt-0.5">{label}</div>}
                 </div>
               </button>
             )
@@ -787,7 +792,7 @@ function DonationPlans({ plans, plansEn, primaryColor, campaignSlug, groups, but
             <button
               type="button"
               onClick={() => onDonate(undefined, selectedGroup || undefined, 'one_time', undefined, undefined)}
-              className={`flex-none px-4 sm:px-6 py-2.5 sm:py-3.5 border-2 font-bold text-xs sm:text-sm transition-colors hover:bg-gray-50 ${buttonRadius}`}
+              className={`flex-none min-h-11 px-4 sm:px-6 py-2.5 sm:py-3.5 border-2 font-bold text-xs sm:text-sm transition-colors hover:bg-gray-50 ${buttonRadius}`}
               style={{ borderColor: primaryColor, color: primaryColor }}
             >
               {t('otherAmount')}
@@ -795,7 +800,7 @@ function DonationPlans({ plans, plansEn, primaryColor, campaignSlug, groups, but
           )}
           <button
             onClick={() => onDonate(finalAmount ?? undefined, selectedGroup || undefined, selectedMethod, selectedMethod === 'hok' ? selectedMonths : undefined, selected != null ? (displayPlans[selected]?.form ?? undefined) : undefined, (foreignDisplay && selected != null && Number(displayPlans[selected]?.amount_usd) > 0) ? Number(displayPlans[selected]?.amount_usd) : undefined)}
-            className={`flex-1 py-2.5 sm:py-3.5 text-white font-black text-sm sm:text-base text-center shadow-lg hover:opacity-90 active:scale-95 transition-all ${buttonRadius}`}
+            className={`flex-1 min-h-11 py-2.5 sm:py-3.5 text-white font-black text-sm sm:text-base text-center shadow-lg hover:opacity-90 active:scale-95 transition-all ${buttonRadius}`}
             style={{ backgroundColor: primaryColor }}
           >
             {(() => {
@@ -819,7 +824,7 @@ function DonationPlans({ plans, plansEn, primaryColor, campaignSlug, groups, but
           </button>
           <button
             onClick={() => navigator.share?.({ title: lang === 'en' ? 'Share the campaign' : 'שתף את הקמפיין', url: window.location.href }) ?? navigator.clipboard.writeText(window.location.href)}
-            className={`flex-none px-4 sm:px-6 py-2.5 sm:py-3.5 border-2 font-bold text-xs sm:text-sm transition-colors hover:bg-gray-50 ${buttonRadius}`}
+            className={`flex-none min-h-11 px-4 sm:px-6 py-2.5 sm:py-3.5 border-2 font-bold text-xs sm:text-sm transition-colors hover:bg-gray-50 ${buttonRadius}`}
             style={{ borderColor: primaryColor, color: primaryColor }}
           >
             {t('share')}
@@ -1018,7 +1023,7 @@ function GroupStatsCard({ name, raised, goal, donors, pct, primaryColor, campaig
             href={`/${campaignSlug}`}
             aria-label={lang === 'en' ? 'Back to the campaign' : 'חזרה לדף הקמפיין'}
             title={lang === 'en' ? 'Back to the main campaign page' : 'חזרה לדף הקמפיין הכללי'}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-gray-400 hover:bg-gray-100 hover:text-gray-700 transition-colors"
+            className="tap-target w-8 h-8 rounded-full flex items-center justify-center text-gray-400 hover:bg-gray-100 hover:text-gray-700 transition-colors"
           >
             <X className="w-5 h-5" />
           </a>
@@ -1082,7 +1087,7 @@ function CommunitySection({ donations, groups, primaryColor, campaignSlug, onCre
             <button
               key={t.key}
               onClick={() => setTab(t.key)}
-              className="flex items-center gap-1.5 px-5 py-2.5 rounded-full text-sm font-bold transition-all"
+              className="flex items-center gap-1.5 min-h-11 px-5 py-2.5 rounded-full text-sm font-bold transition-all"
               style={tab === t.key
                 ? { backgroundColor: primaryColor, color: 'white' }
                 : { backgroundColor: '#f3f4f6', color: '#6b7280' }
@@ -1113,7 +1118,7 @@ function CommunitySection({ donations, groups, primaryColor, campaignSlug, onCre
                       key={g.id ?? 'all'}
                       type="button"
                       onClick={() => setGroupFilter(g.id)}
-                      className="shrink-0 px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-all"
+                      className="shrink-0 min-h-11 px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-all"
                       style={active ? { backgroundColor: primaryColor, color: 'white' } : { backgroundColor: '#f3f4f6', color: '#6b7280' }}
                     >
                       {g.name}
@@ -1422,10 +1427,13 @@ function AboutSection({ campaign, gallery, groupSettings }: { campaign: Campaign
               </div>
             )}
             {gallery.length > 1 && (
-              <div className="absolute bottom-3 right-3 flex gap-1">
+              <div className="absolute bottom-0 right-1 flex">
                 {gallery.map((_, i) => (
                   <button key={i} onClick={e => { e.stopPropagation(); setIdx(i) }}
-                    className={`w-1.5 h-1.5 rounded-full transition-all ${i === idx ? 'bg-white scale-125' : 'bg-white/50'}`} />
+                    aria-label={`תמונה ${i + 1} מתוך ${gallery.length}`} aria-current={i === idx}
+                    className="h-11 px-1.5 flex items-center">
+                    <span className={`block w-2 h-2 rounded-full transition-all ${i === idx ? 'bg-white scale-125' : 'bg-white/50'}`} />
+                  </button>
                 ))}
               </div>
             )}
@@ -1481,13 +1489,13 @@ function AboutSection({ campaign, gallery, groupSettings }: { campaign: Campaign
             />
             {/* Mobile: fade + "read more" while collapsed. Desktop shows full text. */}
             {aboutClamped && !aboutExpanded && (
-              <div className="md:hidden pointer-events-none absolute inset-x-0 bottom-9 h-16 bg-gradient-to-t from-white to-transparent" />
+              <div className="md:hidden pointer-events-none absolute inset-x-0 bottom-12 h-16 bg-gradient-to-t from-white to-transparent" />
             )}
             {aboutClamped && (
               <button
                 type="button"
                 onClick={() => setAboutExpanded(v => !v)}
-                className="md:hidden mt-2 text-sm font-bold text-blue-600 hover:underline"
+                className="md:hidden mt-1 min-h-11 text-sm font-bold text-blue-600 hover:underline"
               >
                 {aboutExpanded ? (lang === 'en' ? 'Show less' : 'הצג פחות') : (lang === 'en' ? 'Read more' : 'קרא עוד')}
               </button>
@@ -1634,7 +1642,7 @@ function DonationToasts({ donations, groups, primaryColor, plans }: { donations:
               <p className="text-base font-black leading-tight flex items-baseline gap-6" style={{ color: primaryColor }}>
                 <span>{donationAmount(d)}</span>
                 {d.payment_type === 'hok' && d.monthly_amount && d.installments ? (
-                  <span className="text-[10px] font-semibold text-gray-400" dir="ltr">₪{d.monthly_amount.toLocaleString()}×{d.installments}</span>
+                  <span className="text-[11px] font-semibold text-gray-400" dir="ltr">₪{d.monthly_amount.toLocaleString()}×{d.installments}</span>
                 ) : null}
               </p>
               <p className="text-sm font-bold text-gray-900 truncate leading-tight">{d.donor_name || t('anonymous')}</p>
@@ -1921,7 +1929,7 @@ export default function DonationPageClient({ org, campaign, donations: initialDo
                 href={`/${campaign.slug}`}
                 aria-label="חזרה לדף הקמפיין"
                 title="חזרה לדף הקמפיין הראשי"
-                className="shrink-0 -mt-1 w-8 h-8 rounded-full flex items-center justify-center text-gray-400 hover:bg-gray-100 hover:text-gray-700 transition-colors"
+                className="tap-target shrink-0 -mt-1 w-8 h-8 rounded-full flex items-center justify-center text-gray-400 hover:bg-gray-100 hover:text-gray-700 transition-colors"
               >
                 <X className="w-5 h-5" />
               </a>
@@ -1942,7 +1950,7 @@ export default function DonationPageClient({ org, campaign, donations: initialDo
                 </div>
                 <button
                   onClick={() => openDonate(undefined, activeGroup?.slug)}
-                  className="px-6 py-2.5 rounded-full text-white font-black text-sm shadow hover:opacity-90 active:scale-95 transition-all"
+                  className="min-h-11 px-6 py-2.5 rounded-full text-white font-black text-sm shadow hover:opacity-90 active:scale-95 transition-all"
                   style={{ backgroundColor: primaryColor }}
                 >
                   {lang === 'en' ? 'Donate' : 'תרום'}
@@ -1964,7 +1972,7 @@ export default function DonationPageClient({ org, campaign, donations: initialDo
       <div className="md:hidden bg-white px-4 pt-4 -mb-2 text-center">
         <button
           onClick={() => document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' })}
-          className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full border-2 text-sm font-bold transition-colors"
+          className="inline-flex items-center gap-1.5 min-h-11 px-5 py-2 rounded-full border-2 text-sm font-bold transition-colors"
           style={{ borderColor: primaryColor, color: primaryColor }}
         >
           {lang === 'en' ? 'About the campaign' : 'אודות הקמפיין'}

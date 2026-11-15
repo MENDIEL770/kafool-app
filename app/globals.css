@@ -99,7 +99,60 @@
   html {
     @apply font-sans;
     overflow-x: clip;
+    /* iOS: don't inflate text in landscape — the user's own text size still applies */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
+
+  /* Touch: no grey flash and no 300ms double-tap-zoom wait on controls — the
+     press responds immediately (pinch-zoom stays available). */
+  a, button, [role="button"], input, select, textarea, label, summary {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  /* Instant press feedback on touch-down. Base layer, so any component that
+     sets its own scale / active state keeps it. */
+  button:not(:disabled):active, [role="button"]:not([aria-disabled="true"]):active {
+    scale: 0.97;
+  }
+
+  /* Touch screens: a button / link whose only element child is an icon (icon
+     buttons, and icon + text labels) gets an invisible tap area of at least
+     44×44 (same box as .tap-target) — the dashboard is full of 28–32px icon
+     buttons. Base layer: a positioning utility (absolute / fixed / sticky) on the
+     element still wins, and the hit box then anchors to it all the same. */
+  @media (pointer: coarse) {
+    button:has(> svg:only-child), a:has(> svg:only-child) { position: relative; }
+    button:has(> svg:only-child)::after, a:has(> svg:only-child)::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: max(100%, 44px);
+      height: max(100%, 44px);
+      translate: -50% -50%;
+    }
+  }
+
+  /* A visible focus ring for keyboard users everywhere (mouse/touch clicks don't
+     show it). Components with their own ring (outline-none + ring-*) keep theirs. */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Reduced motion: no sliding / scaling / looping — content simply appears.
+   Spinners keep turning (small, non-vestibular, and they mean "still working"). */
+@media (prefers-reduced-motion: reduce) {
+  *:not(.animate-spin), *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  button:not(:disabled):active, [role="button"]:active { scale: none; }
 }
 
 /* About text (public render `.kf-about` + its editor `.kf-rte`) always uses the
@@ -113,6 +166,19 @@
 
 /* Smooth transitions */
 @layer utilities {
+  /* Grow a small control's tap area to at least 44×44 without changing how it
+     looks or the layout: an invisible, centred hit box. Use on elements that are
+     not themselves absolutely positioned (it sets position: relative). */
+  .tap-target { position: relative; }
+  .tap-target::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    translate: -50% -50%;
+  }
   .transition-smooth {
     transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   }

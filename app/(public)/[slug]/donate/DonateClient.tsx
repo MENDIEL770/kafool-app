@@ -97,7 +97,7 @@ export default function DonateClient({
     <div className="min-h-screen bg-gray-50" dir="rtl">
       {/* Header */}
       <div className="text-white py-6 px-4 text-center" style={{ backgroundColor: primaryColor }}>
-        <Link href={`/${campaign.slug}`} className="text-white/70 text-sm hover:text-white block mb-1">
+        <Link href={`/${campaign.slug}`} className="text-white/70 text-sm hover:text-white flex items-center min-h-11 -mt-2 mb-0">
           ← {campaign.title}
         </Link>
         <h1 className="text-xl font-bold">תרומה</h1>

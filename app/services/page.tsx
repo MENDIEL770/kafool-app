@@ -45,7 +45,7 @@ export default function ServicesPage() {
       {/* Top nav — sits over the hero and scrolls away with it */}
       <div style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 20 }}>
         <nav className="glass" aria-label="ניווט ראשי" style={navH}>
-          <a href="#top" aria-label="כפול, לראש הדף" style={{ display: 'block' }}><NavLogo /></a>
+          <a href="#top" aria-label="כפול, לראש הדף" style={{ display: 'flex', alignItems: 'center', minHeight: 44 }}><NavLogo /></a>
           <div className="nav-links" style={{ display: 'flex', gap: 2 }}>
             <a className="nav-link" href="#campaigns">קמפיינים</a>
             <a className="nav-link" href="#steps">התהליך</a>

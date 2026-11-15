@@ -67,7 +67,7 @@ export default function MarketingHeader({ hiddenPages = [] }: { hiddenPages?: st
     <>
     <header className={`sticky top-0 z-50 border-b transition-all duration-500 ${shell}`} dir="rtl">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-        <Link href="/" className="flex items-center shrink-0">
+        <Link href="/" aria-label="כפול — לדף הבית" className="flex items-center h-11 shrink-0">
           <KafoolLogo />
         </Link>
 
@@ -106,16 +106,17 @@ export default function MarketingHeader({ hiddenPages = [] }: { hiddenPages?: st
         </div>
 
         <button
-          className="md:hidden p-2 text-gray-600 hover:text-gray-900"
+          className="md:hidden w-11 h-11 -me-2 flex items-center justify-center rounded-full text-gray-600 hover:text-gray-900"
           onClick={() => setMenuOpen((v) => !v)}
-          aria-label="תפריט"
+          aria-label={menuOpen ? 'סגירת התפריט' : 'פתיחת התפריט'}
+          aria-expanded={menuOpen}
         >
           {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
         </button>
       </div>
 
       {menuOpen && (
-        <div className="md:hidden bg-white border-t border-gray-100 px-4 py-4 space-y-3" dir="rtl">
+        <div className="md:hidden bg-white border-t border-gray-100 px-4 py-3 space-y-1.5" dir="rtl">
           {navLinks.map((link) => {
             const isActive = pathname === link.href
             return (
@@ -123,7 +124,7 @@ export default function MarketingHeader({ hiddenPages = [] }: { hiddenPages?: st
                 key={link.href}
                 href={link.href}
                 onClick={() => setMenuOpen(false)}
-                className={`block text-sm font-medium px-2 py-2 rounded-xl transition-colors ${
+                className={`flex items-center min-h-11 text-base font-medium px-3 rounded-xl transition-colors ${
                   isActive
                     ? 'bg-blue-50 text-blue-600'
                     : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
@@ -136,14 +137,14 @@ export default function MarketingHeader({ hiddenPages = [] }: { hiddenPages?: st
           <Link
             href="/login"
             onClick={() => setMenuOpen(false)}
-            className="block text-sm font-bold text-center text-gray-700 px-5 py-2.5 rounded-2xl border border-gray-200 hover:bg-gray-50 transition-colors"
+            className="flex items-center justify-center min-h-11 !mt-3 text-sm font-bold text-gray-700 px-5 rounded-2xl border border-gray-200 hover:bg-gray-50 transition-colors"
           >
             כניסה למערכת
           </Link>
           <Link
             href="/dashboard"
             onClick={() => setMenuOpen(false)}
-            className="block bg-blue-600 text-white text-sm font-bold text-center px-5 py-2.5 rounded-2xl hover:bg-blue-700 transition-colors"
+            className="flex items-center justify-center min-h-11 bg-blue-600 text-white text-sm font-bold px-5 rounded-2xl hover:bg-blue-700 transition-colors"
           >
             הקימו דף גיוס
           </Link>

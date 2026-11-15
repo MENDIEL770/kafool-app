@@ -212,7 +212,7 @@ function ProductDetailModal({ product, primary, en, q, onQty, onClose }: {
       <div className="bg-white w-full md:max-w-lg md:rounded-2xl rounded-t-2xl max-h-[94vh] flex flex-col overflow-hidden" onClick={e => e.stopPropagation()} dir={en ? 'ltr' : 'rtl'}>
         {/* Close — in normal flow in a header bar, so it never shifts or misses a click */}
         <div className="flex justify-end px-3 py-2 border-b border-gray-100 shrink-0">
-          <button onClick={onClose} className="w-8 h-8 rounded-full text-gray-500 hover:bg-gray-100 text-2xl leading-none flex items-center justify-center" aria-label="סגור">×</button>
+          <button onClick={onClose} className="tap-target w-8 h-8 rounded-full text-gray-500 hover:bg-gray-100 text-2xl leading-none flex items-center justify-center" aria-label="סגור">×</button>
         </div>
         <div className="overflow-y-auto">
         <div className="relative bg-gray-100">

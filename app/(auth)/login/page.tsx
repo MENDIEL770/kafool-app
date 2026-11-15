@@ -96,7 +96,7 @@ export default function LoginPage() {
                   onClick={() => setShowPw(v => !v)}
                   title={showPw ? 'הסתר סיסמה' : 'הצג סיסמה'}
                   aria-label={showPw ? 'הסתר סיסמה' : 'הצג סיסמה'}
-                  className="shrink-0 ps-3.5 pe-1 py-3 text-slate-400 hover:text-slate-200"
+                  className="shrink-0 min-w-11 min-h-11 flex items-center justify-center text-slate-400 hover:text-slate-200"
                 >
                   {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -148,7 +148,7 @@ export default function LoginPage() {
           <div className="pt-2 border-t border-slate-700/50">
             <a
               href="https://plus.kafool.com/"
-              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-semibold text-violet-200 bg-violet-500/15 border border-violet-500/30 hover:bg-violet-500/25 transition-colors"
+              className="w-full flex items-center justify-center gap-2 min-h-11 py-2.5 rounded-xl text-sm font-semibold text-violet-200 bg-violet-500/15 border border-violet-500/30 hover:bg-violet-500/25 transition-colors"
             >
               📞 מערכת השגרירים — Kafool+
             </a>

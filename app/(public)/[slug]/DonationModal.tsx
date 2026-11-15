@@ -606,7 +606,8 @@ export default function DonationModal({
             )}
             <button
               onClick={onClose}
-              className="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors"
+              aria-label={en ? 'Close' : 'סגירה'}
+              className="tap-target w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors"
             >
               <X className="w-4 h-4 text-gray-600" />
             </button>
@@ -818,12 +819,12 @@ export default function DonationModal({
                 </div>
               )}
 
-              <label className="flex items-center gap-2 cursor-pointer">
+              <label className="flex items-center gap-2.5 min-h-11 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={form.anonymous}
                   onChange={e => setField('anonymous', e.target.checked)}
-                  className="w-4 h-4"
+                  className="w-5 h-5"
                   style={{ accentColor: primaryColor }}
                 />
                 <span className="text-sm text-gray-600">{T.anonymous}</span>
@@ -882,12 +883,12 @@ export default function DonationModal({
                       <div className="space-y-1.5">
                         <div className="flex items-center gap-3">
                           <button type="button" onClick={() => onChange(String(Math.max(1, quantity - 1)))}
-                            className="w-9 h-9 rounded-full border border-gray-200 text-lg font-bold text-gray-600 hover:bg-gray-50 active:scale-95 transition">−</button>
+                            aria-label={en ? 'Less' : 'פחות'} className="w-11 h-11 rounded-full border border-gray-200 text-lg font-bold text-gray-600 hover:bg-gray-50 active:scale-95 transition">−</button>
                           <input type="number" min="1" value={customValues[f.id] || '1'}
                             onChange={e => onChange(e.target.value)} dir="ltr"
                             className="w-16 text-center border border-gray-200 rounded-xl px-2 py-2 text-base font-bold outline-none focus:ring-2 focus:ring-blue-400" />
                           <button type="button" onClick={() => onChange(String(quantity + 1))}
-                            className="w-9 h-9 rounded-full border border-gray-200 text-lg font-bold text-gray-600 hover:bg-gray-50 active:scale-95 transition">+</button>
+                            aria-label={en ? 'More' : 'עוד'} className="w-11 h-11 rounded-full border border-gray-200 text-lg font-bold text-gray-600 hover:bg-gray-50 active:scale-95 transition">+</button>
                         </div>
                         {qtyTotal > 0 && (
                           <p className="text-xs text-gray-600 bg-gray-50 border border-gray-100 rounded-lg px-3 py-2 text-center">

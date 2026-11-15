@@ -88,7 +88,7 @@ export default function AccessibilityStatementPage() {
         </section>
 
         <div className="pt-4 border-t border-gray-100">
-          <Link href="/" className="text-sm text-blue-600 hover:underline">← חזרה לדף הבית</Link>
+          <Link href="/" className="inline-flex items-center min-h-11 text-sm text-blue-600 hover:underline">← חזרה לדף הבית</Link>
         </div>
       </div>
     </div>

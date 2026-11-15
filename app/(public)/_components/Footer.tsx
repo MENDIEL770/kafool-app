@@ -75,7 +75,7 @@ export default function Footer() {
             </p>
             <Link
               href="/login"
-              className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold px-4 py-2.5 rounded-xl transition-colors"
+              className="inline-flex items-center gap-2 min-h-11 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold px-4 py-2.5 rounded-xl transition-colors"
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3" />
@@ -90,12 +90,12 @@ export default function Footer() {
               <h3 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-4">
                 {section.title}
               </h3>
-              <ul className="space-y-2.5">
+              <ul className="space-y-1">
                 {section.links.map(link => (
-                  <li key={link.href}>
+                  <li key={link.label}>
                     <Link
                       href={link.href}
-                      className="text-sm text-gray-300 hover:text-white transition-colors"
+                      className="inline-block py-1.5 text-sm text-gray-300 hover:text-white transition-colors"
                     >
                       {link.label}
                     </Link>

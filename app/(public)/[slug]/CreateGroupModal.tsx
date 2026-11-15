@@ -90,7 +90,7 @@ export default function CreateGroupModal({ isOpen, onClose, campaignId, primaryC
             <h2 className="font-black text-gray-900 text-lg">פתח קבוצת גיוס</h2>
             <p className="text-xs text-gray-400 mt-0.5">צור קבוצה ושתף עם חברים ומשפחה</p>
           </div>
-          <button onClick={handleClose} className="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors">
+          <button onClick={handleClose} aria-label="סגירה" className="tap-target w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors">
             <X className="w-4 h-4 text-gray-600" />
           </button>
         </div>
