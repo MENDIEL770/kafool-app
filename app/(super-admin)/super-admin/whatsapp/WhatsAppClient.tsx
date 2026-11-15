@@ -36,7 +36,7 @@ export default function WhatsAppClient() {
   const [testing, setTesting] = useState(false)
   const [testMsg, setTestMsg] = useState<{ ok: boolean; msg: string } | null>(null)
   // full sample: donor thank-you → share (with image) → ambassador
-  const [demo, setDemo] = useState({ donorPhone: '', ambassadorPhone: '', donorName: '', monthly: '350', months: '12', campaignSlug: 'einav', imageUrl: 'https://www.kafool.com/marketing/einav.jpg' })
+  const [demo, setDemo] = useState({ kind: 'hok' as 'one_time' | 'hok', donorPhone: '', ambassadorPhone: '', donorName: '', monthly: '350', months: '12', campaignSlug: 'einav', imageUrl: 'https://www.kafool.com/marketing/einav.jpg' })
   const [demoBusy, setDemoBusy] = useState(false)
   const [demoMsg, setDemoMsg] = useState<{ ok: boolean; msg: string } | null>(null)
 
@@ -184,30 +184,40 @@ export default function WhatsAppClient() {
       <div className={card}>
         <h2 className="font-bold text-gray-800 mb-1">דוגמה מלאה של תרומה</h2>
         <p className="text-xs text-gray-400 mb-3">שולח כמו בתרומה אמיתית (בנוסחים של הקמפיין): תודה לתורם, הודעה להעברה עם תמונה, ועדכון לשגריר — עם 8–14 שניות בין הודעה להודעה. לא נרשמת תרומה ואין גיבוי SMS. לוקח עד כחצי דקה.</p>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="flex gap-2 mb-3" role="radiogroup" aria-label="סוג התרומה">
+          {([['one_time', 'תרומה חד״פ'], ['hok', 'הוראת קבע']] as const).map(([k, label]) => (
+            <button key={k} type="button" role="radio" aria-checked={demo.kind === k} onClick={() => setDemo(d => ({ ...d, kind: k }))}
+              className={`min-h-11 px-4 rounded-xl text-sm font-bold border transition-colors ${demo.kind === k ? 'bg-gray-900 text-white border-gray-900' : 'bg-white text-gray-600 border-gray-200'}`}>
+              {label}
+            </button>
+          ))}
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {([
             ['donorPhone', 'טלפון התורם', '0501234567', 'ltr'],
             ['ambassadorPhone', 'טלפון השגריר', '0501234567', 'ltr'],
             ['donorName', 'שם התורם', 'ישראל ישראלי', 'rtl'],
             ['campaignSlug', 'קמפיין (כתובת)', 'einav', 'ltr'],
-            ['monthly', 'סכום לחודש (₪)', '350', 'ltr'],
-            ['months', 'מספר חודשים (0 = ללא הגבלה)', '12', 'ltr'],
+            ['monthly', demo.kind === 'hok' ? 'סכום לחודש (₪)' : 'סכום התרומה (₪)', '350', 'ltr'],
+            ...(demo.kind === 'hok' ? [['months', 'מספר חודשים (0 = ללא הגבלה)', '12', 'ltr'] as const] : []),
           ] as const).map(([k, label, ph, dir]) => (
             <div key={k} className="space-y-1">
               <label className="text-xs font-semibold text-gray-600">{label}</label>
               <input value={demo[k]} onChange={e => setDemo(d => ({ ...d, [k]: e.target.value }))} dir={dir} placeholder={ph} className={field} />
             </div>
           ))}
-          <div className="space-y-1 col-span-2">
+          <div className="space-y-1 sm:col-span-2">
             <label className="text-xs font-semibold text-gray-600">תמונה להודעת השיתוף (קישור)</label>
             <input value={demo.imageUrl} onChange={e => setDemo(d => ({ ...d, imageUrl: e.target.value }))} dir="ltr" className={field} />
           </div>
         </div>
         {Number(demo.monthly) > 0 && (
           <p className="text-xs text-gray-500 mt-2">
-            {Number(demo.months) > 0
-              ? `₪${Number(demo.monthly).toLocaleString('he-IL')} לחודש × ${demo.months} חודשים = סה״כ ₪${(Number(demo.monthly) * Number(demo.months)).toLocaleString('he-IL')}`
-              : `₪${Number(demo.monthly).toLocaleString('he-IL')} לחודש, הוראת קבע ללא הגבלה`}
+            {demo.kind === 'one_time' || Number(demo.months) === 1
+              ? `בהודעה: ₪${Number(demo.monthly).toLocaleString('he-IL')}`
+              : Number(demo.months) > 0
+                ? `בהודעה: ₪${Number(demo.monthly).toLocaleString('he-IL')} לחודש × ${demo.months} חודשים (סה״כ ₪${(Number(demo.monthly) * Number(demo.months)).toLocaleString('he-IL')})`
+                : `בהודעה: ₪${Number(demo.monthly).toLocaleString('he-IL')} לחודש (הוראת קבע)`}
           </p>
         )}
         <button onClick={sendDemo} disabled={demoBusy || !demo.donorPhone.trim()} className="mt-3 inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold px-4 py-2.5 rounded-xl disabled:opacity-50">

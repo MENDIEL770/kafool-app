@@ -22,8 +22,9 @@ export async function POST(req: NextRequest) {
 
   const b = await req.json().catch(() => ({})) as {
     donorPhone?: string; ambassadorPhone?: string; donorName?: string
-    monthly?: number; months?: number; campaignSlug?: string; imageUrl?: string
+    monthly?: number; months?: number; campaignSlug?: string; imageUrl?: string; kind?: 'one_time' | 'hok'
   }
+  const hok = b.kind === 'hok'
   const donorPhone = String(b.donorPhone || '').trim()
   const ambassadorPhone = String(b.ambassadorPhone || '').trim()
   if (donorPhone.replace(/\D/g, '').length < 9) return NextResponse.json({ error: 'מספר התורם לא תקין' }, { status: 400 })
@@ -43,10 +44,10 @@ export async function POST(req: NextRequest) {
   }
 
   const base = process.env.NEXT_PUBLIC_BASE_URL || 'https://www.kafool.com'
-  const total = months > 0 ? monthly * months : monthly
+  const total = hok && months > 0 ? monthly * months : monthly
   const msgs = buildDonationMessages(messages, {
     donorName: String(b.donorName || 'ישראל ישראלי'), campaignTitle: c.title || '', link: `${base}/${c.slug}`,
-    amount: amountText({ total, paymentType: 'hok', monthly, installments: months }),
+    amount: hok ? amountText({ total, paymentType: 'hok', monthly, installments: months }) : amountText({ total }),
     group: { name: 'קבוצת ההדגמה', raised: 6000, goal: 10000 },
   })
   const image = String(b.imageUrl || '').trim() || msgs.share.media_url

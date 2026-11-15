@@ -103,8 +103,8 @@ const ils = (n: number) => '₪' + Math.round(n).toLocaleString('he-IL')
  */
 export function amountText(d: { total: number; paymentType?: string | null; monthly?: number | null; installments?: number | null }): string {
   const monthly = Number(d.monthly) || 0
-  if (d.paymentType === 'hok' && monthly > 0) {
-    const n = Number(d.installments) || 0
+  const n = Number(d.installments) || 0
+  if (d.paymentType === 'hok' && monthly > 0 && n !== 1) { // a single month is just a one-time amount
     return n > 0 ? `${ils(monthly)} לחודש × ${n} חודשים (סה״כ ${ils(monthly * n)})` : `${ils(monthly)} לחודש (הוראת קבע)`
   }
   return ils(d.total)
