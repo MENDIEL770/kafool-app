@@ -35,6 +35,25 @@ export default function WhatsAppClient() {
   const [to, setTo] = useState('')
   const [testing, setTesting] = useState(false)
   const [testMsg, setTestMsg] = useState<{ ok: boolean; msg: string } | null>(null)
+  // full sample: donor thank-you → share (with image) → ambassador
+  const [demo, setDemo] = useState({ donorPhone: '', ambassadorPhone: '', donorName: '', monthly: '350', months: '12', campaignSlug: 'einav', imageUrl: 'https://www.kafool.com/marketing/einav.jpg' })
+  const [demoBusy, setDemoBusy] = useState(false)
+  const [demoMsg, setDemoMsg] = useState<{ ok: boolean; msg: string } | null>(null)
+
+  async function sendDemo() {
+    setDemoBusy(true); setDemoMsg(null)
+    try {
+      const res = await fetch('/api/super-admin/whatsapp/demo', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...demo, monthly: Number(demo.monthly), months: Number(demo.months) }),
+      })
+      const d = await res.json().catch(() => ({})) as { error?: string; results?: { label: string; ok: boolean; error?: string }[] }
+      setDemoMsg(d.results
+        ? { ok: d.results.every(r => r.ok), msg: d.results.map(r => `${r.ok ? '✓' : '✗'} ${r.label}${r.error ? ` (${r.error})` : ''}`).join(' · ') }
+        : { ok: false, msg: d.error || 'השליחה נכשלה' })
+    } catch { setDemoMsg({ ok: false, msg: 'השליחה נכשלה' }) }
+    setDemoBusy(false)
+  }
 
   const load = () => fetch('/api/super-admin/whatsapp/status').then(x => x.json())
     .then(r => { if (!r.error) setSt(r) }).catch(() => {}).finally(() => setLoading(false))
@@ -159,6 +178,42 @@ export default function WhatsAppClient() {
           </button>
         </div>
         {testMsg && note(testMsg)}
+      </div>
+
+      {/* Full sample of a donation's messages */}
+      <div className={card}>
+        <h2 className="font-bold text-gray-800 mb-1">דוגמה מלאה של תרומה</h2>
+        <p className="text-xs text-gray-400 mb-3">שולח כמו בתרומה אמיתית (בנוסחים של הקמפיין): תודה לתורם, הודעה להעברה עם תמונה, ועדכון לשגריר — עם 8–14 שניות בין הודעה להודעה. לא נרשמת תרומה ואין גיבוי SMS. לוקח עד כחצי דקה.</p>
+        <div className="grid grid-cols-2 gap-3">
+          {([
+            ['donorPhone', 'טלפון התורם', '0501234567', 'ltr'],
+            ['ambassadorPhone', 'טלפון השגריר', '0501234567', 'ltr'],
+            ['donorName', 'שם התורם', 'ישראל ישראלי', 'rtl'],
+            ['campaignSlug', 'קמפיין (כתובת)', 'einav', 'ltr'],
+            ['monthly', 'סכום לחודש (₪)', '350', 'ltr'],
+            ['months', 'מספר חודשים (0 = ללא הגבלה)', '12', 'ltr'],
+          ] as const).map(([k, label, ph, dir]) => (
+            <div key={k} className="space-y-1">
+              <label className="text-xs font-semibold text-gray-600">{label}</label>
+              <input value={demo[k]} onChange={e => setDemo(d => ({ ...d, [k]: e.target.value }))} dir={dir} placeholder={ph} className={field} />
+            </div>
+          ))}
+          <div className="space-y-1 col-span-2">
+            <label className="text-xs font-semibold text-gray-600">תמונה להודעת השיתוף (קישור)</label>
+            <input value={demo.imageUrl} onChange={e => setDemo(d => ({ ...d, imageUrl: e.target.value }))} dir="ltr" className={field} />
+          </div>
+        </div>
+        {Number(demo.monthly) > 0 && (
+          <p className="text-xs text-gray-500 mt-2">
+            {Number(demo.months) > 0
+              ? `₪${Number(demo.monthly).toLocaleString('he-IL')} לחודש × ${demo.months} חודשים = סה״כ ₪${(Number(demo.monthly) * Number(demo.months)).toLocaleString('he-IL')}`
+              : `₪${Number(demo.monthly).toLocaleString('he-IL')} לחודש, הוראת קבע ללא הגבלה`}
+          </p>
+        )}
+        <button onClick={sendDemo} disabled={demoBusy || !demo.donorPhone.trim()} className="mt-3 inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold px-4 py-2.5 rounded-xl disabled:opacity-50">
+          {demoBusy ? <><Loader2 className="w-4 h-4 animate-spin" /> שולח… (עד חצי דקה)</> : <><Send className="w-4 h-4" /> שליחת הדוגמה</>}
+        </button>
+        {demoMsg && note(demoMsg)}
       </div>
     </div>
   )

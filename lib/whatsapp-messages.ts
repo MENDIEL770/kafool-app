@@ -13,7 +13,9 @@
 // ambassador: {{נאסף}} raised, {{יעד}} goal, {{נשאר}} left to the goal,
 // {{התקדמות}} a ready-made progress line (see progressLine).
 
-export type WaMsgCategory = 'donation_success' | 'donor_share' | 'donation_failed' | 'group_manager'
+import { renderTemplate } from './sms/sender'
+
+export type WaMsgCategory ='donation_success' | 'donor_share' | 'donation_failed' | 'group_manager'
 
 export interface WaMessage { text?: string; media_url?: string | null }
 export type WaMessages = Partial<Record<WaMsgCategory, WaMessage>>
@@ -24,9 +26,9 @@ export const MESSAGE_PRESETS: Record<WaMsgCategory, { label: string; hint: strin
     hint: 'נשלח לתורם מיד לאחר שהתרומה נקלטה.',
     vars: ['{{שם}}', '{{סכום}}', '{{קמפיין}}', '{{קישור}}'],
     variants: [
-      'שלום {{שם}} 🙏\nתרומתך על סך ₪{{סכום}} ל{{קמפיין}} התקבלה בהצלחה.\nתודה רבה על השותפות!',
-      '{{שם}} יקר/ה 💙\nקיבלנו את תרומתך בסך ₪{{סכום}} ל{{קמפיין}}. יישר כוח!',
-      'תודה {{שם}}!\nהתרומה שלך ל{{קמפיין}} (₪{{סכום}}) נקלטה בהצלחה 🙏',
+      'שלום {{שם}} 🙏\nתרומתך על סך {{סכום}} ל{{קמפיין}} התקבלה בהצלחה.\nתודה רבה על השותפות!',
+      '{{שם}} יקר/ה 💙\nקיבלנו את תרומתך בסך {{סכום}} ל{{קמפיין}}. יישר כוח!',
+      'תודה {{שם}}!\nהתרומה שלך ל{{קמפיין}} נקלטה בהצלחה 🙏\nסכום: {{סכום}}',
     ],
   },
   donor_share: {
@@ -44,7 +46,7 @@ export const MESSAGE_PRESETS: Record<WaMsgCategory, { label: string; hint: strin
     hint: 'נשלח לתורם אם התשלום לא הושלם, עם הסיבה וקישור לניסיון חוזר.',
     vars: ['{{שם}}', '{{סכום}}', '{{קמפיין}}', '{{סיבה}}', '{{קישור}}'],
     variants: [
-      'שלום {{שם}}, התרומה על סך ₪{{סכום}} ל{{קמפיין}} לא הושלמה.\nהסיבה: {{סיבה}}\nאפשר לנסות שוב כאן:\n{{קישור}}',
+      'שלום {{שם}}, התרומה על סך {{סכום}} ל{{קמפיין}} לא הושלמה.\nהסיבה: {{סיבה}}\nאפשר לנסות שוב כאן:\n{{קישור}}',
       '{{שם}}, התשלום לתרומה ל{{קמפיין}} לא עבר ({{סיבה}}).\nנשמח אם תנסה/י שוב 🙏\n{{קישור}}',
       'היי {{שם}}, התרומה ל{{קמפיין}} לא נקלטה.\nסיבה: {{סיבה}}\nלניסיון נוסף:\n{{קישור}}',
     ],
@@ -54,9 +56,9 @@ export const MESSAGE_PRESETS: Record<WaMsgCategory, { label: string; hint: strin
     hint: 'נשלח לשגריר (מנהל הקבוצה) כשנכנסת תרומה דרכו, עם המצב מול היעד שלו.',
     vars: ['{{שם}}', '{{סכום}}', '{{קמפיין}}', '{{קבוצה}}', '{{התקדמות}}', '{{נאסף}}', '{{יעד}}', '{{נשאר}}'],
     variants: [
-      '🎉 {{שם}} תרם/ה ₪{{סכום}} דרכך ל{{קמפיין}}!\n{{התקדמות}}',
-      'עדכון מ{{קמפיין}}: נכנסה תרומה של ₪{{סכום}} מ{{שם}} לקבוצה "{{קבוצה}}".\n{{התקדמות}}',
-      'כל הכבוד! {{שם}} הצטרף/ה עם ₪{{סכום}} 💪\n{{התקדמות}}',
+      '🎉 {{שם}} תרם/ה {{סכום}} דרכך ל{{קמפיין}}!\n{{התקדמות}}',
+      'עדכון מ{{קמפיין}}: נכנסה תרומה של {{סכום}} מ{{שם}} לקבוצה "{{קבוצה}}".\n{{התקדמות}}',
+      'כל הכבוד! {{שם}} הצטרף/ה עם {{סכום}} 💪\n{{התקדמות}}',
     ],
   },
 }
@@ -77,8 +79,10 @@ const LEGACY_PRESETS = [
 
 /** Did the manager write their own text (vs. leaving / picking a preset)? */
 export function isCustomText(cat: WaMsgCategory, text?: string | null): boolean {
-  const t = (text || '').trim()
-  return !!t && !MESSAGE_PRESETS[cat].variants.includes(t) && !LEGACY_PRESETS.includes(t)
+  // Compare without ₪ — older presets wrote "₪{{סכום}}", today {{סכום}} carries it.
+  const norm = (s: string) => s.replace(/₪/g, '').trim()
+  const t = norm(text || '')
+  return !!t && ![...MESSAGE_PRESETS[cat].variants, ...LEGACY_PRESETS].some(p => norm(p) === t)
 }
 
 /** The text to send for a category: the manager's own, else a random preset. */
@@ -89,7 +93,57 @@ export function messageFor(messages: WaMessages | undefined, cat: WaMsgCategory)
   return { text, media_url: m?.media_url || null }
 }
 
-const ils = (n: number) => '₪' + n.toLocaleString('he-IL')
+const ils = (n: number) => '₪' + Math.round(n).toLocaleString('he-IL')
+
+/**
+ * {{סכום}} — the amount as the donor should read it, ₪ included:
+ *   one-time            → ₪180
+ *   standing order (N)  → ₪350 לחודש × 12 חודשים (סה״כ ₪4,200)
+ *   open standing order → ₪350 לחודש (הוראת קבע)
+ */
+export function amountText(d: { total: number; paymentType?: string | null; monthly?: number | null; installments?: number | null }): string {
+  const monthly = Number(d.monthly) || 0
+  if (d.paymentType === 'hok' && monthly > 0) {
+    const n = Number(d.installments) || 0
+    return n > 0 ? `${ils(monthly)} לחודש × ${n} חודשים (סה״כ ${ils(monthly * n)})` : `${ils(monthly)} לחודש (הוראת קבע)`
+  }
+  return ils(d.total)
+}
+
+export interface DonationMsgContext {
+  donorName: string
+  amount: string            // amountText(...)
+  campaignTitle: string
+  link: string              // the ambassador's page when there is one, else the campaign's
+  group?: { name: string; raised: number; goal: number } | null
+}
+type Msg = { text: string; media_url: string | null }
+
+/** The messages for one completed donation: thank-you + share (donor), and the
+ * ambassador's heads-up when it came through a group. */
+export function buildDonationMessages(messages: WaMessages | undefined, ctx: DonationMsgContext): { donor: Msg; share: Msg; ambassador: Msg | null } {
+  const vars: Record<string, string> = { donor_name: ctx.donorName || 'תורם', amount: ctx.amount, campaign_title: ctx.campaignTitle, link: ctx.link }
+  const pick = (cat: WaMsgCategory, v: Record<string, string>): Msg => {
+    const m = messageFor(messages, cat)
+    return { text: renderWa(m.text, v), media_url: m.media_url }
+  }
+  const g = ctx.group
+  return {
+    donor: pick('donation_success', vars),
+    share: pick('donor_share', vars),
+    ambassador: g ? pick('group_manager', {
+      ...vars, group: g.name,
+      raised: g.raised.toLocaleString('he-IL'), goal: g.goal.toLocaleString('he-IL'),
+      remaining: Math.max(0, g.goal - g.raised).toLocaleString('he-IL'), progress: progressLine(g.raised, g.goal),
+    }) : null,
+  }
+}
+
+/** Render a WhatsApp text. {{סכום}} already carries the ₪, so a custom text
+ * written as "₪{{סכום}}" would print it twice — collapse that. */
+export function renderWa(text: string, vars: Record<string, string>): string {
+  return renderTemplate(text, vars).replace(/₪\s*₪/g, '₪')
+}
 
 /** {{התקדמות}} for the ambassador: left to the goal / goal passed / no goal. */
 export function progressLine(raised: number, goal: number): string {
