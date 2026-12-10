@@ -6,22 +6,43 @@ export const revalidate = 3600 // re-generate every hour
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
+// A plain, always-valid fallback image, so a data/render error never turns this
+// route into a 5xx (which Google Search Console reports as a crawl error).
+function fallbackImage() {
+  return new ImageResponse(
+    (
+      <div style={{ width: '1200px', height: '630px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#111827' }}>
+        <div style={{ display: 'flex', fontSize: '96px', fontWeight: 900, color: '#ffffff', letterSpacing: '-1px' }}>KAFOOL</div>
+      </div>
+    ),
+    { ...size },
+  )
+}
+
 export default async function OgImage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params
+  try {
+    return await renderOgImage(await params)
+  } catch (e) {
+    console.error('opengraph-image render failed:', e)
+    return fallbackImage()
+  }
+}
+
+async function renderOgImage({ slug }: { slug: string }) {
   const supabase = await createClient()
 
   const { data: campaign } = await supabase
     .from('campaigns')
     .select('title, goal_amount, raised_amount, settings, org_id')
     .eq('slug', slug)
-    .single()
+    .maybeSingle()
 
   const { data: org } = campaign
     ? await supabase
         .from('organizations')
         .select('name, logo_url')
         .eq('id', campaign.org_id)
-        .single()
+        .maybeSingle()
     : { data: null }
 
   const title     = campaign?.title     ?? 'קמפיין גיוס'
