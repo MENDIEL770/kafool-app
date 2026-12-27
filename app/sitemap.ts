@@ -10,6 +10,8 @@ const STATIC_PATHS: { path: string; priority: number; changeFrequency: MetadataR
   { path: '', priority: 1.0, changeFrequency: 'weekly' },
   { path: '/about', priority: 0.7, changeFrequency: 'monthly' },
   { path: '/services', priority: 0.8, changeFrequency: 'monthly' },
+  { path: '/marketing', priority: 0.8, changeFrequency: 'monthly' },
+  { path: '/websites', priority: 0.8, changeFrequency: 'monthly' },
   { path: '/faq', priority: 0.6, changeFrequency: 'monthly' },
   { path: '/contact', priority: 0.6, changeFrequency: 'monthly' },
   { path: '/design', priority: 0.6, changeFrequency: 'weekly' },

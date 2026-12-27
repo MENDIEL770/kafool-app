@@ -404,7 +404,7 @@ main{width:100%;overflow-x:clip;padding:.5rem}
 @media (min-width:640px){.f-cta{flex-direction:row;justify-content:space-between;align-items:flex-end}}
 .f-cta .big{margin-top:1rem;font-size:3.75rem;font-weight:600;line-height:.95;letter-spacing:-.03em}
 .f-cols{display:grid;grid-template-columns:1fr;gap:2.5rem;padding-block:3.5rem}
-@media (min-width:768px){.f-cols{grid-template-columns:1.4fr 1fr 1fr 1fr}}
+@media (min-width:768px){.f-cols{grid-template-columns:1.4fr 1fr 1fr 1fr 1fr}}
 .f-brand{font-size:2rem;display:inline-flex}
 .f-blurb{margin-top:1rem;font-size:.875rem;line-height:1.6;color:rgba(255,255,255,.65);max-width:20rem}
 .f-addr{margin-top:1.5rem;font-style:normal;font-size:.875rem;color:rgba(255,255,255,.8);display:flex;flex-direction:column;gap:.375rem}

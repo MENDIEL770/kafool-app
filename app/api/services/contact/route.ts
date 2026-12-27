@@ -3,11 +3,20 @@ import { NextResponse } from 'next/server'
 import { sendYemotSms } from '@/lib/sms/yemot'
 import { rateLimit, clientIp } from '@/lib/rate-limit'
 
-// The contact form at the bottom of /services. Saves the request to
+// The contact form at the bottom of /services (and the business verticals
+// /marketing and /websites, which pass their own `source`). Saves the request to
 // contact_submissions (shows up with the other site leads), SMSes the admin the
 // details, and SMSes the person a "we got it" confirmation.
 
 const NOTIFY_PHONE = process.env.LEADS_NOTIFY_PHONE || '0535035770'
+
+// Which page the lead came from → how it's labelled for the admin. Anything
+// unexpected falls back to the fundraising service form.
+const SOURCES: Record<string, { source: string; subject: string; smsLabel: string }> = {
+  services: { source: 'services', subject: 'שירות קמפיין מלא', smsLabel: 'פנייה חדשה מדף השירות (כפול)' },
+  marketing: { source: 'marketing', subject: 'כפול מרקטינג', smsLabel: 'פנייה חדשה מדף השיווק (כפול מרקטינג)' },
+  websites: { source: 'websites', subject: 'כפול אתרים ומערכות', smsLabel: 'פנייה חדשה מדף האתרים (כפול אתרים ומערכות)' },
+}
 
 // Same normalization the rest of the app uses (lib/donations, lib/abandoned).
 const normalizePhone = (p: string) => (p || '').replace(/\D/g, '').slice(-9)
@@ -23,6 +32,7 @@ export async function POST(request: Request) {
   const name = String(body.name ?? '').trim().slice(0, 120)
   const org = String(body.org ?? '').trim().slice(0, 300)
   const phone = normalizePhone(String(body.phone ?? ''))
+  const src = SOURCES[String(body.source ?? '')] ?? SOURCES.services
 
   if (!name) return NextResponse.json({ ok: false, error: 'כתבו שם מלא.' }, { status: 400 })
   if (phone.length < 9) return NextResponse.json({ ok: false, error: 'בדקו את מספר הטלפון.' }, { status: 400 })
@@ -38,9 +48,9 @@ export async function POST(request: Request) {
   const { error } = await createAdmin(url, key).from('contact_submissions').insert({
     full_name: name,
     phone: local,
-    subject: 'שירות קמפיין מלא',
+    subject: src.subject,
     message: org || '—',
-    source: 'services',
+    source: src.source,
   })
   if (error) {
     console.error('services/contact insert error:', error)
@@ -51,10 +61,10 @@ export async function POST(request: Request) {
   const apiKey = process.env.YEMOT_API_KEY
   if (apiKey) {
     const adminSms = [
-      'פנייה חדשה מדף השירות (כפול)',
+      src.smsLabel,
       'שם: ' + name,
       'טלפון: ' + local,
-      org ? 'המוסד והקמפיין: ' + org : null,
+      org ? 'פרטים: ' + org : null,
       'ווטסאפ: https://wa.me/972' + phone,
     ].filter(Boolean).join('\n')
     const confirmSms = `שלום ${name}, פנייתך לכפול התקבלה. נציג יחזור אליך בהקדם.`
