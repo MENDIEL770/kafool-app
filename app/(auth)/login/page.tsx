@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
@@ -16,6 +16,34 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [showPw, setShowPw] = useState(false)
+  const [googleLoading, setGoogleLoading] = useState(false)
+
+  // Surface the reason the OAuth callback sent the user back (read from the URL
+  // so we don't need a Suspense boundary for useSearchParams).
+  useEffect(() => {
+    // One-time sync from the URL the OAuth callback redirected back with. Done in
+    // an effect (not a lazy initializer) so the server and first client render
+    // match; the mount-only setState is intentional.
+    const err = new URLSearchParams(window.location.search).get('error')
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (err === 'no_account') setError('לחשבון הגוגל הזה אין עדיין גישה למערכת. לפתיחת חשבון פנו אלינו.')
+    else if (err === 'oauth') setError('ההתחברות עם גוגל לא הושלמה. נסו שוב.')
+  }, [])
+
+  async function handleGoogle() {
+    setError(null)
+    setGoogleLoading(true)
+    const supabase = createClient()
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: `${window.location.origin}/auth/callback` },
+    })
+    if (error) {
+      setError('ההתחברות עם גוגל נכשלה, נסו שוב')
+      setGoogleLoading(false)
+    }
+    // on success the browser navigates to Google — no need to reset loading
+  }
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault()
@@ -136,6 +164,33 @@ export default function LoginPage() {
               )}
             </button>
           </form>
+
+          {/* Divider */}
+          <div className="flex items-center gap-3">
+            <span className="h-px flex-1 bg-slate-700/60" />
+            <span className="text-xs text-slate-500">או</span>
+            <span className="h-px flex-1 bg-slate-700/60" />
+          </div>
+
+          {/* Sign in with Google */}
+          <button
+            type="button"
+            onClick={handleGoogle}
+            disabled={googleLoading || loading}
+            className="w-full bg-white hover:bg-slate-100 disabled:opacity-60 disabled:cursor-not-allowed text-slate-800 font-semibold py-3 rounded-xl transition-all flex items-center justify-center gap-3 text-sm"
+          >
+            {googleLoading ? (
+              <span className="w-4 h-4 border-2 border-slate-400/40 border-t-slate-600 rounded-full animate-spin" />
+            ) : (
+              <svg className="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#4285F4" d="M23.52 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47a5.53 5.53 0 0 1-2.4 3.63v3h3.88c2.27-2.09 3.57-5.17 3.57-8.87z" />
+                <path fill="#34A853" d="M12 24c3.24 0 5.96-1.08 7.95-2.91l-3.88-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09A12 12 0 0 0 12 24z" />
+                <path fill="#FBBC05" d="M5.27 14.29a7.2 7.2 0 0 1 0-4.58V6.62H1.29a12 12 0 0 0 0 10.76l3.98-3.09z" />
+                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.44-3.44A11.96 11.96 0 0 0 12 0 12 12 0 0 0 1.29 6.62l3.98 3.09C6.22 6.86 8.87 4.75 12 4.75z" />
+              </svg>
+            )}
+            {googleLoading ? 'מתחבר…' : 'התחברות עם Google'}
+          </button>
 
           <p className="text-center text-sm text-slate-500">
             אין לך חשבון?{' '}
