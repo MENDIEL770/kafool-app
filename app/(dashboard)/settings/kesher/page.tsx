@@ -302,7 +302,7 @@ export default function KesherSettingsPage() {
           type="submit"
           disabled={loading || !isConnected}
           className="w-full py-3 rounded-2xl font-bold text-white text-sm transition-all flex items-center justify-center gap-2 disabled:opacity-50"
-          style={{ background: 'linear-gradient(135deg, #2563eb, #1d4ed8)' }}
+          style={{ background: '#14204A' }}
         >
           {saved
             ? <><Check className="w-4 h-4" /> נשמר בהצלחה!</>

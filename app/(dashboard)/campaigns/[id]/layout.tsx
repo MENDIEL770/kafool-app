@@ -24,9 +24,9 @@ export default async function CampaignLayout({
   const pageType = pt === 'products' ? 'products' : pt === 'kaparot' ? 'kaparot' : 'donation'
 
   return (
-    <div className="space-y-0 -mx-4 -mb-4 lg:-m-6">
+    <div className="-mx-4 -mb-4 -mt-4 lg:-mx-8 lg:-my-7">
       <CampaignNav campaign={campaign} pageType={pageType} />
-      <div className="p-4 lg:p-6 pt-8 lg:pt-10">
+      <div className="p-4 lg:px-8 lg:py-7 pt-6">
         {children}
       </div>
     </div>

@@ -1,7 +1,9 @@
 import { createClient } from '@/lib/supabase/server'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { dailyTotals, timeAgo } from '@/lib/overview'
+import { DonationRows, Kpi, nis, Progress } from '@/components/admin-ui'
+import DailyChart from '@/components/DailyChart'
 
 export default async function CampaignPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -15,7 +17,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
 
   if (!campaign) notFound()
 
-  const [{ data: donations }, { count: donationCount }] = await Promise.all([
+  const [{ data: donations }, { count: donationCount }, days] = await Promise.all([
     supabase
       .from('donations')
       .select('id, donor_name, amount, created_at, payment_status')
@@ -28,6 +30,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
       .select('*', { count: 'exact', head: true })
       .eq('campaign_id', id)
       .eq('payment_status', 'completed'),
+    dailyTotals(supabase, { campaign_id: id }),
   ])
 
   const { data: groups } = await supabase
@@ -35,66 +38,51 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
     .select('id, name, goal_amount, raised_amount')
     .eq('campaign_id', id)
 
-  const pct = campaign.goal_amount > 0
-    ? Math.min(100, Math.round((campaign.raised_amount / campaign.goal_amount) * 100))
-    : 0
+  const raised = Number(campaign.raised_amount) || 0
+  const goal = Number(campaign.goal_amount) || 0
+  const pageType = (campaign.settings as { page_type?: string } | null)?.page_type
+  const commerce = pageType === 'products' || pageType === 'kaparot'
+  const today = days[days.length - 1]
 
   return (
-    <div className="space-y-6">
-      {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card>
-          <CardHeader className="pb-2"><CardTitle className="text-sm text-gray-500">סה"כ גויס</CardTitle></CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-blue-600">₪{(campaign.raised_amount || 0).toLocaleString('he-IL')}</div>
-            <div className="text-sm text-gray-400 mt-1">מתוך ₪{(campaign.goal_amount || 0).toLocaleString('he-IL')}</div>
-            <div className="mt-3 h-2 bg-gray-100 rounded-full overflow-hidden">
-              <div className="h-full bg-blue-500 rounded-full" style={{ width: `${pct}%` }} />
+    <div className="mx-auto max-w-6xl space-y-4 lg:space-y-5">
+      <section className="kf-card p-5 space-y-3">
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
+          <div>
+            <div className="text-sm text-[#5A6180]">סה״כ גויס</div>
+            <div className="text-[34px] font-extrabold leading-tight tracking-tight">{nis(raised)}</div>
+          </div>
+          {goal > 0 && (
+            <div className="text-sm text-[#5A6180]">
+              <b className="text-[#0E1430]">{Math.round((raised / goal) * 100)}%</b> מתוך יעד של {nis(goal)}
             </div>
-            <div className="text-xs text-gray-400 mt-1">{pct}%</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2"><CardTitle className="text-sm text-gray-500">תרומות</CardTitle></CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-gray-700">{donationCount ?? 0}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2"><CardTitle className="text-sm text-gray-500">קבוצות</CardTitle></CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-gray-700">{groups?.length || 0}</div>
-            <Link href={`/campaigns/${id}/groups`} className="text-xs text-blue-600 hover:underline mt-1 block">
-              נהל קבוצות
-            </Link>
-          </CardContent>
-        </Card>
+          )}
+        </div>
+        {goal > 0 && <Progress raised={raised} goal={goal} />}
+      </section>
+
+      <div className={`grid gap-3 lg:gap-4 ${commerce ? 'grid-cols-2' : 'grid-cols-2 lg:grid-cols-3'}`}>
+        <Kpi label="היום" value={nis(today.amount)} note={today.count === 1 ? 'תרומה אחת' : `${today.count} תרומות`} tone={today.count > 0 ? 'good' : 'muted'} className={commerce ? '' : 'max-lg:col-span-2'} />
+        <Kpi label={commerce ? 'הזמנות' : 'תרומות'} value={(donationCount ?? 0).toLocaleString('he-IL')} note="לרשימה המלאה" href={`/campaigns/${id}/${commerce ? 'orders' : 'donors'}`} />
+        {!commerce && <Kpi label="קבוצות" value={String(groups?.length || 0)} note="ניהול קבוצות" href={`/campaigns/${id}/groups`} />}
       </div>
 
-      {/* Donations */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">תרומות אחרונות</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {donations?.length === 0 && (
-            <p className="text-sm text-gray-400 py-4 text-center">אין תרומות עדיין</p>
-          )}
-          <div className="divide-y divide-gray-50">
-            {donations?.map((d) => (
-              <div key={d.id} className="flex items-center justify-between py-3">
-                <div>
-                  <div className="text-sm font-medium">{d.donor_name || 'אנונימי'}</div>
-                  <div className="text-xs text-gray-400">
-                    {new Date(d.created_at).toLocaleDateString('he-IL', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}
-                  </div>
-                </div>
-                <div className="text-sm font-semibold text-green-600">₪{(d.amount || 0).toLocaleString()}</div>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
+      <DailyChart days={days} />
+
+      <section className="kf-card px-5 pt-4 pb-2">
+        <div className="flex items-center justify-between pb-2.5">
+          <h2 className="text-[17px] font-bold">{commerce ? 'הזמנות אחרונות' : 'תרומות אחרונות'}</h2>
+          <Link href={`/campaigns/${id}/${commerce ? 'orders' : 'donors'}`} className="tap-target text-sm font-semibold text-[#24397A] hover:underline">
+            {commerce ? 'לכל ההזמנות' : 'לכל התורמים'}
+          </Link>
+        </div>
+        {!donations?.length
+          ? <p className="border-t border-[#ECEEF4] py-10 text-center text-sm text-[#5A6180]">{commerce ? 'עוד אין הזמנות' : 'עוד אין תרומות'}</p>
+          : <DonationRows rows={donations.map(d => ({
+              id: d.id, name: d.donor_name || 'תורם אנונימי', amount: d.amount || 0, when: timeAgo(d.created_at),
+              detail: new Date(d.created_at).toLocaleString('he-IL', { timeZone: 'Asia/Jerusalem', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }),
+            }))} />}
+      </section>
     </div>
   )
 }

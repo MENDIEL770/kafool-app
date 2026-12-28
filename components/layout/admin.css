@@ -1,0 +1,108 @@
+/* Back-office look (dashboard + super-admin). Everything is scoped to pages that
+   contain .kf-admin, so the public and marketing sites are untouched.
+   Tailwind v4 colours are CSS variables: re-pointing the blue and gray ramps here
+   restyles every admin screen without editing each one. Set on :root so dialogs
+   portaled to <body> get them too. */
+:root:has(.kf-admin) {
+  --kf-navy: #14204A;
+  --kf-focus: #8EA4E6;
+
+  --color-blue-50: #F0F3FC;
+  --color-blue-100: #E3E9F9;
+  --color-blue-200: #C7D2F0;
+  --color-blue-300: #A9B9E6;
+  --color-blue-400: #7A91D2;
+  --color-blue-500: #3E5DB3;
+  --color-blue-600: #24397A;
+  --color-blue-700: #1B2C60;
+  --color-blue-800: #14204A;
+  --color-blue-900: #0E1737;
+
+  --color-gray-50: #F3F4F8;
+  --color-gray-100: #ECEEF4;
+  --color-gray-200: #DFE2EB;
+  --color-gray-300: #C3C8D8;
+  --color-gray-400: #6C7492;
+  --color-gray-500: #5A6180;
+  --color-gray-600: #454C6B;
+  --color-gray-700: #323957;
+  --color-gray-800: #1F2747;
+  --color-gray-900: #0E1430;
+
+  --background: #F3F4F8;
+  --foreground: #0E1430;
+  --card-foreground: #0E1430;
+  --popover-foreground: #0E1430;
+  --primary: #14204A;
+  --secondary: #E8EDFA;
+  --secondary-foreground: #24397A;
+  --muted: #ECEEF4;
+  --muted-foreground: #5A6180;
+  --accent: #E8EDFA;
+  --accent-foreground: #24397A;
+  --border: #E5E7EF;
+  --input: #DFE2EB;
+  --ring: #3E5DB3;
+}
+
+/* ── Buttons: F (navy pill, sliding arrow) and C (soft tint) ── */
+.kf-btn,
+.kf-btn-soft {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .2s, scale .16s cubic-bezier(.3, .7, .4, 1);
+}
+.kf-btn { background: #14204A; color: #fff; }
+.kf-btn-soft { background: #E8EDFA; color: #24397A; }
+.kf-btn .kf-ar { transition: transform .25s cubic-bezier(.3, .7, .4, 1); }
+.kf-btn:active, .kf-btn-soft:active { scale: .97; }
+@media (hover: hover) {
+  .kf-btn:hover { background: #232C52; }
+  .kf-btn:hover .kf-ar { transform: translateX(-5px); }
+  .kf-btn-soft:hover { background: #D7DFF6; }
+}
+
+/* Existing action buttons across the admin screens take the same pill shape. */
+body:has(.kf-admin) :is(a, button).bg-blue-600.text-white[class*="hover:bg-blue-7"],
+body:has(.kf-admin) :is(a, button)[data-slot="button"] {
+  border-radius: 999px;
+}
+
+/* Standard form controls were 32px high: comfortable to read and to tap. */
+body:has(.kf-admin) [data-slot="button"].h-8 { height: 42px; padding-inline: 18px; }
+body:has(.kf-admin) [data-slot="input"].h-8 { height: 42px; }
+
+/* ── Cards ── */
+.kf-card {
+  background: #fff;
+  border: 1px solid #E5E7EF;
+  border-radius: 18px;
+}
+.kf-admin [data-slot="card"] {
+  border-radius: 18px;
+  box-shadow: 0 0 0 1px #E5E7EF;
+}
+
+/* ── Sidebar ── */
+.kf-side { background: #14204A; color: #fff; }
+.kf-side :focus-visible { outline: 3px solid #8EA4E6; outline-offset: 2px; }
+.kf-side nav { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .2) transparent; }
+.kf-logo { fill: #fff; }
+.kf-logo .kf { fill: #fff; }
+.kf-logo .kl { stroke: #F15E4D; }
+.kf-logo .kk { stroke: #14204A; }
+
+@media (prefers-reduced-motion: reduce) {
+  .kf-btn:active, .kf-btn-soft:active { scale: none; }
+  .kf-btn:hover .kf-ar { transform: none; }
+}

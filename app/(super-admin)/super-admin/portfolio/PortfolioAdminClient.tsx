@@ -246,7 +246,7 @@ export default function PortfolioAdminClient({ items, labels }: { items: Portfol
               disabled={uploading}
               title="כל תמונה תהפוך לעבודה נפרדת"
               className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-white shadow-sm hover:opacity-90 active:scale-95 transition-all disabled:opacity-60"
-              style={{ background: 'linear-gradient(135deg, #2563eb, #1d4ed8)' }}
+              style={{ background: '#14204A' }}
             >
               {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
               {uploading ? 'מעלה...' : 'העלה עבודות'}

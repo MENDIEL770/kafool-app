@@ -222,7 +222,7 @@ export default function ProjectEditorModal({
           <button onClick={onClose} className="px-4 py-2 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-100">ביטול</button>
           <button onClick={save} disabled={saving}
             className="inline-flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-bold text-white shadow-sm hover:opacity-90 disabled:opacity-60"
-            style={{ background: 'linear-gradient(135deg, #2563eb, #1d4ed8)' }}>
+            style={{ background: '#14204A' }}>
             {saving && <Loader2 className="w-4 h-4 animate-spin" />}
             שמירה
           </button>

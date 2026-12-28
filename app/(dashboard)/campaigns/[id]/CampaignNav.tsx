@@ -2,7 +2,9 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { useEffect, useRef } from 'react'
 import { cn } from '@/lib/utils'
+import { StatusChip } from '@/components/admin-ui'
 import {
   LayoutDashboard,
   Settings,
@@ -13,7 +15,7 @@ import {
   Mail,
   Activity,
   UserX,
-  ChevronLeft,
+  ChevronRight,
   ExternalLink,
   ShoppingBag,
   Sparkles,
@@ -53,70 +55,54 @@ export default function CampaignNav({ campaign, pageType = 'donation' }: Props) 
     // Groups + custom donation forms are donation-specific — hidden on sales/kaparot pages.
     ...(commerce ? [] : [
       { href: `${base}/groups`, label: 'קבוצות', icon: Group },
-      { href: `${base}/custom-forms`, label: 'טפסים בהתאמה אישית', icon: SlidersHorizontal },
+      { href: `${base}/custom-forms`, label: 'טפסים', icon: SlidersHorizontal },
     ]),
     { href: `${base}/email`, label: 'אימייל', icon: Mail },
   ]
 
-  const statusLabel: Record<string, { label: string; color: string }> = {
-    active: { label: 'פעיל', color: 'bg-emerald-500' },
-    draft: { label: 'טיוטה', color: 'bg-gray-400' },
-    ended: { label: 'הסתיים', color: 'bg-red-400' },
-  }
-  const s = statusLabel[campaign.status] || { label: campaign.status, color: 'bg-gray-400' }
+  // On a phone the row scrolls: bring the current tab into view.
+  const row = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = row.current?.querySelector<HTMLElement>('[aria-current="page"]')
+    if (el && row.current) row.current.scrollLeft = el.offsetLeft - (row.current.clientWidth - el.offsetWidth) / 2
+  }, [pathname])
 
   return (
-    <div className="bg-white border-b border-gray-200 sticky top-0 z-20" dir="rtl">
-      {/* Top row */}
-      <div className="flex items-center justify-between px-6 pt-4 pb-3 gap-4">
-        <div className="flex items-center gap-3 min-w-0">
-          <Link
-            href="/campaigns"
-            className="text-gray-400 hover:text-gray-600 transition-colors shrink-0"
-          >
-            <ChevronLeft className="w-4 h-4" />
+    <div className="bg-white border-b border-[#E5E7EF]" dir="rtl">
+      <div className="flex items-center justify-between gap-3 px-4 lg:px-8 pt-4 lg:pt-5 pb-3">
+        <div className="flex items-center gap-1.5 min-w-0">
+          <Link href="/campaigns" aria-label="לכל הקמפיינים" className="w-11 h-11 -ms-3 flex items-center justify-center rounded-full text-[#5A6180] hover:bg-[#F3F4F8] hover:text-[#0E1430] transition-colors shrink-0">
+            <ChevronRight className="w-5 h-5" />
           </Link>
           <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <h1 className="text-lg font-bold text-gray-900 truncate">{campaign.title}</h1>
-              <span className={`inline-flex items-center gap-1.5 text-[11px] font-semibold text-white px-2.5 py-0.5 rounded-full shrink-0 ${s.color}`}>
-                {s.label}
-              </span>
+            <div className="flex items-center gap-2.5">
+              <h1 className="text-lg sm:text-[22px] font-extrabold leading-tight truncate">{campaign.title}</h1>
+              <StatusChip status={campaign.status} />
             </div>
-            <div className="text-xs text-gray-400 mt-0.5">kafool.com/{campaign.slug}</div>
+            <div className="text-[13px] text-[#5A6180] mt-0.5 truncate">kafool.com/{campaign.slug}</div>
           </div>
         </div>
-
-        <a
-          href={`/${campaign.slug}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 shrink-0 px-3 py-1.5 rounded-lg text-sm font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 transition-colors"
-        >
+        <a href={`/${campaign.slug}`} target="_blank" rel="noopener noreferrer" aria-label="צפייה בדף הגיוס" className="kf-btn-soft shrink-0 max-sm:w-11 max-sm:p-0!">
           <ExternalLink className="w-4 h-4" />
-          <span className="hidden sm:inline">צפה בדף הגיוס</span>
+          <span className="hidden sm:inline">צפייה בדף הגיוס</span>
         </a>
       </div>
 
-      {/* Tab row */}
-      <div className="flex items-end px-4 gap-1 overflow-x-auto scrollbar-none">
+      <div ref={row} className="relative flex gap-1 px-2 lg:px-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {tabs.map((tab) => {
-          const isActive = tab.exact
-            ? pathname === tab.href
-            : pathname.startsWith(tab.href)
+          const isActive = tab.exact ? pathname === tab.href : pathname.startsWith(tab.href)
           const Icon = tab.icon
           return (
             <Link
               key={tab.href}
               href={tab.href}
+              aria-current={isActive ? 'page' : undefined}
               className={cn(
-                'flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-all whitespace-nowrap shrink-0',
-                isActive
-                  ? 'border-blue-600 text-blue-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-800 hover:border-gray-300'
+                'flex items-center gap-2 min-h-11 px-2.5 xl:px-3 text-[15px] border-b-[3px] transition-colors whitespace-nowrap shrink-0',
+                isActive ? 'border-[#14204A] text-[#14204A] font-bold' : 'border-transparent text-[#5A6180] font-medium hover:text-[#0E1430]'
               )}
             >
-              <Icon className="w-3.5 h-3.5" />
+              <Icon className="w-4 h-4" aria-hidden />
               {tab.label}
             </Link>
           )

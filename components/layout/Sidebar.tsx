@@ -5,34 +5,11 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { cn } from '@/lib/utils'
+import { WORDMARK } from './wordmark'
 import {
-  LayoutDashboard,
-  Target,
-  Phone,
-  Users,
-  Tv2,
-  BarChart3,
-  MessageSquare,
-  MessageCircle,
-  CreditCard,
-  Settings,
-  Building2,
-  Bot,
-  LogOut,
-  ChevronRight,
-  ChevronDown,
-  Zap,
-  UserCog,
-  Sparkles,
-  FileText,
-  Image as ImageIcon,
-  Menu,
-  X,
-  FlaskConical,
-  Megaphone,
-  Inbox,
-  Wrench,
-  Webhook,
+  LayoutDashboard, Target, Users, BarChart3, MessageSquare, MessageCircle, CreditCard, Settings, Building2, Bot,
+  LogOut, ChevronRight, ChevronDown, UserCog, FileText, Image as ImageIcon, Menu, X, FlaskConical, Inbox, Wrench,
+  Webhook, ClipboardCheck, BookOpen, ShieldCheck,
 } from 'lucide-react'
 
 interface Profile {
@@ -50,95 +27,114 @@ interface Props {
 
 const DEFAULT_CAMPAIGN_KEY = 'kafool_default_campaign'
 
-const navItems = [
-  { href: '/dashboard', label: 'לוח בקרה', icon: LayoutDashboard },
+type Item = { href: string; label: string; icon: React.ElementType; defaultKey?: string }
+
+const navItems: Item[] = [
+  { href: '/dashboard', label: 'סקירה', icon: LayoutDashboard },
   { href: '/campaigns', label: 'קמפיינים', icon: Target, defaultKey: DEFAULT_CAMPAIGN_KEY },
   { href: '/donor-pool', label: 'מאגר תורמים', icon: Users },
   { href: '/reports', label: 'דוחות', icon: BarChart3 },
-  { href: '/sms', label: 'SMS ואוטומציות', icon: MessageSquare },
+  { href: '/sms', label: 'הודעות', icon: MessageSquare },
   { href: '/tools', label: 'כלי עזר', icon: Wrench },
 ]
 
-
-const settingsItems = [
+const settingsItems: Item[] = [
+  { href: '/settings', label: 'פרטי הארגון', icon: Building2 },
   { href: '/team', label: 'צוות', icon: UserCog },
   { href: '/settings/kesher', label: 'חיבור לתשלום', icon: CreditCard },
   { href: '/settings/whatsapp', label: 'הודעות וואטסאפ', icon: MessageCircle },
-  { href: '/settings', label: 'הגדרות', icon: Settings },
 ]
 
-const superAdminItems = [
-  { href: '/super-admin/agent', label: 'סוכן AI', icon: Bot },
-  { href: '/super-admin/orgs', label: 'ניהול ארגונים', icon: Building2 },
-  { href: '/super-admin/submissions', label: 'פניות ובקשות', icon: Inbox },
-  { href: '/super-admin/readiness', label: 'בדיקות מוכנות', icon: BarChart3 },
-  { href: '/super-admin/whatsapp', label: 'וואטסאפ המערכת', icon: MessageCircle },
-  { href: '/super-admin/cms', label: 'ניהול תוכן', icon: FileText },
-  { href: '/super-admin/portfolio', label: 'עיצובים / תיק עבודות', icon: ImageIcon },
-  { href: '/super-admin/webhooks', label: 'ניתוח וובהוקים', icon: Webhook },
-  { href: '/super-admin/tools', label: 'כלי עזר', icon: Wrench },
-  { href: '/media-guide', label: 'מדריך מדיה', icon: ImageIcon },
+const superAdminGroups: { title: string; items: Item[] }[] = [
+  {
+    title: 'ניהול הפלטפורמה',
+    items: [
+      { href: '/super-admin/orgs', label: 'ארגונים', icon: Building2 },
+      { href: '/super-admin/submissions', label: 'פניות ובקשות', icon: Inbox },
+      { href: '/super-admin/readiness', label: 'בדיקות מוכנות', icon: ClipboardCheck },
+    ],
+  },
+  {
+    title: 'תוכן האתר',
+    items: [
+      { href: '/super-admin/cms', label: 'ניהול תוכן', icon: FileText },
+      { href: '/super-admin/portfolio', label: 'תיק עבודות', icon: ImageIcon },
+      { href: '/media-guide', label: 'מדריך מדיה', icon: BookOpen },
+    ],
+  },
+  {
+    title: 'מערכת',
+    items: [
+      { href: '/super-admin/whatsapp', label: 'וואטסאפ המערכת', icon: MessageCircle },
+      { href: '/super-admin/webhooks', label: 'ניתוח וובהוקים', icon: Webhook },
+      { href: '/super-admin/tools', label: 'כלים טכניים', icon: Wrench },
+      { href: '/super-admin/agent', label: 'סוכן AI', icon: Bot },
+      // Experimental, not released to managers.
+      { href: '/super-admin/builder', label: 'עורך תבנית (ניסיוני)', icon: FlaskConical },
+    ],
+  },
 ]
 
-// Experimental features, super-admin only, not yet released to managers.
-const devItems = [
-  { href: '/super-admin/builder', label: 'עורך תבנית (ניסיוני)', icon: FlaskConical },
-]
+const ROLE_LABEL: Record<string, string> = {
+  super_admin: 'סופר מנהל', admin: 'מנהל', viewer: 'צפייה בלבד', caller: 'טלפן',
+}
 
-function NavLink({
-  href,
-  label,
-  icon: Icon,
-  pathname,
-  accent = 'blue',
-  defaultKey,
-  indent = false,
-}: {
-  href: string
-  label: string
-  icon: React.ElementType
-  pathname: string
-  accent?: 'blue' | 'purple'
-  defaultKey?: string
-  indent?: boolean
-}) {
-  const isActive = pathname === href || (href !== '/dashboard' && pathname.startsWith(href + '/')) || (href === '/campaigns' && pathname.startsWith('/campaigns'))
+const matches = (pathname: string, href: string) =>
+  pathname === href || (href !== '/settings' && pathname.startsWith(href + '/'))
 
-  const resolvedHref = defaultKey
-    ? (() => {
-        if (typeof window === 'undefined') return href
-        const id = localStorage.getItem(defaultKey)
-        return id ? `${href}/${id}` : href
-      })()
-    : href
+function NavLink({ href, label, icon: Icon, pathname, defaultKey, indent = false }: Item & { pathname: string; indent?: boolean }) {
+  const isActive = matches(pathname, href)
+  // The starred campaign lives in localStorage: resolve it after mount, so the
+  // server and client render the same link.
+  const [target, setTarget] = useState(href)
+  useEffect(() => {
+    if (!defaultKey) return
+    const id = localStorage.getItem(defaultKey)
+    setTarget(id ? `${href}/${id}` : href)
+  }, [defaultKey, href, pathname])
 
   return (
     <Link
-      href={resolvedHref}
+      href={target}
       aria-current={isActive ? 'page' : undefined}
       className={cn(
-        'group flex items-center gap-3 min-h-11 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150',
-        indent && 'pr-7',
-        isActive
-          ? accent === 'purple'
-            ? 'bg-purple-500/15 text-purple-300'
-            : 'bg-blue-500/15 text-blue-300'
-          : 'text-slate-400 hover:text-slate-100 hover:bg-white/5'
+        'flex items-center gap-3 min-h-11 px-3.5 rounded-xl text-[15px] transition-colors',
+        indent && 'ps-11 text-sm',
+        isActive ? 'bg-white/[.12] text-white font-bold' : 'text-[#C9D1EC] font-medium hover:bg-white/[.07] hover:text-white'
       )}
     >
-      <Icon
-        className={cn(
-          'w-4 h-4 shrink-0 transition-colors',
-          isActive
-            ? accent === 'purple' ? 'text-purple-400' : 'text-blue-400'
-            : 'text-slate-500 group-hover:text-slate-300'
-        )}
-      />
+      {!indent && <Icon className="w-[18px] h-[18px] shrink-0" aria-hidden />}
       <span className="truncate">{label}</span>
-      {isActive && (
-        <ChevronRight className="w-3 h-3 mr-auto shrink-0 text-slate-500" />
-      )}
     </Link>
+  )
+}
+
+function Section({ title, icon: Icon, active, children }: {
+  title: string; icon: React.ElementType; active: boolean; children: React.ReactNode
+}) {
+  const [open, setOpen] = useState(active)
+  useEffect(() => { if (active) setOpen(true) }, [active])
+  return (
+    <div>
+      <button
+        type="button"
+        onClick={() => setOpen(o => !o)}
+        aria-expanded={open}
+        className="no-ripple w-full flex items-center gap-3 min-h-11 px-3.5 rounded-xl text-[15px] font-medium text-[#C9D1EC] hover:bg-white/[.07] hover:text-white transition-colors"
+      >
+        <Icon className="w-[18px] h-[18px] shrink-0" aria-hidden />
+        <span className="truncate">{title}</span>
+        <ChevronDown className={cn('w-4 h-4 ms-auto shrink-0 transition-transform', open && 'rotate-180')} aria-hidden />
+      </button>
+      {open && <div className="mt-0.5 space-y-0.5">{children}</div>}
+    </div>
+  )
+}
+
+function Logo({ className }: { className?: string }) {
+  return (
+    <svg className={cn('kf-logo', className)} viewBox="-90 -745 4344 775" role="img" aria-label="כפול"
+      dangerouslySetInnerHTML={{ __html: WORDMARK }} />
   )
 }
 
@@ -183,169 +179,100 @@ export default function Sidebar({ profile, contextOrgName, viewingOtherOrg, show
     ? profile.full_name.split(' ').map((n) => n[0]).join('').slice(0, 2)
     : '?'
 
+  const settingsActive = settingsItems.some(i => matches(pathname, i.href)) || pathname.startsWith('/settings')
+  const superItems = superAdminGroups.map(g => (
+    <div key={g.title} className="pt-3 first:pt-1">
+      <div className="px-3.5 pb-1 text-xs font-semibold text-[#8EA4E6]">{g.title}</div>
+      <div className="space-y-0.5">
+        {g.items.map(item => <NavLink key={item.href} {...item} pathname={pathname} />)}
+      </div>
+    </div>
+  ))
+
   return (
     <>
-      {/* ─── Mobile top bar (hamburger) ─── */}
-      <div className="lg:hidden fixed top-0 inset-x-0 z-40 h-14 bg-slate-900 border-b border-slate-800 flex items-center justify-between px-4">
-        <button onClick={() => setMobileOpen(true)} aria-label="פתח תפריט" aria-expanded={mobileOpen} className="w-11 h-11 -ms-2 flex items-center justify-center rounded-xl text-slate-200 hover:text-white">
+      {/* ─── Mobile top bar ─── */}
+      <div className="kf-side lg:hidden fixed top-0 inset-x-0 z-40 h-14 flex items-center gap-2 px-4">
+        <button onClick={() => setMobileOpen(true)} aria-label="פתח תפריט" aria-expanded={mobileOpen} className="w-11 h-11 -ms-2.5 flex items-center justify-center rounded-xl shrink-0">
           <Menu className="w-6 h-6" />
         </button>
-        <div className="flex items-center gap-2">
-          <span className="text-base font-bold text-white">Kafool</span>
-          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center">
-            <Zap className="w-4 h-4 text-white" />
-          </div>
-        </div>
+        <Logo className="h-[18px] w-auto shrink-0" />
+        {showOrgNav && orgName && (
+          <span className="ms-auto min-w-0 truncate rounded-full bg-[#8EA4E6]/15 px-3 py-1 text-xs text-[#C9D1EC]">{orgName}</span>
+        )}
       </div>
 
       {/* ─── Backdrop (mobile, when open) ─── */}
       {mobileOpen && (
-        <div className="lg:hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-sm" onClick={() => setMobileOpen(false)} />
+        <div className="lg:hidden fixed inset-0 z-40 bg-[#0E1430]/60" onClick={() => setMobileOpen(false)} />
       )}
 
       {/* ─── Sidebar / drawer ─── */}
       <aside
         className={cn(
-          'w-64 bg-slate-900 flex flex-col border-l border-slate-800 z-50',
-          // mobile: off-canvas drawer anchored to the right
-          'fixed top-0 right-0 h-full transition-transform duration-300 ease-out',
-          mobileOpen ? 'translate-x-0' : 'translate-x-full',
-          // desktop: static, always visible
-          'lg:static lg:translate-x-0 lg:h-auto lg:min-h-screen lg:shrink-0'
+          'kf-side w-[272px] lg:w-[248px] flex flex-col z-50',
+          // mobile: off-canvas drawer anchored to the right; `invisible` when closed
+          // keeps its links out of the keyboard and screen-reader order
+          'fixed top-0 right-0 h-dvh transition-[transform,visibility] duration-300 ease-out',
+          mobileOpen ? 'translate-x-0 visible' : 'translate-x-full invisible',
+          // desktop: stays in view while the page scrolls
+          'lg:sticky lg:h-screen lg:translate-x-0 lg:visible lg:shrink-0'
         )}
       >
-      {/* Brand */}
-      <div className="px-5 py-5 border-b border-slate-800">
-        <div className="flex items-center justify-between mb-3">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center shadow-lg shadow-blue-500/25">
-              <Zap className="w-4 h-4 text-white" />
-            </div>
-            <span className="text-lg font-bold text-white tracking-tight">Kafool</span>
-          </div>
-          <button onClick={() => setMobileOpen(false)} aria-label="סגור תפריט" className="lg:hidden w-11 h-11 -me-2 flex items-center justify-center rounded-xl text-slate-400 hover:text-white">
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-        {viewingOtherOrg ? (
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-purple-500/15 border border-purple-500/20">
-              <div className="w-2 h-2 rounded-full bg-purple-400 shrink-0" />
-              <span className="text-xs text-purple-200 truncate">צופה בארגון: <span className="font-bold">{orgName}</span></span>
-            </div>
-            <button
-              onClick={backToGlobal}
-              className="w-full flex items-center justify-center gap-1.5 min-h-11 px-2.5 rounded-lg text-xs font-semibold text-slate-300 bg-slate-800/60 hover:bg-slate-800 transition-colors"
-            >
-              <ChevronRight className="w-3 h-3" />
-              חזרה למבט-על
+        {/* Brand + the org in scope */}
+        <div className="px-5 pt-5 pb-4 space-y-3">
+          <div className="flex items-center justify-between min-h-8">
+            <Logo className="h-[22px] w-auto" />
+            <button onClick={() => setMobileOpen(false)} aria-label="סגור תפריט" className="lg:hidden w-11 h-11 -me-2.5 flex items-center justify-center rounded-xl text-[#C9D1EC]">
+              <X className="w-5 h-5" />
             </button>
           </div>
-        ) : isSuperAdmin ? (
-          <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-purple-500/15 border border-purple-500/20">
-            <div className="w-2 h-2 rounded-full bg-purple-400 shrink-0" />
-            <span className="text-xs text-purple-200 truncate">מבט-על · כל הארגונים</span>
-          </div>
-        ) : orgName ? (
-          <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-slate-800/60">
-            <div className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
-            <span className="text-xs text-slate-400 truncate">{orgName}</span>
-          </div>
-        ) : null}
-      </div>
-
-      {/* Navigation */}
-      <nav className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
-        {showOrgNav && (
-        <>
-        {navItems.map((item) => (
-          <NavLink
-            key={item.href}
-            href={item.href}
-            label={item.label}
-            icon={item.icon}
-            pathname={pathname}
-            defaultKey={'defaultKey' in item ? item.defaultKey : undefined}
-          />
-        ))}
-
-        <div className="pt-4 pb-1.5 px-3">
-          <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-widest">
-            הגדרות
-          </div>
+          {(viewingOtherOrg || isSuperAdmin || orgName) && (
+            <div className="truncate rounded-xl bg-[#8EA4E6]/15 px-3 py-2 text-[13px] font-medium text-[#DCE3F8]">
+              {viewingOtherOrg ? <>צופה בארגון: <b className="text-white">{orgName}</b></> : isSuperAdmin ? 'מבט־על · כל הארגונים' : orgName}
+            </div>
+          )}
+          {viewingOtherOrg && (
+            <button
+              onClick={backToGlobal}
+              className="w-full flex items-center justify-center gap-1.5 min-h-11 px-3 rounded-full text-sm font-semibold text-white bg-white/10 hover:bg-white/[.16] transition-colors"
+            >
+              <ChevronRight className="w-4 h-4" />
+              חזרה למבט־על
+            </button>
+          )}
         </div>
-        {settingsItems.filter(item => item.href !== '/settings/whatsapp' || showWhatsapp).map((item) => (
-          <NavLink
-            key={item.href}
-            href={item.href}
-            label={item.label}
-            icon={item.icon}
-            pathname={pathname}
-          />
-        ))}
-        </>
-        )}
 
-        {profile.role === 'super_admin' && (
-          <>
-            <div className="pt-4 pb-1.5 px-3">
-              <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-widest">
-                סופר מנהל
-              </div>
-            </div>
-            {superAdminItems.map((item) => (
-              <NavLink
-                key={item.href}
-                href={item.href}
-                label={item.label}
-                icon={item.icon}
-                pathname={pathname}
-                accent="purple"
-              />
-            ))}
+        {/* Navigation */}
+        <nav aria-label="תפריט ניהול" className="flex-1 px-3 pb-4 space-y-0.5 overflow-y-auto">
+          {showOrgNav && (
+            <>
+              {navItems.map(item => <NavLink key={item.href} {...item} pathname={pathname} />)}
+              <Section title="הגדרות" icon={Settings} active={settingsActive}>
+                {settingsItems.filter(i => i.href !== '/settings/whatsapp' || showWhatsapp).map(item => (
+                  <NavLink key={item.href} {...item} pathname={pathname} indent />
+                ))}
+              </Section>
+            </>
+          )}
+          {/* Inside an org the platform screens fold into one row, to keep the menu short. */}
+          {isSuperAdmin && (showOrgNav
+            ? <Section title="סופר מנהל" icon={ShieldCheck} active={pathname.startsWith('/super-admin')}>{superItems}</Section>
+            : superItems)}
+        </nav>
 
-            <div className="pt-4 pb-1.5 px-3">
-              <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-widest">
-                פיתוח
-              </div>
-            </div>
-            {devItems.map((item) => (
-              <NavLink
-                key={item.href}
-                href={item.href}
-                label={item.label}
-                icon={item.icon}
-                pathname={pathname}
-                accent="purple"
-              />
-            ))}
-          </>
-        )}
-      </nav>
-
-      {/* User */}
-      <div className="px-3 py-4 border-t border-slate-800">
-        <div className="flex items-center gap-3 px-2 py-2 rounded-xl hover:bg-slate-800/50 transition-colors group">
-          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-xs font-bold shrink-0">
-            {initials}
+        {/* User */}
+        <div className="mx-4 py-3.5 border-t border-white/10 flex items-center gap-3">
+          <div className="w-9 h-9 rounded-full bg-[#3E5DB3] flex items-center justify-center text-sm font-bold shrink-0">{initials}</div>
+          <div className="flex-1 min-w-0 leading-tight">
+            <div className="text-sm font-semibold truncate">{profile.full_name}</div>
+            <div className="text-xs text-[#AEB9DE] mt-0.5">{ROLE_LABEL[profile.role] ?? profile.role}</div>
           </div>
-          <div className="flex-1 min-w-0">
-            <div className="text-sm font-medium text-slate-200 truncate">{profile.full_name}</div>
-            <div className="text-[11px] text-slate-500 capitalize">
-              {profile.role === 'super_admin' ? 'Super Admin' : profile.role}
-            </div>
-          </div>
-          <button
-            onClick={handleSignOut}
-            title="התנתקות"
-            aria-label="התנתקות"
-            className="w-11 h-11 -me-2 flex items-center justify-center rounded-xl lg:opacity-0 lg:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity text-slate-500 hover:text-red-400"
-          >
-            <LogOut className="w-4 h-4" />
+          <button onClick={handleSignOut} title="התנתקות" aria-label="התנתקות" className="w-11 h-11 -me-2 flex items-center justify-center rounded-xl text-[#AEB9DE] hover:text-white hover:bg-white/[.07] transition-colors">
+            <LogOut className="w-[18px] h-[18px]" />
           </button>
         </div>
-      </div>
-    </aside>
+      </aside>
     </>
   )
 }

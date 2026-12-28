@@ -146,7 +146,7 @@ function PhoneImportGuide({ campaignId, orgId, onImported }: { campaignId: strin
             <label
               htmlFor="vcf-upload"
               className="block w-full py-3.5 rounded-2xl text-white font-black text-center text-sm cursor-pointer transition-all hover:opacity-90 active:scale-95"
-              style={{ background: 'linear-gradient(135deg, #3b82f6, #6366f1)' }}
+              style={{ background: '#14204A' }}
             >
               העלה קובץ .vcf
             </label>
