@@ -250,11 +250,25 @@ export async function recomputeCampaignRaised(
   supabase: SupabaseClient,
   campaignId: string,
 ): Promise<void> {
-  const { data } = await supabase
-    .from('donations')
-    .select('amount, payment_status, group_id')
-    .eq('campaign_id', campaignId)
-  const rows = (data ?? []) as DonationRow[]
+  // Page through every row: PostgREST returns at most 1000 per request, so a
+  // single select would understate a campaign past 1000 donations. On any read
+  // error, bail out instead of writing a too-low (or zero) total.
+  const rows: DonationRow[] = []
+  const PAGE = 1000
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await supabase
+      .from('donations')
+      .select('amount, payment_status, group_id')
+      .eq('campaign_id', campaignId)
+      .order('id', { ascending: true })
+      .range(from, from + PAGE - 1)
+    if (error) {
+      console.error('recomputeCampaignRaised: read failed, totals left unchanged', error)
+      return
+    }
+    rows.push(...((data ?? []) as DonationRow[]))
+    if (!data || data.length < PAGE) break
+  }
 
   await supabase
     .from('campaigns')
