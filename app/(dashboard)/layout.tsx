@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getContext } from '@/lib/tenancy'
-import Sidebar from '@/components/layout/Sidebar'
+import AdminShell from '@/components/layout/AdminShell'
 import { getWhatsappSettings } from '@/lib/whatsapp-settings'
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -47,9 +47,14 @@ export default async function DashboardLayout({ children }: { children: React.Re
   }
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
-      <Sidebar profile={profile} contextOrgName={contextOrgName} viewingOtherOrg={ctx.isSuperAdmin && !!ctx.orgId} showWhatsapp={showWhatsapp} />
-      <main className="flex-1 min-w-0 p-4 lg:p-6 pt-[4.5rem] lg:pt-6 overflow-x-hidden">{children}</main>
-    </div>
+    <AdminShell
+      profile={profile}
+      contextOrgName={contextOrgName}
+      viewingOtherOrg={ctx.isSuperAdmin && !!ctx.orgId}
+      showWhatsapp={showWhatsapp}
+      mainClassName="p-4 lg:px-8 lg:py-7 pt-[4.5rem] lg:pt-7"
+    >
+      {children}
+    </AdminShell>
   )
 }

@@ -1,51 +1,47 @@
 import { createClient } from '@/lib/supabase/server'
 import { getContext } from '@/lib/tenancy'
+import { dailyTotals } from '@/lib/overview'
+import { Kpi, nis } from '@/components/admin-ui'
+import DailyChart from '@/components/DailyChart'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+
+type Row = { amount: number | null; created_at: string; campaign_id: string; caller_id: string | null }
 
 export default async function ReportsPage() {
   const supabase = await createClient()
   const { orgId } = await getContext(supabase)
 
-  const [{ data: campaigns }, { data: donations }, { data: callers }] = await Promise.all([
+  const [{ data: campaigns }, donations, { data: callers }, days] = await Promise.all([
     supabase
       .from('campaigns')
       .select('id, title, raised_amount, goal_amount, status')
       .eq('org_id', orgId)
       .order('raised_amount', { ascending: false }),
-    supabase
-      .from('donations')
-      .select('amount, created_at, campaign_id, caller_id')
-      .eq('org_id', orgId)
-      .eq('payment_status', 'completed')
-      .order('created_at', { ascending: false }),
+    // Every row, page by page: a single request stops at 1000 donations.
+    (async () => {
+      const rows: Row[] = []
+      for (let from = 0; ; from += 1000) {
+        const { data } = await supabase
+          .from('donations')
+          .select('amount, created_at, campaign_id, caller_id')
+          .eq('org_id', orgId)
+          .eq('payment_status', 'completed')
+          .order('created_at', { ascending: false }).order('id')
+          .range(from, from + 999)
+        rows.push(...((data ?? []) as Row[]))
+        if (!data || data.length < 1000) return rows
+      }
+    })(),
     supabase
       .from('callers')
       .select('id, profiles(full_name)')
       .eq('org_id', orgId),
+    orgId ? dailyTotals(supabase, { org_id: orgId }) : [],
   ])
 
-  const totalRaised = donations?.reduce((s, d) => s + (d.amount || 0), 0) || 0
-  const avgDonation = donations?.length ? Math.round(totalRaised / donations.length) : 0
+  const totalRaised = donations.reduce((s, d) => s + (d.amount || 0), 0) || 0
+  const avgDonation = donations.length ? Math.round(totalRaised / donations.length) : 0
   const maxRaised = campaigns && campaigns.length > 0 ? Math.max(...campaigns.map((c) => c.raised_amount || 0)) : 1
-
-  // Daily breakdown — last 14 days
-  const today = new Date()
-  const days: { label: string; date: string; amount: number; count: number }[] = []
-  for (let i = 13; i >= 0; i--) {
-    const d = new Date(today)
-    d.setDate(d.getDate() - i)
-    const dateStr = d.toISOString().slice(0, 10)
-    const label = i === 0 ? 'היום' : i === 1 ? 'אתמול' : d.toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' })
-    days.push({ label, date: dateStr, amount: 0, count: 0 })
-  }
-
-  donations?.forEach((d) => {
-    const dateStr = d.created_at.slice(0, 10)
-    const day = days.find((dd) => dd.date === dateStr)
-    if (day) { day.amount += d.amount || 0; day.count++ }
-  })
-
-  const maxDay = Math.max(...days.map((d) => d.amount), 1)
 
   // Caller leaderboard
   const callerMap: Record<string, { name: string; amount: number; count: number }> = {}
@@ -56,7 +52,7 @@ export default async function ReportsPage() {
       callerMap[c.id] = { name, amount: 0, count: 0 }
     })
   }
-  donations?.forEach((d) => {
+  donations.forEach((d) => {
     if (d.caller_id && callerMap[d.caller_id]) {
       callerMap[d.caller_id].amount += d.amount || 0
       callerMap[d.caller_id].count++
@@ -68,58 +64,17 @@ export default async function ReportsPage() {
     .slice(0, 5)
 
   return (
-    <div className="space-y-6" dir="rtl">
-      <h1 className="text-2xl font-bold text-gray-900">דוחות</h1>
+    <div className="mx-auto max-w-6xl space-y-5" dir="rtl">
+      <h1 className="text-[28px] font-extrabold leading-tight">דוחות</h1>
 
-      {/* Top KPIs */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <Card>
-          <CardHeader className="pb-2"><CardTitle className="text-xs text-gray-500">סה&quot;כ גויס</CardTitle></CardHeader>
-          <CardContent><div className="text-2xl font-bold text-blue-600">₪{totalRaised.toLocaleString('he-IL')}</div></CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2"><CardTitle className="text-xs text-gray-500">תרומות</CardTitle></CardHeader>
-          <CardContent><div className="text-2xl font-bold text-gray-700">{donations?.length || 0}</div></CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2"><CardTitle className="text-xs text-gray-500">ממוצע תרומה</CardTitle></CardHeader>
-          <CardContent><div className="text-2xl font-bold text-gray-700">₪{avgDonation.toLocaleString('he-IL')}</div></CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2"><CardTitle className="text-xs text-gray-500">קמפיינים</CardTitle></CardHeader>
-          <CardContent><div className="text-2xl font-bold text-gray-700">{campaigns?.length || 0}</div></CardContent>
-        </Card>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
+        <Kpi label="סה״כ גויס" value={nis(totalRaised)} />
+        <Kpi label="תרומות" value={donations.length.toLocaleString('he-IL')} />
+        <Kpi label="ממוצע תרומה" value={nis(avgDonation)} />
+        <Kpi label="קמפיינים" value={String(campaigns?.length || 0)} />
       </div>
 
-      {/* Daily chart — last 14 days */}
-      <Card>
-        <CardHeader><CardTitle className="text-base">תרומות — 14 ימים אחרונים</CardTitle></CardHeader>
-        <CardContent>
-          <div className="flex items-end gap-1 h-32">
-            {days.map((d) => (
-              <div key={d.date} className="flex-1 flex flex-col items-center gap-1 group">
-                <div className="relative flex-1 w-full flex items-end">
-                  <div
-                    className="w-full bg-blue-500 rounded-t-sm transition-all group-hover:bg-blue-600"
-                    style={{ height: d.amount > 0 ? `${Math.max(4, Math.round((d.amount / maxDay) * 100))}%` : '2px', minHeight: '2px' }}
-                    title={`₪${d.amount.toLocaleString()} (${d.count} תרומות)`}
-                  />
-                </div>
-                <span className="text-[9px] text-gray-400 whitespace-nowrap">{d.label}</span>
-              </div>
-            ))}
-          </div>
-          {/* Hover tooltip handled by browser title */}
-          <div className="flex justify-between text-xs text-gray-400 mt-2 border-t pt-2">
-            <span>
-              סה&quot;כ 14 ימים: ₪{days.reduce((s, d) => s + d.amount, 0).toLocaleString('he-IL')}
-            </span>
-            <span>
-              {days.reduce((s, d) => s + d.count, 0)} תרומות
-            </span>
-          </div>
-        </CardContent>
-      </Card>
+      {days.length > 0 && <DailyChart days={days} />}
 
       <div className="grid md:grid-cols-2 gap-6">
         {/* Campaign leaderboard */}
@@ -178,12 +133,12 @@ export default async function ReportsPage() {
       <Card>
         <CardHeader><CardTitle className="text-base">תרומות אחרונות</CardTitle></CardHeader>
         <CardContent>
-          {donations?.length === 0 && <p className="text-sm text-gray-400 text-center py-4">אין תרומות</p>}
+          {donations.length === 0 && <p className="text-sm text-gray-400 text-center py-4">אין תרומות</p>}
           <div className="divide-y divide-gray-50">
-            {donations?.slice(0, 20).map((d, i) => (
+            {donations.slice(0, 20).map((d, i) => (
               <div key={i} className="flex items-center justify-between py-3">
                 <div>
-                  <div className="text-xs text-gray-400">{new Date(d.created_at).toLocaleDateString('he-IL', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}</div>
+                  <div className="text-xs text-gray-400">{new Date(d.created_at).toLocaleDateString('he-IL', { timeZone: 'Asia/Jerusalem', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}</div>
                 </div>
                 <div className="text-sm font-semibold text-green-600">₪{(d.amount || 0).toLocaleString()}</div>
               </div>

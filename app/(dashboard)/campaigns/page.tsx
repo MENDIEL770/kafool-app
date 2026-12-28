@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/client'
 import { getClientOrgId } from '@/lib/tenancy-client'
 import Link from 'next/link'
 import { Star, Plus, ExternalLink, Clock } from 'lucide-react'
+import { nis, Progress, StatusChip } from '@/components/admin-ui'
 import RequestCampaignDialog from './RequestCampaignDialog'
 
 interface Campaign {
@@ -98,29 +99,23 @@ export default function CampaignsPage() {
     return 0
   })
 
-  const statusLabel: Record<string, { label: string; color: string }> = {
-    active: { label: 'פעיל', color: 'bg-emerald-100 text-emerald-700' },
-    draft: { label: 'טיוטה', color: 'bg-gray-100 text-gray-500' },
-    ended: { label: 'הסתיים', color: 'bg-red-50 text-red-500' },
-  }
-
   return (
-    <div className="space-y-6" dir="rtl">
-      <div className="flex items-center justify-between">
+    <div className="mx-auto max-w-6xl space-y-5" dir="rtl">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">
-            קמפיינים{orgName && <span className="text-gray-400 font-semibold"> · {orgName}</span>}
+          <h1 className="text-[28px] font-extrabold leading-tight">
+            קמפיינים{orgName && <span className="text-gray-500 font-semibold"> · {orgName}</span>}
           </h1>
           {orgName ? (
-            <Link href="/super-admin/orgs" className="text-xs text-blue-600 hover:underline mt-0.5 inline-block">← חזרה לניהול ארגונים</Link>
+            <Link href="/super-admin/orgs" className="tap-target text-sm font-semibold text-blue-600 hover:underline inline-block">חזרה לניהול ארגונים</Link>
           ) : defaultId ? (
-            <p className="text-xs text-gray-400 mt-0.5">★ קמפיין ברירת מחדל מסומן</p>
+            <p className="text-sm text-gray-500">הקמפיין המסומן בכוכב נפתח ישירות מהתפריט</p>
           ) : null}
         </div>
         {isSuper ? (
           <Link
             href="/campaigns/new"
-            className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2.5 rounded-xl transition-colors"
+            className="kf-btn"
           >
             <Plus className="w-4 h-4" />
             קמפיין חדש
@@ -128,7 +123,7 @@ export default function CampaignsPage() {
         ) : (
           <button
             onClick={() => setRequestOpen(true)}
-            className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2.5 rounded-xl transition-colors"
+            className="kf-btn"
           >
             <Plus className="w-4 h-4" />
             פתיחת דף גיוס חדש
@@ -146,15 +141,14 @@ export default function CampaignsPage() {
       )}
 
       {!loading && campaigns.length === 0 && (
-        <div className="text-center py-20 text-gray-400">
-          <div className="text-5xl mb-4"></div>
+        <div className="kf-card text-center py-16 text-gray-500">
           <p className="font-medium">אין קמפיינים עדיין</p>
           {isSuper ? (
-            <Link href="/campaigns/new" className="mt-4 inline-flex items-center gap-2 bg-blue-600 text-white text-sm font-medium px-4 py-2 rounded-xl hover:bg-blue-700 transition-colors">
+            <Link href="/campaigns/new" className="kf-btn mt-4">
               <Plus className="w-4 h-4" /> צור קמפיין ראשון
             </Link>
           ) : (
-            <button onClick={() => setRequestOpen(true)} className="mt-4 inline-flex items-center gap-2 bg-blue-600 text-white text-sm font-medium px-4 py-2 rounded-xl hover:bg-blue-700 transition-colors">
+            <button onClick={() => setRequestOpen(true)} className="kf-btn mt-4">
               <Plus className="w-4 h-4" /> פתיחת דף גיוס חדש
             </button>
           )}
@@ -163,84 +157,58 @@ export default function CampaignsPage() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {sorted.map((c) => {
-          const pct = c.goal_amount > 0 ? Math.min(100, Math.round((c.raised_amount / c.goal_amount) * 100)) : 0
           const isDefault = c.id === defaultId
           const banner = c.settings?.banners?.[0]?.url
-          const color = c.settings?.primary_color || '#2563eb'
-          const s = statusLabel[c.status] || { label: c.status, color: 'bg-gray-100 text-gray-500' }
+          const color = c.settings?.primary_color || '#3E5DB3'
           const countdownEnd = c.settings?.countdown_end
 
           return (
-            <div
-              key={c.id}
-              className={`relative bg-white rounded-2xl border-2 overflow-hidden shadow-sm hover:shadow-md transition-all ${isDefault ? 'border-blue-400' : 'border-gray-100 hover:border-gray-200'}`}
-            >
-              {/* Banner image */}
-              <div className="h-32 bg-gradient-to-br from-gray-100 to-gray-200 overflow-hidden">
+            <article key={c.id} className={`kf-card relative flex flex-col overflow-hidden ${isDefault ? 'border-[#7A91D2]!' : ''}`}>
+              <div className="h-32 bg-[#E8EDFA]">
                 {banner ? (
+                  // eslint-disable-next-line @next/next/no-img-element
                   <img src={banner} alt="" className="w-full h-full object-cover" />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center text-gray-300 text-4xl"></div>
+                  <div className="w-full h-full" style={{ backgroundColor: color, opacity: 0.16 }} />
                 )}
               </div>
 
-              {/* Star button */}
               <button
                 onClick={() => toggleDefault(c.id)}
                 title={isDefault ? 'הסר ברירת מחדל' : 'הגדר כברירת מחדל'}
-                className={`absolute top-2 left-2 w-8 h-8 rounded-full flex items-center justify-center shadow transition-all ${isDefault ? 'bg-yellow-400 text-white' : 'bg-white/80 text-gray-400 hover:bg-yellow-50 hover:text-yellow-500'}`}
+                aria-label={isDefault ? 'הסר ברירת מחדל' : 'הגדר כברירת מחדל'}
+                aria-pressed={isDefault}
+                className={`absolute top-2 left-2 w-10 h-10 rounded-full flex items-center justify-center bg-white transition-colors ${isDefault ? 'text-[#C98A00]' : 'text-gray-500 hover:text-[#C98A00]'}`}
               >
-                <Star className={`w-4 h-4 ${isDefault ? 'fill-current' : ''}`} />
+                <Star className={`w-[18px] h-[18px] ${isDefault ? 'fill-current' : ''}`} />
               </button>
+              <StatusChip status={c.status} className="absolute top-3 right-3" />
 
-              {/* Status badge */}
-              <span className={`absolute top-2 right-2 text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${s.color}`}>
-                {s.label}
-              </span>
-
-              <div className="p-4 space-y-3">
-                <div>
-                  <h2 className="font-bold text-gray-900 truncate text-sm">{c.title}</h2>
-                  <div className="flex items-center gap-2 mt-1 flex-wrap">
-                    <span className="text-[11px] text-gray-400">kafool.com/{c.slug}</span>
+              <div className="flex flex-1 flex-col gap-3 p-4">
+                <div className="min-w-0">
+                  <h2 className="font-bold text-base truncate" title={c.title}>{c.title}</h2>
+                  <div className="flex items-center gap-2 mt-0.5 flex-wrap">
+                    <span className="text-[13px] text-gray-500">kafool.com/{c.slug}</span>
                     {countdownEnd && <CountdownBadge end={countdownEnd} />}
                   </div>
                 </div>
 
-                {/* Progress */}
-                <div className="space-y-1">
-                  <div className="flex justify-between text-xs">
-                    <span className="text-gray-500">₪{(c.raised_amount || 0).toLocaleString('he-IL')}</span>
-                    <span className="font-semibold text-gray-700">{pct}%</span>
+                <div className="mt-auto space-y-1.5">
+                  <div className="text-lg font-extrabold">{nis(c.raised_amount)}</div>
+                  <Progress raised={c.raised_amount || 0} goal={c.goal_amount || 0} color={color} />
+                  <div className="text-[13px] text-gray-500">
+                    {c.goal_amount > 0 ? `${Math.round(((c.raised_amount || 0) / c.goal_amount) * 100)}% מתוך ${nis(c.goal_amount)}` : 'לא הוגדר יעד'}
                   </div>
-                  <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
-                    <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, backgroundColor: color }} />
-                  </div>
-                  <div className="text-[10px] text-gray-400">יעד: ₪{(c.goal_amount || 0).toLocaleString('he-IL')}</div>
                 </div>
 
-                {/* Actions */}
                 <div className="flex gap-2 pt-1">
-                  <Link
-                    href={`/campaigns/${c.id}`}
-                    className="flex-1 text-center text-xs font-semibold py-2 rounded-xl bg-blue-600 text-white hover:bg-blue-700 transition-colors"
-                  >
-                    ניהול
-                  </Link>
-                  <Link
-                    href={`/${c.slug}`}
-                    target="_blank"
-                    className="w-9 flex items-center justify-center rounded-xl border border-gray-200 text-gray-500 hover:bg-gray-50 transition-colors"
-                  >
-                    <ExternalLink className="w-3.5 h-3.5" />
+                  <Link href={`/campaigns/${c.id}`} className="kf-btn flex-1">ניהול</Link>
+                  <Link href={`/${c.slug}`} target="_blank" aria-label={`צפייה בדף הגיוס: ${c.title}`} className="kf-btn-soft w-11 p-0!">
+                    <ExternalLink className="w-4 h-4" />
                   </Link>
                 </div>
               </div>
-
-              {isDefault && (
-                <div className="absolute bottom-0 inset-x-0 h-0.5 bg-blue-400" />
-              )}
-            </div>
+            </article>
           )
         })}
       </div>

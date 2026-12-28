@@ -1,29 +1,36 @@
-import { createClient } from '@/lib/supabase/server'
+import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { getContext } from '@/lib/tenancy'
+import { dailyTotals, openCarts, timeAgo } from '@/lib/overview'
+import { Arrow, DonationRows, Kpi, nis, Progress, StatusChip } from '@/components/admin-ui'
+import DailyChart from '@/components/DailyChart'
 import Link from 'next/link'
-import { buttonVariants } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
-import { TrendingUp, Target, Activity, ArrowLeft, Plus } from 'lucide-react'
+
+const DAY = 86_400_000
+const STATUS_ORDER: Record<string, number> = { active: 0, draft: 1, ended: 2 }
+
+function campaignLine(c: { status: string; raised_amount: number | null; goal_amount: number | null; settings: unknown }, now: number) {
+  if (c.status === 'draft') return 'עוד לא פורסם'
+  const base = c.goal_amount ? `${nis(c.raised_amount)} מתוך ${nis(c.goal_amount)}` : nis(c.raised_amount)
+  const end = (c.settings as { countdown_end?: string } | null)?.countdown_end
+  const left = end ? new Date(end).getTime() - now : 0
+  if (c.status !== 'active' || !(left > 0)) return base
+  const days = Math.ceil(left / DAY)
+  return `${base} · ${days === 1 ? 'יום אחרון' : `נותרו ${days} ימים`}`
+}
 
 export default async function DashboardPage() {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const { orgId, isSuperAdmin } = await getContext(supabase)
+  if (!orgId) return null   // the layout redirects
 
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('full_name, role')
-    .eq('id', user!.id)
-    .single()
-
-  const { orgId } = await getContext(supabase)
-
-  const [{ data: campaigns }, { data: recentDonations }, { count: totalDonations }] = await Promise.all([
+  const [{ data: { user } }, { data: campaignRows }, { data: recent }, { count: donationCount }, days] = await Promise.all([
+    supabase.auth.getUser(),
     supabase
       .from('campaigns')
-      .select('id, title, slug, status, raised_amount, goal_amount')
+      .select('id, title, slug, status, raised_amount, goal_amount, settings')
       .eq('org_id', orgId)
-      .order('created_at', { ascending: false })
-      .limit(5),
+      .is('archived_at', null)
+      .order('created_at', { ascending: false }),
     supabase
       .from('donations')
       .select('id, donor_name, amount, created_at, campaigns(title)')
@@ -36,165 +43,97 @@ export default async function DashboardPage() {
       .select('*', { count: 'exact', head: true })
       .eq('org_id', orgId)
       .eq('payment_status', 'completed'),
+    dailyTotals(supabase, { org_id: orgId }),
   ])
 
-  const totalRaised = campaigns?.reduce((sum, c) => sum + (c.raised_amount || 0), 0) || 0
-  const activeCampaigns = campaigns?.filter((c) => c.status === 'active').length || 0
+  const campaigns = [...(campaignRows ?? [])].sort((a, b) => (STATUS_ORDER[a.status] ?? 3) - (STATUS_ORDER[b.status] ?? 3))
+  const [{ data: profile }, carts] = await Promise.all([
+    supabase.from('profiles').select('full_name').eq('id', user!.id).single(),
+    openCarts(await createServiceClient(), campaigns.map(c => c.id)),
+  ])
 
-  const hour = new Date().getHours()
-  const greeting = hour < 12 ? 'בוקר טוב' : hour < 17 ? 'צהריים טובים' : 'ערב טוב'
-  const firstName = profile?.full_name?.split(' ')[0] || ''
+  // eslint-disable-next-line react-hooks/purity -- server component, rendered once per request
+  const now = Date.now()
+  const totalRaised = campaigns.reduce((sum, c) => sum + (Number(c.raised_amount) || 0), 0)
+  const today = days[days.length - 1]
+  const week = days.slice(-7).reduce((s, d) => ({ amount: s.amount + d.amount, count: s.count + d.count }), { amount: 0, count: 0 })
+  const cartTotal = [...carts.values()].reduce((a, b) => a + b, 0)
+  const cartCampaign = [...carts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0]
+  const live = campaigns.find(c => c.status === 'active')
+
+  const hour = Number(new Date(now).toLocaleString('en-GB', { timeZone: 'Asia/Jerusalem', hour: '2-digit', hour12: false }))
+  const greeting = hour < 5 ? 'לילה טוב' : hour < 12 ? 'בוקר טוב' : hour < 17 ? 'צהריים טובים' : 'ערב טוב'
+  const firstName = profile?.full_name?.split(' ')[0]
 
   return (
-    <div className="space-y-8" dir="rtl">
-
-      {/* Header */}
-      <div className="flex items-center justify-between">
+    <div className="mx-auto max-w-6xl space-y-4 lg:space-y-5">
+      <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-sm text-muted-foreground">{greeting}{firstName ? `, ${firstName}` : ''}</p>
-          <h1 className="text-2xl font-bold mt-0.5">לוח בקרה</h1>
+          <h1 className="text-[28px] font-extrabold leading-tight">סקירה</h1>
+          <p className="text-sm text-[#5A6180]">{greeting}{firstName ? `, ${firstName}` : ''}</p>
         </div>
-        <Link href="/campaigns/new" className={buttonVariants({ size: 'sm' })}>
-          <Plus className="w-4 h-4 ml-1.5" />
-          קמפיין חדש
-        </Link>
+        <div className="flex gap-2.5 max-sm:w-full max-sm:*:flex-1">
+          <Link href={isSuperAdmin ? '/campaigns/new' : '/reports'} className="kf-btn-soft">{isSuperAdmin ? 'קמפיין חדש' : 'דוחות'}</Link>
+          {live
+            ? <a href={`/${live.slug}`} target="_blank" rel="noopener noreferrer" className="kf-btn">לדף הקמפיין<Arrow /></a>
+            : <Link href="/campaigns" className="kf-btn">לקמפיינים<Arrow /></Link>}
+        </div>
+      </header>
+
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
+        <Kpi label="סה״כ גויס" value={nis(totalRaised)} note={week.amount > 0 ? `${nis(week.amount)} ב־7 ימים` : 'אין גיוס השבוע'} tone={week.amount > 0 ? 'good' : 'muted'} />
+        <Kpi label="גויס היום" value={nis(today.amount)} note={today.count === 1 ? 'תרומה אחת' : `${today.count} תרומות`} tone={today.count > 0 ? 'good' : 'muted'} />
+        <Kpi label="תרומות" value={(donationCount ?? 0).toLocaleString('he-IL')} note={`${week.count} ב־7 ימים`} tone={week.count > 0 ? 'good' : 'muted'} />
+        <Kpi
+          label="תרומות שלא הושלמו"
+          value={String(cartTotal)}
+          note={cartTotal > 0 ? 'ב־7 ימים · לטיפול' : 'ב־7 ימים'}
+          tone={cartTotal > 0 ? 'alert' : 'muted'}
+          href={cartCampaign ? `/campaigns/${cartCampaign}/abandoned` : undefined}
+        />
       </div>
 
-      {/* KPI Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-        <div className="bg-white rounded-2xl p-5 shadow-sm border border-border/60 hover:shadow-md transition-shadow">
-          <div className="flex items-start justify-between">
-            <div>
-              <p className="text-sm text-muted-foreground mb-1">סה&quot;כ גויס</p>
-              <p className="text-3xl font-bold text-blue-600">
-                ₪{totalRaised.toLocaleString('he-IL')}
-              </p>
-            </div>
-            <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center">
-              <TrendingUp className="w-5 h-5 text-blue-500" />
-            </div>
-          </div>
-        </div>
+      <div className="grid lg:grid-cols-[3fr_2fr] gap-3 lg:gap-4">
+        <DailyChart days={days} />
 
-        <div className="bg-white rounded-2xl p-5 shadow-sm border border-border/60 hover:shadow-md transition-shadow">
-          <div className="flex items-start justify-between">
-            <div>
-              <p className="text-sm text-muted-foreground mb-1">קמפיינים פעילים</p>
-              <p className="text-3xl font-bold text-emerald-600">{activeCampaigns}</p>
-            </div>
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center">
-              <Target className="w-5 h-5 text-emerald-500" />
-            </div>
+        <section className="kf-card min-w-0 p-5">
+          <div className="flex items-center justify-between">
+            <h2 className="text-[17px] font-bold">קמפיינים</h2>
+            <Link href="/campaigns" className="tap-target text-sm font-semibold text-[#24397A] hover:underline">לכל הקמפיינים</Link>
           </div>
-        </div>
-
-        <div className="bg-white rounded-2xl p-5 shadow-sm border border-border/60 hover:shadow-md transition-shadow">
-          <div className="flex items-start justify-between">
-            <div>
-              <p className="text-sm text-muted-foreground mb-1">סה&quot;כ תרומות</p>
-              <p className="text-3xl font-bold text-purple-600">{(totalDonations ?? 0).toLocaleString()}</p>
-            </div>
-            <div className="w-10 h-10 rounded-xl bg-purple-50 flex items-center justify-center">
-              <Activity className="w-5 h-5 text-purple-500" />
-            </div>
-          </div>
-        </div>
+          {campaigns.length === 0 ? (
+            <p className="py-10 text-center text-sm text-[#5A6180]">עוד אין קמפיינים. פותחים את הראשון במסך הקמפיינים.</p>
+          ) : (
+            <ul className="mt-2 -mx-2">
+              {campaigns.slice(0, 4).map(c => (
+                <li key={c.id}>
+                  <Link href={`/campaigns/${c.id}`} className="block space-y-1.5 rounded-xl p-2 transition-colors hover:bg-[#F6F7FA]">
+                    <span className="flex items-center justify-between gap-3 text-sm">
+                      <span className="truncate font-semibold">{c.title}</span>
+                      <StatusChip status={c.status} />
+                    </span>
+                    <Progress raised={c.raised_amount || 0} goal={c.goal_amount || 0} />
+                    <span className="block text-[13px] text-[#5A6180]">{campaignLine(c, now)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-
-        {/* Campaigns */}
-        <div className="bg-white rounded-2xl shadow-sm border border-border/60">
-          <div className="flex items-center justify-between px-5 pt-5 pb-4 border-b border-border/40">
-            <h2 className="font-semibold">קמפיינים</h2>
-            <Link href="/campaigns" className="flex items-center gap-1 text-xs text-blue-600 hover:text-blue-700 font-medium">
-              הכל
-              <ArrowLeft className="w-3 h-3" />
-            </Link>
-          </div>
-          <div className="p-3 space-y-1">
-            {campaigns?.length === 0 && (
-              <div className="py-8 text-center text-muted-foreground text-sm">
-                <Target className="w-8 h-8 mx-auto mb-2 opacity-30" />
-                <p>אין קמפיינים עדיין</p>
-                <Link href="/campaigns/new" className="text-blue-600 hover:underline text-xs mt-1 block">
-                  צור קמפיין ראשון
-                </Link>
-              </div>
-            )}
-            {campaigns?.map((c) => {
-              const pct = c.goal_amount > 0 ? Math.min(100, Math.round((c.raised_amount / c.goal_amount) * 100)) : 0
-              return (
-                <Link key={c.id} href={`/campaigns/${c.id}`} className="block">
-                  <div className="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-muted/50 transition-colors">
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-1.5">
-                        <span className="text-sm font-medium truncate">{c.title}</span>
-                        <Badge
-                          variant={c.status === 'active' ? 'default' : 'secondary'}
-                          className="text-[10px] px-1.5 py-0 shrink-0"
-                        >
-                          {c.status === 'active' ? 'פעיל' : c.status === 'draft' ? 'טיוטה' : 'הסתיים'}
-                        </Badge>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
-                          <div
-                            className="h-full bg-blue-500 rounded-full transition-all"
-                            style={{ width: `${pct}%` }}
-                          />
-                        </div>
-                        <span className="text-[11px] text-muted-foreground shrink-0">
-                          ₪{(c.raised_amount || 0).toLocaleString()} / ₪{(c.goal_amount || 0).toLocaleString()}
-                        </span>
-                      </div>
-                    </div>
-                    <ArrowLeft className="w-3.5 h-3.5 text-muted-foreground/40 shrink-0" />
-                  </div>
-                </Link>
-              )
-            })}
-          </div>
+      <section className="kf-card px-5 pt-4 pb-2">
+        <div className="flex items-center justify-between pb-2.5">
+          <h2 className="text-[17px] font-bold">תרומות אחרונות</h2>
+          <Link href="/donor-pool" className="tap-target text-sm font-semibold text-[#24397A] hover:underline">למאגר התורמים</Link>
         </div>
-
-        {/* Recent Donations */}
-        <div className="bg-white rounded-2xl shadow-sm border border-border/60">
-          <div className="flex items-center justify-between px-5 pt-5 pb-4 border-b border-border/40">
-            <h2 className="font-semibold">תרומות אחרונות</h2>
-            <Link href="/reports" className="flex items-center gap-1 text-xs text-blue-600 hover:text-blue-700 font-medium">
-              דוחות
-              <ArrowLeft className="w-3 h-3" />
-            </Link>
-          </div>
-          <div className="divide-y divide-border/40">
-            {recentDonations?.length === 0 && (
-              <div className="py-8 text-center text-muted-foreground text-sm">
-                <Activity className="w-8 h-8 mx-auto mb-2 opacity-30" />
-                <p>אין תרומות עדיין</p>
-              </div>
-            )}
-            {recentDonations?.map((d) => (
-              <div key={d.id} className="flex items-center justify-between px-5 py-3">
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 text-xs font-bold shrink-0">
-                    {(d.donor_name || 'א')[0]}
-                  </div>
-                  <div>
-                    <div className="text-sm font-medium">{d.donor_name || 'אנונימי'}</div>
-                    <div className="text-[11px] text-muted-foreground">
-                      {new Date(d.created_at).toLocaleDateString('he-IL', { day: 'numeric', month: 'short' })}
-                    </div>
-                  </div>
-                </div>
-                <div className="text-sm font-bold text-emerald-600">
-                  ₪{(d.amount || 0).toLocaleString()}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-      </div>
+        {!recent?.length
+          ? <p className="border-t border-[#ECEEF4] py-10 text-center text-sm text-[#5A6180]">עוד אין תרומות. הן יופיעו כאן ברגע שייכנסו.</p>
+          : <DonationRows rows={recent.map(d => ({
+              id: d.id, name: d.donor_name || 'תורם אנונימי', amount: d.amount || 0, when: timeAgo(d.created_at),
+              detail: (d.campaigns as unknown as { title: string } | null)?.title,
+            }))} />}
+      </section>
     </div>
   )
 }

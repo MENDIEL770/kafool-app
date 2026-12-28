@@ -72,7 +72,7 @@ export default function OrgsPageClient({ orgs, raisedByOrg = {}, stats: platform
         <button
           onClick={() => setShowCreate(true)}
           className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-white shadow-sm hover:opacity-90 active:scale-95 transition-all"
-          style={{ background: 'linear-gradient(135deg, #2563eb, #1d4ed8)' }}
+          style={{ background: '#14204A' }}
         >
           <Plus className="w-4 h-4" />
           ארגון חדש
