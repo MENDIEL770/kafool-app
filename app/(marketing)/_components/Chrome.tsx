@@ -32,10 +32,12 @@ export function Menu() {
         </div>
         <nav className="menu-nav">
           <a href="#campaigns" data-go style={{ '--i': 0 }}>קמפיינים שבחרו ׳כפול׳</a>
-          <a href="/about" style={{ '--i': 1 }}>אודות</a>
-          <a href="/faq" style={{ '--i': 2 }}>שאלות ותשובות</a>
-          <a href="/design" style={{ '--i': 3 }}>העיצובים שלנו</a>
-          <button type="button" className="menu-cta" data-modal style={{ '--i': 4 }}>אני רוצה דף גיוס <ArrowIcon /></button>
+          <a href="/design" style={{ '--i': 1 }}>העיצובים שלנו</a>
+          <a href="/marketing" style={{ '--i': 2 }}>כפול מרקטינג</a>
+          <a href="/websites" style={{ '--i': 3 }}>בניית אתרים ומערכות</a>
+          <a href="/about" style={{ '--i': 4 }}>אודות</a>
+          <a href="/faq" style={{ '--i': 5 }}>שאלות ותשובות</a>
+          <button type="button" className="menu-cta" data-modal style={{ '--i': 6 }}>אני רוצה דף גיוס <ArrowIcon /></button>
         </nav>
         <div className="menu-bot"><nav><a href="/contact">צור קשר</a><a href="/login">כניסה למערכת</a></nav></div>
       </div></div>
@@ -92,7 +94,8 @@ export function Footer() {
           <address className="f-addr"><a href="mailto:admin@kafool.com">admin@kafool.com</a><a href="/contact">טופס יצירת קשר</a></address>
         </div>
         <nav aria-label="פתרונות"><p className="f-h">פתרונות</p><div className="f-l"><a href="/contact">דפי גיוס</a><a href="/contact">מכירת כרטיסים ומוצרים</a><a href="/contact">פדיון כפרות</a><a href="/contact">שגרירים</a></div></nav>
-        <nav aria-label="פלטפורמה"><p className="f-h">פלטפורמה</p><div className="f-l"><a href="/about">אודות</a><a href="/design">העיצובים שלנו</a><a href="/faq">שאלות ותשובות</a><a href="/contact">צור קשר</a></div></nav>
+        <nav aria-label="כפול לעסקים"><p className="f-h">כפול לעסקים</p><div className="f-l"><a href="/marketing">כפול מרקטינג</a><a href="/websites">בניית אתרים ומערכות</a><a href="/design">העיצובים שלנו</a><a href="/services">שירות קמפיין מלא</a></div></nav>
+        <nav aria-label="פלטפורמה"><p className="f-h">פלטפורמה</p><div className="f-l"><a href="/about">אודות</a><a href="/faq">שאלות ותשובות</a><a href="/contact">צור קשר</a></div></nav>
         <nav aria-label="מנהלי קמפיין"><p className="f-h">למנהלי קמפיין</p><div className="f-l"><a href="/login">כניסה למערכת</a><a href="/register">פתיחת חשבון</a><a href="/dashboard">דשבורד</a></div></nav>
       </div>
       <div className="f-bot"><span>© 2026 כפול. כל הזכויות שמורות.</span><nav><a href="/privacy">פרטיות</a><a href="/terms">תנאי שימוש</a><a href="/accessibility">נגישות</a></nav></div>

@@ -1,0 +1,12 @@
+/* Page-specific additions for /marketing (כפול שיווק). Reuses the whole .kp
+   design system from services.css (imported on this route); only the service /
+   result cards that /services doesn't have live here. Loaded only on /marketing. */
+
+.kp .svc { list-style: none; margin: clamp(40px,6vw,72px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px,2vw,24px); }
+@media (max-width: 760px) { .kp .svc { grid-template-columns: 1fr; } }
+
+.kp .svc li { box-sizing: border-box; background: #FFFFFF; border-radius: clamp(22px,3vw,34px); padding: clamp(26px,3.4vw,44px); box-shadow: 0 14px 44px rgba(20,32,74,.06); }
+.kp .svc-ic { display: inline-flex; align-items: center; justify-content: center; width: 58px; height: 58px; border-radius: 18px; background: #FFF1ED; color: #E0573F; margin-bottom: 18px; }
+.kp .svc-ic svg { width: 28px; height: 28px; }
+.kp .svc h3 { margin: 0 0 8px; font-size: clamp(21px,2.3vw,27px); font-weight: 500; }
+.kp .svc p { margin: 0; font-size: clamp(16px,1.6vw,18px); color: #495072; line-height: 1.55; }
