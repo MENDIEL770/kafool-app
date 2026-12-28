@@ -625,7 +625,11 @@ function HeroSection({ campaign, countdown, groupSettings }: {
 }
 
 type PlanItem = { amount: number; amount_usd?: number | null; label?: string; image_url?: string | null; image_url_en?: string | null; payment_type?: 'one_time' | 'hok'; months?: number | null; form?: string | null; cta?: string | null }
-function DonationPlans({ plans, plansEn, primaryColor, campaignSlug, groups, buttonRadius, buttonSize = 'default', otherAmountImage, otherAmountImageEn, otherAmountPlacement = 'grid', defaultCta, onDonate, displayCurrency = 'ils', fxRate }: {
+type DonateArgs = [amount?: number, groupSlug?: string, method?: 'one_time' | 'hok', months?: number, formMode?: string, foreignAmount?: number]
+// The amount button the donor picked: its breakdown text + what a click on "donate" opens.
+type DonationPick = { label: string; args: DonateArgs }
+
+function DonationPlans({ plans, plansEn, primaryColor, campaignSlug, groups, buttonRadius, buttonSize = 'default', otherAmountImage, otherAmountImageEn, otherAmountPlacement = 'grid', defaultCta, onDonate, onPick, displayCurrency = 'ils', fxRate }: {
   plans: PlanItem[]
   plansEn?: PlanItem[]
   primaryColor: string
@@ -637,7 +641,8 @@ function DonationPlans({ plans, plansEn, primaryColor, campaignSlug, groups, but
   otherAmountImageEn?: string | null
   otherAmountPlacement?: 'grid' | 'cta'
   defaultCta?: string
-  onDonate: (amount?: number, groupSlug?: string, method?: 'one_time' | 'hok', months?: number, formMode?: string, foreignAmount?: number) => void
+  onDonate: (...args: DonateArgs) => void
+  onPick?: (pick: DonationPick | null) => void
   displayCurrency?: string
   fxRate?: number
 }) {
@@ -678,6 +683,34 @@ function DonationPlans({ plans, plansEn, primaryColor, campaignSlug, groups, but
   // selected holds the chosen plan INDEX (not the amount) so two plans with the
   // same amount (e.g. 180 monthly vs 180 one-time) don't both highlight.
   const finalAmount = selected != null ? (displayPlans[selected]?.amount ?? null) : (custom ? Number(custom) : null)
+
+  // One source for the breakdown text and the donate arguments — used by the button
+  // under the amounts AND (via onPick) by the floating bar, so they always match.
+  const selPlan = selected != null ? displayPlans[selected] : undefined
+  const selUsd = Number(selPlan?.amount_usd) || 0
+  const amountLabel = (() => {
+    if (!finalAmount) return t('donate')
+    const one = planAmt(finalAmount, selUsd)
+    if (selectedMethod !== 'hok' || !selectedMonths) return `${t('donate')} ${one}`
+    const total = (foreignDisplay && selUsd > 0)
+      ? `${curSym}${(selUsd * selectedMonths).toLocaleString()}`
+      : fmtAmt(finalAmount * selectedMonths)
+    return lang === 'en'
+      ? `Donate ${one} × ${selectedMonths} months (${total})`
+      : `תרום ${one} × ${selectedMonths} חודשים (${total})`
+  })()
+  const donateArgs: DonateArgs = [
+    finalAmount ?? undefined, selectedGroup || undefined, selectedMethod,
+    selectedMethod === 'hok' ? selectedMonths : undefined,
+    selPlan?.form ?? undefined,
+    foreignDisplay && selUsd > 0 ? selUsd : undefined,
+  ]
+  const donateKey = JSON.stringify(donateArgs)
+  useEffect(() => {
+    onPick?.(finalAmount ? { label: amountLabel, args: donateArgs } : null)
+    // donateKey stands in for donateArgs (a new array every render)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [onPick, finalAmount, amountLabel, donateKey])
 
   // Large mode: big 1:1 buttons (full-width-ish squares on mobile, large circles
   // side by side on desktop). Buttons WRAP onto multiple rows so none get cut.
@@ -799,28 +832,12 @@ function DonationPlans({ plans, plansEn, primaryColor, campaignSlug, groups, but
             </button>
           )}
           <button
-            onClick={() => onDonate(finalAmount ?? undefined, selectedGroup || undefined, selectedMethod, selectedMethod === 'hok' ? selectedMonths : undefined, selected != null ? (displayPlans[selected]?.form ?? undefined) : undefined, (foreignDisplay && selected != null && Number(displayPlans[selected]?.amount_usd) > 0) ? Number(displayPlans[selected]?.amount_usd) : undefined)}
+            onClick={() => onDonate(...donateArgs)}
             className={`kf-cta flex-1 min-h-11 px-3 py-2.5 sm:py-3.5 text-white font-black text-sm sm:text-base text-center shadow-lg ${buttonRadius}`}
             style={{ backgroundColor: primaryColor, ['--kf-c' as string]: primaryColor }}
           >
-            <span>{(() => {
-              // Per-button CTA override → campaign default → the amount-based label.
-              const override = ((selected != null ? displayPlans[selected]?.cta : null) || defaultCta || '').trim()
-              if (override) return override
-              const selUsd = selected != null ? displayPlans[selected]?.amount_usd : null
-              const fa = finalAmount || 0
-              const one = planAmt(fa, selUsd)
-              const total = (foreignDisplay && Number(selUsd) > 0)
-                ? `${curSym}${(Number(selUsd) * (selectedMonths || 1)).toLocaleString()}`
-                : fmtAmt(fa * (selectedMonths || 1))
-              return finalAmount
-                ? (selectedMethod === 'hok' && selectedMonths
-                    ? (lang === 'en'
-                        ? `Donate ${one} × ${selectedMonths} months (${total})`
-                        : `תרום ${one} × ${selectedMonths} חודשים (${total})`)
-                    : `${t('donate')} ${one}`)
-                : t('donate')
-            })()}</span>
+            {/* Per-button CTA override → campaign default → the amount-based label. */}
+            <span>{(selPlan?.cta || defaultCta || '').trim() || amountLabel}</span>
             <ArrowLeft className="kf-ar w-4 h-4 sm:w-5 sm:h-5" strokeWidth={2.4} aria-hidden="true" />
           </button>
           <button
@@ -1508,7 +1525,7 @@ function AboutSection({ campaign, gallery, groupSettings }: { campaign: Campaign
 }
 
 
-function FloatingBar({ primaryColor, buttonRadius, onDonate, whatsappUrl }: { campaign: Campaign; primaryColor: string; buttonRadius: string; donateHref?: string; onDonate: () => void; whatsappUrl?: string | null }) {
+function FloatingBar({ primaryColor, buttonRadius, onDonate, pickLabel, whatsappUrl }: { campaign: Campaign; primaryColor: string; buttonRadius: string; donateHref?: string; onDonate: () => void; pickLabel?: string; whatsappUrl?: string | null }) {
   const [visible, setVisible] = useState(false)
   const t = useT()
   useEffect(() => {
@@ -1528,15 +1545,18 @@ function FloatingBar({ primaryColor, buttonRadius, onDonate, whatsappUrl }: { ca
       <div className="max-w-lg mx-auto flex gap-2 px-4 py-3">
         <button
           onClick={() => onDonate()}
-          className={`kf-cta flex-[2] py-3 text-white font-black text-sm text-center shadow-md ${buttonRadius}`}
+          className={`kf-cta ${pickLabel ? 'flex-1 min-w-0 px-2.5 text-[13px] min-[400px]:text-sm' : 'flex-[2] text-sm'} py-3 text-white font-black leading-tight text-center shadow-md ${buttonRadius}`}
           style={{ backgroundColor: primaryColor, ['--kf-c' as string]: primaryColor }}
         >
-          {t('donate')}
-          <ArrowLeft className="kf-ar w-4 h-4" strokeWidth={2.4} aria-hidden="true" />
+          {/* One line when it fits; otherwise the "(total)" drops to a second line whole. */}
+          <span>{pickLabel
+            ? pickLabel.split(/ (?=\()/).map((part, i) => <span key={i}>{i > 0 && ' '}<span className="inline-block">{part}</span></span>)
+            : t('donate')}</span>
+          <ArrowLeft className={`kf-ar w-4 h-4 ${pickLabel && whatsappUrl ? 'max-[389px]:hidden' : ''}`} strokeWidth={2.4} aria-hidden="true" />
         </button>
         <button
           onClick={() => navigator.share?.({ title: t('share'), url: window.location.href }) ?? navigator.clipboard.writeText(window.location.href)}
-          className={`kf-tonal flex-1 py-3 font-bold text-sm ${buttonRadius}`}
+          className={`kf-tonal ${pickLabel ? 'flex-none px-4' : 'flex-1'} py-3 font-bold text-sm ${buttonRadius}`}
           style={{ ['--kf-c' as string]: primaryColor }}
           aria-label="שתף קמפיין"
         >
@@ -1818,6 +1838,9 @@ export default function DonationPageClient({ org, campaign, donations: initialDo
     ? `/${campaign.slug}/donate?group=${activeGroup.id}`
     : `/${campaign.slug}/donate`
 
+  // Amount picked in the grid — mirrored in the floating donate bar.
+  const [pick, setPick] = useState<DonationPick | null>(null)
+
   function openDonate(amount?: number, groupSlug?: string, method?: 'one_time' | 'hok', months?: number, formMode?: string, foreignAmount?: number) {
     track(campaign.id, 'donate_open')
     setModalAmount(amount)
@@ -1985,7 +2008,7 @@ export default function DonationPageClient({ org, campaign, donations: initialDo
       )}
 
       {/* 3. Donation Plans */}
-      {isOn('amounts') && <DonationPlans plans={donationPlans} plansEn={donationPlansEn} primaryColor={primaryColor} campaignSlug={campaign.slug} groups={groups} buttonRadius={buttonRadius} buttonSize={buttonSize} otherAmountImage={(settings as { other_amount_design?: string })?.other_amount_design || null} otherAmountImageEn={(settings as { other_amount_design_en?: string })?.other_amount_design_en || null} otherAmountPlacement={(settings as { other_amount_placement?: 'grid' | 'cta' })?.other_amount_placement === 'cta' ? 'cta' : 'grid'} defaultCta={(settings as { donate_cta?: string })?.donate_cta || ''} onDonate={openDonate} displayCurrency={modalDefaultCurrency} fxRate={pageRate} />}
+      {isOn('amounts') && <DonationPlans plans={donationPlans} plansEn={donationPlansEn} primaryColor={primaryColor} campaignSlug={campaign.slug} groups={groups} buttonRadius={buttonRadius} buttonSize={buttonSize} otherAmountImage={(settings as { other_amount_design?: string })?.other_amount_design || null} otherAmountImageEn={(settings as { other_amount_design_en?: string })?.other_amount_design_en || null} otherAmountPlacement={(settings as { other_amount_placement?: 'grid' | 'cta' })?.other_amount_placement === 'cta' ? 'cta' : 'grid'} defaultCta={(settings as { donate_cta?: string })?.donate_cta || ''} onDonate={openDonate} onPick={setPick} displayCurrency={modalDefaultCurrency} fxRate={pageRate} />}
 
       {/* 4. Progress */}
       {isOn('goal') && <ProgressSection raised={raisedAmount} goal={campaign.goal_amount} donorsCount={donations.length} primaryColor={primaryColor} showGoal={(campaign.settings as { show_goal?: boolean })?.show_goal !== false} bonusGoal={Number((campaign as { bonus_goal_amount?: number | null }).bonus_goal_amount) || 0} bricks={(campaign.settings as { show_bricks?: boolean })?.show_bricks === false ? undefined : (campaign.settings as { bricks?: { total: number; price: number; label?: string } })?.bricks} />}
@@ -2024,7 +2047,7 @@ export default function DonationPageClient({ org, campaign, donations: initialDo
       )}
 
       {/* 8. Floating bar (Donate · Share · WhatsApp) */}
-      <FloatingBar campaign={campaign} primaryColor={primaryColor} buttonRadius={buttonRadius} onDonate={() => openDonate()} whatsappUrl={whatsappUrl} />
+      <FloatingBar campaign={campaign} primaryColor={primaryColor} buttonRadius={buttonRadius} onDonate={() => openDonate(...(pick?.args ?? []))} pickLabel={pick?.label} whatsappUrl={whatsappUrl} />
 
 
       <DonationToasts donations={donations} groups={groups} primaryColor={primaryColor} plans={donationPlans} />
