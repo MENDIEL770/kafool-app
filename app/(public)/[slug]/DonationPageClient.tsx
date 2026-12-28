@@ -752,7 +752,8 @@ function DonationPlans({ plans, plansEn, primaryColor, campaignSlug, groups, but
                   setCustom('')
                 }}
                 aria-pressed={isActive}
-                className={itemCls}
+                // no-ripple: the ripple sets overflow:hidden, which cuts off the selected ring
+                className={`${itemCls} no-ripple`}
               >
                 {/* עיגול / כפתור גדול */}
                 <div
@@ -783,8 +784,8 @@ function DonationPlans({ plans, plansEn, primaryColor, campaignSlug, groups, but
                     </div>
                   )}
                 </div>
-                {/* טקסט מתחת */}
-                <div className="text-center">
+                {/* טקסט מתחת — moves clear of the ring when selected (transform: no layout shift) */}
+                <div className={`text-center transition-transform duration-200 ${isActive ? 'translate-y-2.5' : ''}`}>
                   <div className="text-xs md:text-sm font-bold text-gray-800">
                     {planAmt(amount, amount_usd)}{payment_type === 'hok' ? ` ${t('perMonth')}` : ''}
                   </div>
