@@ -193,7 +193,7 @@ export default async function ThanksPage({
       const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://kafool.com'
       fetch(`${baseUrl}/api/sms/trigger`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'x-internal-key': process.env.SUPABASE_SERVICE_ROLE_KEY || '' },
         body: JSON.stringify({
           campaign_id: campaign.id,
           amount: recordedAmount,

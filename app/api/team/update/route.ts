@@ -30,7 +30,10 @@ export async function POST(req: NextRequest) {
   }
 
   const updates: Record<string, unknown> = {}
-  if (role !== undefined) updates.role = role
+  if (role !== undefined) {
+    if (role !== 'admin' && role !== 'viewer') return NextResponse.json({ error: 'תפקיד לא חוקי' }, { status: 400 })
+    updates.role = role
+  }
   if (is_active !== undefined) updates.is_active = is_active
 
   await adminClient.from('profiles').update(updates).eq('id', userId)

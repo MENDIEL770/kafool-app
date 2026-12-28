@@ -1,8 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createServiceClient } from '@/lib/supabase/server'
+import { createClient, createServiceClient } from '@/lib/supabase/server'
 
 export async function POST(request: NextRequest) {
     const { type, data } = await request.json()
+    // Signed-in users may only read their own org (super-admin: any org).
+    const auth = await createClient()
+    const { data: { user } } = await auth.auth.getUser()
+    if (!user) return NextResponse.json({ error: 'לא מחובר' }, { status: 401 })
+    const { data: me } = await auth.from('profiles').select('org_id, role').eq('id', user.id).single()
+    if (type === 'daily_summary' && me?.role !== 'super_admin' && (!me?.org_id || data?.org_id !== me.org_id)) {
+      return NextResponse.json({ error: 'אין הרשאה' }, { status: 403 })
+    }
     const supabase = await createServiceClient()
 
   if (type === 'daily_summary') {

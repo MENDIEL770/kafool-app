@@ -199,7 +199,7 @@ async function handle(body: Record<string, unknown>): Promise<string> {
           try {
             const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://www.kafool.com'
             await fetch(`${baseUrl}/api/sms/trigger`, {
-              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              method: 'POST', headers: { 'Content-Type': 'application/json', 'x-internal-key': process.env.SUPABASE_SERVICE_ROLE_KEY || '' },
               body: JSON.stringify({ campaign_id: campaignId, amount, donor_phone: donorPhone, donor_name: donorName }),
             })
           } catch (e) { console.error('donor confirmation SMS (webhook) failed:', e) }

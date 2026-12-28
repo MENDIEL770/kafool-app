@@ -4,6 +4,12 @@ import { sendYemotSms } from '@/lib/sms/yemot'
 import { renderTemplate } from '@/lib/sms/sender'
 
 export async function POST(req: NextRequest) {
+  // Server-to-server only (thanks page + Kesher webhook). Without this anyone
+  // could POST a campaign id and a phone and spend the org's SMS credit.
+  const key = req.headers.get('x-internal-key') || ''
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY || key !== process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    return NextResponse.json({ ok: false, error: 'unauthorized' }, { status: 401 })
+  }
   try {
     const { campaign_id, donor_name, donor_phone, amount, dedication } = await req.json()
     if (!campaign_id) return NextResponse.json({ ok: false, error: 'missing campaign_id' })
