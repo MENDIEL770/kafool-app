@@ -12,7 +12,7 @@ export default async function SuperAdminWhatsAppPage() {
   if (profile?.role !== 'super_admin') redirect('/dashboard')
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6" dir="rtl">
+    <div className="min-h-screen bg-gray-50 p-4 lg:p-6" dir="rtl">
       <div className="max-w-2xl mx-auto">
         <WhatsAppClient />
       </div>

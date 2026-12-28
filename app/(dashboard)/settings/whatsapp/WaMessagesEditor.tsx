@@ -118,7 +118,7 @@ export default function WaMessagesEditor() {
                 {msgs[c].media_url ? 'החלפת קובץ' : 'צירוף קובץ'}
                 <input type="file" accept="image/*" className="hidden" onChange={e => { upload(c, e.target.files?.[0]); e.target.value = '' }} />
               </label>
-              {msgs[c].media_url && <button type="button" onClick={() => set(c, { media_url: null })} className="text-xs text-red-400 hover:text-red-600 inline-flex items-center gap-1"><X className="w-3 h-3" /> הסרה</button>}
+              {msgs[c].media_url && <button type="button" onClick={() => set(c, { media_url: null })} className="kf-tap text-xs text-red-400 hover:text-red-600 inline-flex items-center gap-1"><X className="w-3 h-3" /> הסרה</button>}
             </div>
           </div>
         )

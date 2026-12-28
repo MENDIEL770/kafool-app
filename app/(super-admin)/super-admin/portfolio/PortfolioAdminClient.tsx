@@ -208,7 +208,7 @@ export default function PortfolioAdminClient({ items, labels }: { items: Portfol
   }
 
   return (
-    <div dir="rtl" className="min-h-screen bg-gray-50 p-6">
+    <div dir="rtl" className="min-h-screen bg-gray-50 p-4 lg:p-6">
       <div className="max-w-6xl mx-auto space-y-6">
 
         {/* Header */}
@@ -222,7 +222,7 @@ export default function PortfolioAdminClient({ items, labels }: { items: Portfol
               </a>
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="grid grid-cols-2 gap-2 w-full sm:w-auto sm:flex sm:items-center [&>button]:justify-center [&>button]:whitespace-nowrap max-sm:[&>button]:px-2 max-[23rem]:[&>button]:text-xs [&_svg]:shrink-0">
             <button
               onClick={() => setManagingLabels(v => !v)}
               className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-gray-700 border border-gray-200 bg-white hover:bg-gray-50 active:scale-95 transition-all"
@@ -245,7 +245,7 @@ export default function PortfolioAdminClient({ items, labels }: { items: Portfol
               onClick={() => fileRef.current?.click()}
               disabled={uploading}
               title="כל תמונה תהפוך לעבודה נפרדת"
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-white shadow-sm hover:opacity-90 active:scale-95 transition-all disabled:opacity-60"
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-white shadow-sm hover:opacity-90 active:scale-95 transition-all disabled:opacity-60 max-sm:col-span-2 max-sm:order-first"
               style={{ background: '#14204A' }}
             >
               {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
@@ -268,7 +268,7 @@ export default function PortfolioAdminClient({ items, labels }: { items: Portfol
         {error && (
           <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-xl px-4 py-3 flex items-center justify-between gap-3">
             <span>{error}</span>
-            <button onClick={() => setError(null)} className="text-red-400 hover:text-red-600 text-xs font-bold shrink-0">סגור</button>
+            <button onClick={() => setError(null)} className="kf-tap text-red-400 hover:text-red-600 text-xs font-bold shrink-0">סגור</button>
           </div>
         )}
 
@@ -293,7 +293,7 @@ export default function PortfolioAdminClient({ items, labels }: { items: Portfol
             >
               <Trash2 className="w-4 h-4" /> מחק נבחרים
             </button>
-            <button onClick={clearSelection} className="text-sm text-blue-100 hover:text-white mr-auto">בטל בחירה</button>
+            <button onClick={clearSelection} className="kf-tap text-sm text-blue-100 hover:text-white mr-auto">בטל בחירה</button>
           </div>
         )}
 
@@ -304,7 +304,7 @@ export default function PortfolioAdminClient({ items, labels }: { items: Portfol
             <p className="text-sm text-gray-400">עוד לא הועלו עבודות. לחץ "העלה עבודות".</p>
           </div>
         ) : (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
             {items.map((item, idx) => {
               const isSel = selected.has(item.id)
               return (
@@ -317,7 +317,7 @@ export default function PortfolioAdminClient({ items, labels }: { items: Portfol
                   <button
                     onClick={() => toggleSelect(item.id)}
                     title="בחר"
-                    className={`absolute top-2 left-2 w-6 h-6 rounded-md border-2 flex items-center justify-center transition-colors ${isSel ? 'bg-blue-600 border-blue-600 text-white' : 'bg-white/80 border-white/90 text-transparent hover:border-blue-400'}`}
+                    className={`kf-tap-abs absolute top-2 left-2 w-7 h-7 rounded-md border-2 flex items-center justify-center transition-colors ${isSel ? 'bg-blue-600 border-blue-600 text-white' : 'bg-white/80 border-white/90 text-transparent hover:border-blue-400'}`}
                   >
                     <Check className="w-4 h-4" />
                   </button>
@@ -403,7 +403,7 @@ function LabelManager({ labels, onAdd, onRename, onDelete, onClose }: {
     <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-4 space-y-3">
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-bold text-gray-800 flex items-center gap-2"><Tags className="w-4 h-4" /> ניהול תוויות</h2>
-        <button onClick={onClose} className="text-gray-400 hover:text-gray-600" aria-label="סגור"><X className="w-4 h-4" /></button>
+        <button onClick={onClose} className="kf-tap text-gray-400 hover:text-gray-600" aria-label="סגור"><X className="w-4 h-4" /></button>
       </div>
 
       {/* Add new */}

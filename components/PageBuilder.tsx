@@ -82,13 +82,13 @@ function Toggle({ on, onChange }: { on: boolean; onChange: (v: boolean) => void 
     <button
       type="button"
       onClick={() => onChange(!on)}
-      className={`relative w-8 h-4.5 rounded-full transition-colors duration-150 focus:outline-none shrink-0 ${on ? 'bg-blue-500' : 'bg-gray-200'}`}
+      className={`kf-tap relative w-8 h-4.5 rounded-full transition-colors duration-150 focus:outline-none shrink-0 ${on ? 'bg-blue-500' : 'bg-gray-200'}`}
       style={{ width: 32, height: 18 }}
       aria-checked={on}
       role="switch"
     >
       <span
-        className="absolute top-0.5 w-3.5 h-3.5 rounded-full bg-white shadow transition-transform duration-150"
+        className="absolute top-0.5 left-0 w-3.5 h-3.5 rounded-full bg-white shadow transition-transform duration-150"
         style={{ transform: on ? 'translateX(15px)' : 'translateX(2px)' }}
       />
     </button>
@@ -109,12 +109,12 @@ function SortableBlockRow({ block, selected, onSelect, onToggle }: {
     <div
       ref={setNodeRef}
       style={style}
-      className={`flex items-center gap-2 px-3 py-2 rounded-lg border cursor-pointer transition-all duration-100 ${
+      className={`flex items-center gap-2 px-3 py-3 lg:py-2 rounded-lg border cursor-pointer transition-all duration-100 ${
         selected ? 'bg-blue-50 border-blue-300' : 'border-transparent hover:bg-gray-50'
       } ${!block.active ? 'opacity-40' : ''}`}
       onClick={onSelect}
     >
-      <span {...attributes} {...listeners} className="cursor-grab active:cursor-grabbing text-gray-300 hover:text-gray-500" onClick={e => e.stopPropagation()}>
+      <span {...attributes} {...listeners} className="kf-tap touch-none cursor-grab active:cursor-grabbing text-gray-300 hover:text-gray-500" onClick={e => e.stopPropagation()}>
         <GripVertical className="w-3.5 h-3.5" />
       </span>
       <span className={`w-6 h-6 rounded-md flex items-center justify-center shrink-0 ${COLOR_MAP[block.color]}`}>
@@ -140,7 +140,7 @@ function BlockPreview({ block, data, design, onEdit }: {
       {children}
       <button
         onClick={onEdit}
-        className="opacity-0 group-hover:opacity-100 absolute top-2 left-2 z-10 text-xs font-semibold px-3 py-1.5 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-all shadow-lg"
+        className="opacity-0 pointer-coarse:opacity-100 group-hover:opacity-100 absolute top-2 left-2 z-10 text-xs font-semibold px-3 py-1.5 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-all shadow-lg"
       >
         ערוך
       </button>
@@ -384,7 +384,7 @@ function BlockEditFields({ blockId, data, onChange }: { blockId: BlockId; data: 
               <input placeholder="תיאור" className={inputCls} value={r.desc} onChange={e => { const next = [...rows]; next[i] = { ...r, desc: e.target.value }; set('rows', next) }} />
               <div className="flex items-center gap-2"><Toggle on={r.recommended} onChange={v => { const next = [...rows]; next[i] = { ...r, recommended: v }; set('rows', next) }} /><span className="text-xs text-gray-500">מומלץ</span></div>
             </div>
-            <button onClick={() => set('rows', rows.filter((_, j) => j !== i))} className="text-red-400 hover:text-red-600 mt-1"><Trash2 className="w-4 h-4" /></button>
+            <button onClick={() => set('rows', rows.filter((_, j) => j !== i))} className="kf-tap text-red-400 hover:text-red-600 mt-1"><Trash2 className="w-4 h-4" /></button>
           </div>
         ))}
         {rows.length < 5 && (
@@ -455,7 +455,7 @@ function BlockEditFields({ blockId, data, onChange }: { blockId: BlockId; data: 
               <input placeholder="תפקיד" className={inputCls} value={t.role} onChange={e => { const next = [...items]; next[i] = { ...t, role: e.target.value }; set('items', next) }} />
             </div>
             <textarea placeholder="ציטוט" rows={2} className={inputCls} value={t.quote} onChange={e => { const next = [...items]; next[i] = { ...t, quote: e.target.value }; set('items', next) }} />
-            <button onClick={() => set('items', items.filter((_, j) => j !== i))} className="text-xs text-red-400 hover:text-red-600">הסר</button>
+            <button onClick={() => set('items', items.filter((_, j) => j !== i))} className="kf-tap text-xs text-red-400 hover:text-red-600">הסר</button>
           </div>
         ))}
         <button onClick={() => set('items', [...items, { name: '', role: '', quote: '' }])}
@@ -474,7 +474,7 @@ function BlockEditFields({ blockId, data, onChange }: { blockId: BlockId; data: 
           <div key={i} className="bg-gray-50 rounded-xl p-3 border border-gray-100 space-y-2">
             <input placeholder="שאלה" className={inputCls} value={f.q} onChange={e => { const next = [...items]; next[i] = { ...f, q: e.target.value }; set('items', next) }} />
             <textarea placeholder="תשובה" rows={2} className={inputCls} value={f.a} onChange={e => { const next = [...items]; next[i] = { ...f, a: e.target.value }; set('items', next) }} />
-            <button onClick={() => set('items', items.filter((_, j) => j !== i))} className="text-xs text-red-400 hover:text-red-600">הסר</button>
+            <button onClick={() => set('items', items.filter((_, j) => j !== i))} className="kf-tap text-xs text-red-400 hover:text-red-600">הסר</button>
           </div>
         ))}
         <button onClick={() => set('items', [...items, { q: '', a: '' }])}
@@ -532,14 +532,14 @@ function EditDrawer({ block, data, onChange, onClose }: {
   return (
     <div className="fixed inset-0 z-50 flex justify-start" dir="rtl">
       <div className="absolute inset-0 bg-black/20" onClick={onClose} />
-      <div className="relative w-80 bg-white border-l border-gray-200 shadow-2xl flex flex-col h-full animate-in slide-in-from-right duration-150">
+      <div className="relative w-full max-w-80 bg-white border-l border-gray-200 shadow-2xl flex flex-col h-full animate-in slide-in-from-right duration-150">
         {/* Header */}
         <div className="flex items-center gap-2 px-4 py-3.5 border-b border-gray-100">
           <span className={`w-7 h-7 rounded-lg flex items-center justify-center ${COLOR_MAP[block.color]}`}>
             {ICON_MAP[block.iconName]}
           </span>
           <span className="flex-1 font-bold text-gray-800 text-sm">{block.label}</span>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-700 transition-colors">
+          <button onClick={onClose} aria-label="סגור" className="kf-tap text-gray-400 hover:text-gray-700 transition-colors">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -554,7 +554,7 @@ function EditDrawer({ block, data, onChange, onClose }: {
           <button onClick={onClose} className="flex-1 py-2 bg-blue-600 text-white rounded-lg text-sm font-bold hover:bg-blue-700 transition-colors">
             שמור בלוק
           </button>
-          <button onClick={onClose} className="text-sm text-gray-400 hover:text-gray-600 transition-colors">ביטול</button>
+          <button onClick={onClose} className="kf-tap text-sm text-gray-400 hover:text-gray-600 transition-colors">ביטול</button>
         </div>
       </div>
     </div>
@@ -580,6 +580,7 @@ export default function PageBuilder({ campaigns = [] }: { campaigns?: BuilderCam
   const [saving, setSaving] = useState(false)
   const [viewMode, setViewMode] = useState<'desktop' | 'mobile'>('desktop')
   const [rightTab, setRightTab] = useState<'blocks' | 'design'>('blocks')
+  const [pane, setPane] = useState<'edit' | 'preview'>('edit') // phones show one side at a time
 
   // Load a campaign's saved config onto the rich block list (preserving each
   // block's label/icon/colour), or reset to defaults when it has none yet.
@@ -657,10 +658,16 @@ export default function PageBuilder({ campaigns = [] }: { campaigns?: BuilderCam
   const inputCls = "w-full border border-gray-200 rounded-lg px-2 py-1.5 text-sm outline-none focus:ring-2 focus:ring-blue-300"
 
   return (
-    <div className="flex h-screen overflow-hidden bg-white" dir="rtl" style={{ fontFamily: 'Heebo, sans-serif' }}>
+    <div className="flex flex-col lg:flex-row h-[calc(100dvh-var(--kf-top)-var(--kf-tab))] lg:h-screen overflow-hidden bg-white" dir="rtl" style={{ fontFamily: 'Heebo, sans-serif' }}>
+      <div className="lg:hidden shrink-0 flex gap-1 m-3 mb-0 rounded-xl bg-gray-100 p-1">
+        {([['edit', 'עריכה'], ['preview', 'תצוגה מקדימה']] as const).map(([k, label]) => (
+          <button key={k} onClick={() => setPane(k)} aria-pressed={pane === k}
+            className={`flex-1 min-h-10 rounded-lg text-sm font-semibold transition-colors ${pane === k ? 'bg-white shadow-sm text-gray-900' : 'text-gray-500'}`}>{label}</button>
+        ))}
+      </div>
 
       {/* ── RIGHT: Block Manager ── */}
-      <div className="w-[220px] shrink-0 border-l border-gray-200 flex flex-col bg-white">
+      <div className={`${pane === 'edit' ? 'flex' : 'hidden'} lg:flex flex-1 min-h-0 lg:flex-none w-full lg:w-[220px] lg:border-l border-gray-200 flex-col bg-white`}>
         <div className="px-4 py-3 border-b border-gray-100 space-y-2">
           <h2 className="text-sm font-bold text-gray-800">עורך התבנית</h2>
           {/* Campaign picker — which campaign this config is saved to */}
@@ -783,8 +790,8 @@ export default function PageBuilder({ campaigns = [] }: { campaigns?: BuilderCam
       </div>
 
       {/* ── CENTER: Preview ── */}
-      <div className="flex-1 flex flex-col border-l border-gray-200 bg-gray-50 min-w-0">
-        <div className="flex items-center justify-between px-4 py-3 bg-white border-b border-gray-200 shrink-0">
+      <div className={`${pane === 'preview' ? 'flex' : 'hidden'} lg:flex flex-1 min-h-0 flex-col lg:border-l border-gray-200 bg-gray-50 min-w-0`}>
+        <div className="hidden lg:flex items-center justify-between px-4 py-3 bg-white border-b border-gray-200 shrink-0">
           <span className="text-sm font-bold text-gray-800">תצוגה מקדימה</span>
           <div className="flex gap-1">
             {([['desktop', <Monitor key="d" className="w-4 h-4" />], ['mobile', <Smartphone key="m" className="w-4 h-4" />]] as [typeof viewMode, React.ReactNode][]).map(([mode, icon]) => (
@@ -796,7 +803,7 @@ export default function PageBuilder({ campaigns = [] }: { campaigns?: BuilderCam
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-6">
+        <div className="flex-1 overflow-y-auto overscroll-contain p-4 lg:p-6">
           <div className={`mx-auto space-y-2 ${viewMode === 'mobile' ? 'max-w-[375px]' : 'max-w-2xl'}`}>
             {activeBlocks.length === 0 ? (
               <div className="text-center py-20 text-gray-400">

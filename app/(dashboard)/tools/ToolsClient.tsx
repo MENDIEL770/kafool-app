@@ -95,15 +95,15 @@ function QrBody() {
           <input type="range" min={160} max={640} step={20} value={size} onChange={e => setSize(Number(e.target.value))} className="w-full accent-blue-600" />
         </div>
 
-        <div className="flex gap-2 pt-1">
+        <div className="flex flex-wrap gap-2 pt-1">
           <button type="button" onClick={() => download('png')} disabled={!ready || !data.trim()} className="inline-flex items-center gap-1.5 text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl px-4 py-2.5 disabled:opacity-50"><Download className="w-4 h-4" /> הורדה PNG</button>
           <button type="button" onClick={() => download('svg')} disabled={!ready || !data.trim()} className="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-700 border border-gray-200 rounded-xl px-4 py-2.5 hover:bg-gray-50 disabled:opacity-50"><Download className="w-4 h-4" /> SVG</button>
         </div>
       </div>
 
       {/* preview */}
-      <div className="flex items-center justify-center">
-        <div className="rounded-2xl p-4" style={{ background: transparent ? 'repeating-conic-gradient(#eef1f6 0% 25%, #fff 0% 50%) 50%/20px 20px' : '#f8fafc', border: '1px solid #eef1f6' }}>
+      <div className="flex items-center justify-center min-w-0">
+        <div className="rounded-2xl p-4 max-w-full [&_canvas]:max-w-full [&_canvas]:!h-auto [&_svg]:max-w-full [&_svg]:h-auto" style={{ background: transparent ? 'repeating-conic-gradient(#eef1f6 0% 25%, #fff 0% 50%) 50%/20px 20px' : '#f8fafc', border: '1px solid #eef1f6' }}>
           <div ref={holder} />
         </div>
       </div>
@@ -177,8 +177,8 @@ function ShortenerBody({ initialLinks, baseUrl }: { initialLinks: ShortLink[]; b
           <div key={l.id} className="flex items-center gap-3 rounded-xl border border-gray-100 px-3 py-2.5 hover:bg-gray-50">
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
-                <span className="font-semibold text-blue-700 text-sm truncate" dir="ltr">{shortUrl(l.code)}</span>
-                <button onClick={() => copy(l.code)} className="shrink-0 text-gray-400 hover:text-blue-600" title="העתק">{copied === l.code ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}</button>
+                <span className="font-semibold text-blue-700 text-sm truncate" dir="ltr">{shortUrl(l.code).replace(/^https?:\/\/(www\.)?/, '')}</span>
+                <button onClick={() => copy(l.code)} className="kf-tap shrink-0 text-gray-400 hover:text-blue-600" title="העתק">{copied === l.code ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}</button>
               </div>
               <div className="text-xs text-gray-400 truncate flex items-center gap-1" dir="ltr"><ExternalLink className="w-3 h-3 shrink-0" /> {l.target_url}</div>
               {l.label && <div className="text-[11px] text-gray-400 truncate">{l.label}</div>}
@@ -187,7 +187,7 @@ function ShortenerBody({ initialLinks, baseUrl }: { initialLinks: ShortLink[]; b
               <div className="text-sm font-bold text-gray-800 tabular-nums">{l.clicks}</div>
               <div className="text-[10px] text-gray-400">קליקים</div>
             </div>
-            <button onClick={() => remove(l.id)} className="shrink-0 p-1.5 rounded-lg text-red-400 hover:bg-red-50" title="מחק"><Trash2 className="w-4 h-4" /></button>
+            <button onClick={() => remove(l.id)} className="kf-tap shrink-0 p-1.5 rounded-lg text-red-400 hover:bg-red-50" title="מחק"><Trash2 className="w-4 h-4" /></button>
           </div>
         ))}
       </div>
@@ -201,13 +201,13 @@ function ToolCard({ icon: Icon, title, desc, open, onToggle, children }: {
 }) {
   return (
     <div className={`bg-white rounded-2xl border shadow-sm overflow-hidden transition-colors ${open ? 'border-blue-200' : 'border-gray-100'}`}>
-      <button type="button" onClick={onToggle} className="w-full flex items-center gap-4 p-4 md:p-5 text-right hover:bg-gray-50/70 transition-colors">
+      <button type="button" onClick={onToggle} className="w-full flex items-center gap-3 md:gap-4 p-4 md:p-5 text-right hover:bg-gray-50/70 transition-colors">
         <span className={`flex-none w-11 h-11 rounded-xl flex items-center justify-center transition-colors ${open ? 'bg-blue-600 text-white' : 'bg-blue-50 text-blue-600'}`}>
           <Icon className="w-5 h-5" />
         </span>
         <span className="min-w-0 flex-1">
           <span className="block font-bold text-gray-900">{title}</span>
-          <span className="block text-sm text-gray-500 truncate">{desc}</span>
+          <span className="block text-sm text-gray-500 leading-snug">{desc}</span>
         </span>
         <ChevronDown className={`w-5 h-5 text-gray-400 shrink-0 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
       </button>
@@ -227,7 +227,7 @@ function SoonCard({ icon: Icon, title, desc }: { icon: LucideIcon; title: string
       <span className="flex-none w-11 h-11 rounded-xl bg-gray-100 text-gray-400 flex items-center justify-center"><Icon className="w-5 h-5" /></span>
       <span className="min-w-0 flex-1">
         <span className="block font-bold text-gray-500">{title}</span>
-        <span className="block text-sm text-gray-400 truncate">{desc}</span>
+        <span className="block text-sm text-gray-400 leading-snug">{desc}</span>
       </span>
       <span className="shrink-0 text-[11px] font-bold text-blue-600 bg-blue-50 rounded-full px-2.5 py-1">בקרוב</span>
     </div>
@@ -248,7 +248,7 @@ export default function ToolsClient({ initialLinks, baseUrl, isSuperAdmin = fals
             <Wrench className="w-6 h-6" />
           </span>
           <div>
-            <h1 className="text-3xl md:text-4xl font-black text-gray-900 tracking-tight">כלי עזר</h1>
+            <h1 className="text-2xl md:text-4xl font-black text-gray-900 tracking-tight">כלי עזר</h1>
             <p className="text-sm text-gray-500 mt-0.5">ארגז כלים לשיווק וניהול הקמפיינים. לחצו על כלי כדי לפתוח אותו.</p>
           </div>
         </div>

@@ -21,7 +21,7 @@ export default function OrgsLeadsView({ orgs, raisedByOrg = {}, stats }: {
   orgs: Org[]; raisedByOrg?: Record<string, number>; stats?: PlatformStats
 }) {
   return (
-    <div dir="rtl" className="min-h-screen bg-gray-50 p-6">
+    <div dir="rtl" className="min-h-screen bg-gray-50 p-4 lg:p-6">
       <div className="max-w-screen-2xl mx-auto">
         <OrgsPageClient orgs={orgs} raisedByOrg={raisedByOrg} stats={stats} />
       </div>

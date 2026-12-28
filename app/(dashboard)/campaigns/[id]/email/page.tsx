@@ -165,7 +165,7 @@ export default function CampaignEmailPage() {
                 {uploading === 'default' ? 'מעלה…' : def.image ? 'החלף תמונה' : 'העלה תמונה'}
                 <input type="file" accept="image/*" className="hidden" onChange={e => { const f = e.target.files?.[0]; if (f) uploadImg(f, 'default'); e.target.value = '' }} />
               </label>
-              {def.image && <button type="button" onClick={() => setDef(p => ({ ...p, image: '' }))} className="text-xs text-red-400 hover:text-red-600">הסר</button>}
+              {def.image && <button type="button" onClick={() => setDef(p => ({ ...p, image: '' }))} className="kf-tap text-xs text-red-400 hover:text-red-600">הסר</button>}
             </div>
           </div>
 
@@ -208,7 +208,7 @@ export default function CampaignEmailPage() {
                         {uploading === f.id ? 'מעלה…' : e.image ? 'החלף תמונה' : 'העלה תמונה'}
                         <input type="file" accept="image/*" className="hidden" onChange={ev => { const file = ev.target.files?.[0]; if (file) uploadImg(file, f.id); ev.target.value = '' }} />
                       </label>
-                      {e.image && <button type="button" onClick={() => setFE(f.id, { image: '' })} className="text-xs text-red-400 hover:text-red-600">הסר</button>}
+                      {e.image && <button type="button" onClick={() => setFE(f.id, { image: '' })} className="kf-tap text-xs text-red-400 hover:text-red-600">הסר</button>}
                     </div>
                   </div>
                 </details>
@@ -245,7 +245,7 @@ export default function CampaignEmailPage() {
                         {uploading === `btn:${k}` ? 'מעלה…' : e.image ? 'החלף תמונה' : 'העלה תמונה'}
                         <input type="file" accept="image/*" className="hidden" onChange={ev => { const file = ev.target.files?.[0]; if (file) uploadImg(file, `btn:${k}`); ev.target.value = '' }} />
                       </label>
-                      {e.image && <button type="button" onClick={() => setBE(k, { image: '' })} className="text-xs text-red-400 hover:text-red-600">הסר</button>}
+                      {e.image && <button type="button" onClick={() => setBE(k, { image: '' })} className="kf-tap text-xs text-red-400 hover:text-red-600">הסר</button>}
                     </div>
                   </div>
                 </details>

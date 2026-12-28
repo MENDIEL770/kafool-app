@@ -225,3 +225,96 @@ html:has(.kf-sheet[open]) { overflow: hidden; }
 }
 @keyframes kf-rise { from { translate: 0 100%; } }
 @keyframes kf-progress { from { scale: 0 1; } to { scale: .9 1; } }
+
+/* ── Phone: shared fixes for every admin screen ── */
+/* A row of chips or tabs that swipes sideways instead of wrapping or squashing. */
+.kf-scroll { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.kf-scroll::-webkit-scrollbar { display: none; }
+.kf-scroll > * { flex-shrink: 0; }
+
+@media (pointer: coarse) {
+  /* Small icons and text links keep their look but get a 44px touch area. */
+  .kf-tap { position: relative; }
+  .kf-tap::before, .kf-tap-abs::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 40px);
+    height: max(100%, 44px);
+    translate: -50% -50%;
+  }
+  .kf-admin main :is(button, a)[class*="py-"]:not([role="switch"], .kf-tap),
+  .kf-admin main select { min-height: 40px; }
+  .kf-admin main a[class*="py-"]:is([class*="border"], [class*="bg-"]) { align-content: center; }
+}
+
+@media (max-width: 63.99rem) {
+  /* Long names and links must shrink inside a column, never push it off screen. */
+  .kf-admin main .grid > * { min-width: 0; }
+  .kf-admin main :is(input, select, textarea) { min-width: 0; }
+
+  /* A table becomes one card per row. Cells name themselves with data-label. */
+  .kf-stack { display: block; min-width: 0; }
+  .kf-stack thead { display: none; }
+  .kf-stack tbody { display: block; }
+  .kf-stack tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 12px;
+    align-items: center;
+    padding: 16px;
+  }
+  .kf-stack td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    grid-column: 1 / -1;
+    min-width: 0;
+    padding: 0;
+    font-size: 14px;
+    text-align: start;
+  }
+  .kf-stack td[data-label]::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    font-weight: 400;
+    color: #5A6180;
+  }
+  .kf-stack td[data-title] { grid-column: 1; justify-content: flex-start; gap: 4px; font-size: 16px; font-weight: 700; }
+  .kf-stack td[data-corner] { grid-column: 2; grid-row: 1; }
+  .kf-stack td[data-empty] { display: none; }
+  .kf-stack td[data-wide] { display: block; }
+  .kf-stack td[data-actions] { padding-top: 6px; }
+  .kf-stack td[data-actions] > a { flex: 1; min-height: 44px; }
+  .kf-actions { width: 100%; }
+  .kf-actions > button { flex: 1; justify-content: center; min-height: 44px; font-size: 14px; }
+  .kf-actions > div > button { min-width: 48px; min-height: 44px; justify-content: center; }
+}
+
+@media (max-width: 40rem) {
+  .kf-admin main .text-\[10px\] { font-size: 11px; }
+  .kf-admin main .text-\[11px\] { font-size: 12px; }
+
+  /* Small drop-down menus open as a sheet at the bottom. */
+  .kf-admin main .kf-menu {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 60;
+    width: auto;
+    max-height: 80dvh;
+    margin: 0;
+    overflow-y: auto;
+    border: 0;
+    border-radius: 24px 24px 0 0;
+    padding: 12px 8px max(16px, env(safe-area-inset-bottom, 0px));
+    animation: kf-rise .3s cubic-bezier(.32, .72, 0, 1);
+  }
+  .kf-admin main .kf-menu button { min-height: 50px; padding-inline: 16px; font-size: 16px; }
+  .kf-admin main .kf-menu button svg { width: 18px; height: 18px; }
+  .kf-admin main .kf-menu-back { z-index: 55; background: rgba(14, 20, 48, .5); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kf-admin main .kf-menu { animation: none; }
+}

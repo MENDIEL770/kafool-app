@@ -27,7 +27,7 @@ export default async function SuperAdminWebhooksPage() {
   for (const c of campaigns ?? []) campaignsById[c.id as string] = { title: c.title as string, slug: c.slug as string }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6" dir="rtl">
+    <div className="min-h-screen bg-gray-50 p-4 lg:p-6" dir="rtl">
       <div className="max-w-screen-2xl mx-auto">
         <WebhooksClient logs={(logs ?? []) as WebhookLog[]} campaignsById={campaignsById} />
       </div>

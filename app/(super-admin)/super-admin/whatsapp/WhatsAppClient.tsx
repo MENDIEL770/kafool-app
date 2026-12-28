@@ -128,13 +128,13 @@ export default function WhatsAppClient() {
             <div className="text-xs text-gray-500">{state?.label || 'בודק…'}</div>
           </div>
         </div>
-        <button onClick={refresh} className="text-gray-400 hover:text-gray-700" aria-label="רענון"><RefreshCw className="w-4 h-4" /></button>
+        <button onClick={refresh} className="kf-tap text-gray-400 hover:text-gray-700" aria-label="רענון"><RefreshCw className="w-4 h-4" /></button>
       </div>
 
       {st && (
-        <div className="grid grid-cols-3 gap-3 text-center">
+        <div className="grid grid-cols-3 gap-2 sm:gap-3 text-center">
           {[['נשלחו בוואטסאפ', st.week.sent], ['נכשלו', st.week.failed], ['נשלחו ב-SMS', st.week.sms]].map(([l, n]) => (
-            <div key={l as string} className={card}><div className="text-2xl font-black text-gray-900 tabular-nums">{n}</div><div className="text-[11px] text-gray-400">{l} · 7 ימים</div></div>
+            <div key={l as string} className={`${card} max-sm:!px-1.5 max-sm:!py-3`}><div className="text-2xl font-black text-gray-900 tabular-nums">{n}</div><div className="text-[11px] text-gray-400">{l}<br className="sm:hidden" /><span className="max-sm:hidden"> · </span>7 ימים</div></div>
           ))}
         </div>
       )}
@@ -160,7 +160,7 @@ export default function WhatsAppClient() {
         <div className="flex items-center gap-2">
           <label className="text-xs text-gray-500 whitespace-nowrap">שניות בין הודעות:</label>
           <input type="number" min={1} max={300} value={delay} onChange={e => setDelay(e.target.value)} dir="ltr" className="w-20 rounded-xl border border-gray-200 px-3 py-2 text-sm" />
-          <button onClick={setup} disabled={setupBusy || !st?.webhookToken || st?.provider !== 'green'} className="bg-gray-900 text-white text-sm font-bold px-4 py-2 rounded-xl disabled:opacity-40">
+          <button onClick={setup} disabled={setupBusy || !st?.webhookToken || st?.provider !== 'green'} className="shrink-0 whitespace-nowrap bg-gray-900 text-white text-sm font-bold px-4 py-2 rounded-xl disabled:opacity-40">
             {setupBusy ? 'מגדיר…' : 'החל הגדרות'}
           </button>
         </div>

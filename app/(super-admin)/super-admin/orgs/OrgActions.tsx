@@ -119,7 +119,7 @@ export default function OrgActions({ orgId, orgName = '', status, slug, ownerEma
   const busy = loading || sending || deleting
 
   return (
-    <div className="flex items-center gap-1.5" onClick={e => e.stopPropagation()}>
+    <div className="kf-actions flex items-center gap-1.5" onClick={e => e.stopPropagation()}>
       {/* Enter dashboard */}
       <button
         onClick={() => enterOrg('/dashboard')}
@@ -147,6 +147,7 @@ export default function OrgActions({ orgId, orgName = '', status, slug, ownerEma
         <button
           onClick={() => setMenuOpen(o => !o)}
           disabled={busy}
+          aria-label="עוד פעולות"
           className="flex items-center gap-0.5 text-xs px-2.5 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 transition-colors disabled:opacity-40"
         >
           <ChevronDown className="w-3.5 h-3.5" />
@@ -154,8 +155,8 @@ export default function OrgActions({ orgId, orgName = '', status, slug, ownerEma
 
         {menuOpen && (
           <>
-            <div className="fixed inset-0 z-10" onClick={() => setMenuOpen(false)} />
-            <div className="absolute left-0 top-full mt-1 z-20 bg-white rounded-xl shadow-lg border border-gray-100 py-1 min-w-[160px]">
+            <div className="kf-menu-back fixed inset-0 z-10" onClick={() => setMenuOpen(false)} />
+            <div className="kf-menu absolute left-0 top-full mt-1 z-20 bg-white rounded-xl shadow-lg border border-gray-100 py-1 min-w-[160px]">
               {/* Campaigns */}
               <button
                 onClick={() => enterOrg('/campaigns')}
@@ -243,7 +244,7 @@ export default function OrgActions({ orgId, orgName = '', status, slug, ownerEma
                   {ownerEmail && <p className="text-[11px] text-gray-400" dir="ltr">{ownerEmail}</p>}
                 </div>
               </div>
-              <button onClick={() => setSettingsOpen(false)} className="w-8 h-8 rounded-full hover:bg-gray-100 flex items-center justify-center"><X className="w-4 h-4 text-gray-400" /></button>
+              <button onClick={() => setSettingsOpen(false)} aria-label="סגור" className="shrink-0 w-10 h-10 rounded-full hover:bg-gray-100 flex items-center justify-center"><X className="w-4 h-4 text-gray-400" /></button>
             </div>
 
             <div className="p-5 space-y-5">

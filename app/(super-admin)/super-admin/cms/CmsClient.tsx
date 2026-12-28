@@ -256,17 +256,17 @@ export default function CmsClient({ aboutContent, faqItems: initialFaq, contactS
   ]
 
   return (
-    <div dir="rtl" className="min-h-screen bg-gray-50 p-6">
+    <div dir="rtl" className="min-h-screen bg-gray-50 p-4 lg:p-6">
       <div className="max-w-4xl mx-auto">
         <h1 className="text-2xl font-black text-gray-900 mb-6">ניהול תוכן</h1>
 
         {/* Tabs */}
-        <div className="flex gap-2 mb-6 flex-wrap">
+        <div className="kf-scroll flex gap-2 mb-6 sm:flex-wrap">
           {tabs.map((tab) => (
             <button
               key={tab.key}
               onClick={() => setActiveTab(tab.key)}
-              className={`px-5 py-2.5 rounded-2xl text-sm font-bold transition-colors ${
+              className={`shrink-0 whitespace-nowrap px-4 sm:px-5 py-2.5 rounded-2xl text-sm font-bold transition-colors ${
                 activeTab === tab.key
                   ? 'bg-blue-600 text-white shadow-sm'
                   : 'bg-white text-gray-600 hover:bg-gray-100 border border-gray-200'
@@ -284,7 +284,7 @@ export default function CmsClient({ aboutContent, faqItems: initialFaq, contactS
 
         {/* About tab */}
         {activeTab === 'about' && (
-          <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100">
+          <div className="bg-white rounded-3xl p-4 sm:p-6 shadow-sm border border-gray-100">
             <h2 className="text-lg font-black text-gray-900 mb-6">תוכן עמוד אודות</h2>
             <div className="space-y-5">
               {ABOUT_KEYS.map(({ key, label, multiline }) => (
@@ -333,13 +333,13 @@ export default function CmsClient({ aboutContent, faqItems: initialFaq, contactS
               const isEditing = !!editingFaq[item.id]
               const editData = editingFaq[item.id] ?? { question: item.question, answer: item.answer }
               return (
-                <div key={item.id} className="bg-white rounded-3xl p-5 shadow-sm border border-gray-100">
+                <div key={item.id} className="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-gray-100">
                   <div className="flex items-start gap-3">
                     <div className="flex flex-col gap-1 pt-1">
                       <button
                         onClick={() => moveFaq(index, 'up')}
                         disabled={index === 0}
-                        className="text-gray-400 hover:text-gray-700 disabled:opacity-20"
+                        className="w-9 h-9 flex items-center justify-center text-gray-400 hover:text-gray-700 disabled:opacity-20"
                         title="העלה"
                       >
                         <ChevronUp className="w-4 h-4" />
@@ -347,14 +347,14 @@ export default function CmsClient({ aboutContent, faqItems: initialFaq, contactS
                       <button
                         onClick={() => moveFaq(index, 'down')}
                         disabled={index === faqItems.length - 1}
-                        className="text-gray-400 hover:text-gray-700 disabled:opacity-20"
+                        className="w-9 h-9 flex items-center justify-center text-gray-400 hover:text-gray-700 disabled:opacity-20"
                         title="הורד"
                       >
                         <ChevronDown className="w-4 h-4" />
                       </button>
                     </div>
 
-                    <div className="flex-1 space-y-3">
+                    <div className="flex-1 min-w-0 space-y-3">
                       {isEditing ? (
                         <>
                           <input
@@ -394,7 +394,7 @@ export default function CmsClient({ aboutContent, faqItems: initialFaq, contactS
                           <p className="text-gray-600 text-sm leading-relaxed">{item.answer}</p>
                           <button
                             onClick={() => setEditingFaq((prev) => ({ ...prev, [item.id]: { question: item.question, answer: item.answer } }))}
-                            className="text-blue-600 text-xs font-bold hover:underline"
+                            className="kf-tap text-blue-600 text-sm font-bold hover:underline"
                           >
                             ערוך
                           </button>
@@ -404,7 +404,7 @@ export default function CmsClient({ aboutContent, faqItems: initialFaq, contactS
 
                     <button
                       onClick={() => deleteFaq(item.id)}
-                      className="text-red-400 hover:text-red-600 transition-colors shrink-0 mt-1"
+                      className="kf-tap text-red-400 hover:text-red-600 transition-colors shrink-0 mt-1"
                       title="מחק"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -415,7 +415,7 @@ export default function CmsClient({ aboutContent, faqItems: initialFaq, contactS
             })}
 
             {/* Add new FAQ */}
-            <div className="bg-white rounded-3xl p-5 shadow-sm border border-dashed border-blue-200">
+            <div className="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-dashed border-blue-200">
               <h3 className="text-sm font-black text-gray-700 mb-4 flex items-center gap-2">
                 <Plus className="w-4 h-4 text-blue-600" />
                 הוסף שאלה חדשה
@@ -449,7 +449,7 @@ export default function CmsClient({ aboutContent, faqItems: initialFaq, contactS
 
         {/* Contact settings tab */}
         {activeTab === 'contact' && (
-          <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100">
+          <div className="bg-white rounded-3xl p-4 sm:p-6 shadow-sm border border-gray-100">
             <h2 className="text-lg font-black text-gray-900 mb-6">הגדרות צור קשר</h2>
             <div className="space-y-5">
               <div>
@@ -503,14 +503,14 @@ export default function CmsClient({ aboutContent, faqItems: initialFaq, contactS
             {submissions.map((sub) => (
               <div
                 key={sub.id}
-                className={`bg-white rounded-3xl p-5 shadow-sm border cursor-pointer hover:border-blue-300 transition-colors ${
+                className={`bg-white rounded-3xl p-4 sm:p-5 shadow-sm border cursor-pointer hover:border-blue-300 transition-colors ${
                   sub.is_read ? 'border-gray-100' : 'border-blue-200 bg-blue-50/30'
                 }`}
                 onClick={() => setSelectedSubmission(sub)}
               >
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-3 mb-1">
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-4">
+                  <div className="w-full sm:flex-1 min-w-0">
+                    <div className="flex items-center flex-wrap gap-x-3 gap-y-1 mb-1">
                       {!sub.is_read && (
                         <span className="w-2 h-2 bg-blue-600 rounded-full shrink-0" />
                       )}
@@ -519,9 +519,10 @@ export default function CmsClient({ aboutContent, faqItems: initialFaq, contactS
                         <span className="text-gray-500 text-xs">— {sub.subject}</span>
                       )}
                     </div>
-                    <p className="text-gray-500 text-xs truncate">{sub.message}</p>
+                    <p className="text-gray-500 text-xs line-clamp-2">{sub.message}</p>
                     <p className="text-gray-400 text-xs mt-1">
                       {new Date(sub.created_at).toLocaleString('he-IL', {
+                        timeZone: 'Asia/Jerusalem',
                         day: '2-digit',
                         month: '2-digit',
                         year: 'numeric',
@@ -545,12 +546,10 @@ export default function CmsClient({ aboutContent, faqItems: initialFaq, contactS
             ))}
           </div>
         )}
-      </div>
-
 
         {/* Nav visibility tab */}
         {activeTab === 'nav' && (
-          <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100">
+          <div className="bg-white rounded-3xl p-4 sm:p-6 shadow-sm border border-gray-100">
             <h2 className="text-lg font-black text-gray-900 mb-2">נראות עמודים בתפריט</h2>
             <p className="text-sm text-gray-500 mb-6">בחרו אילו עמודים יופיעו בתפריט הניווט הציבורי</p>
             <div className="space-y-4">
@@ -570,7 +569,11 @@ export default function CmsClient({ aboutContent, faqItems: initialFaq, contactS
                     <button
                       type="button"
                       onClick={() => togglePageVisibility(key)}
-                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+                      role="switch"
+                      aria-checked={!isHidden}
+                      aria-label={`הצגת ${label} בתפריט`}
+                      dir="ltr"
+                      className={`kf-tap relative inline-flex shrink-0 h-6 w-11 items-center rounded-full transition-colors ${
                         !isHidden ? 'bg-blue-600' : 'bg-gray-300'
                       }`}
                     >
@@ -595,6 +598,7 @@ export default function CmsClient({ aboutContent, faqItems: initialFaq, contactS
             </div>
           </div>
         )}
+      </div>
 
       {selectedSubmission && (
         <SubmissionModal

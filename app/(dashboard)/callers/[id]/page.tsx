@@ -29,6 +29,7 @@ function StatusBadge({ status }: { status: string }) {
     calling: { label: 'בשיחה', className: 'bg-green-100 text-green-700' },
     idle: { label: 'זמין', className: 'bg-blue-100 text-blue-700' },
     break: { label: 'הפסקה', className: 'bg-yellow-100 text-yellow-700' },
+    active: { label: 'פעיל', className: 'bg-green-100 text-green-700' },
     offline: { label: 'לא מחובר', className: 'bg-gray-100 text-gray-500' },
   }
   const s = map[status] ?? { label: status, className: 'bg-gray-100 text-gray-500' }
@@ -38,6 +39,8 @@ function StatusBadge({ status }: { status: string }) {
 const LEAD_STATUS_LABELS: Record<string, string> = {
   new: 'חדש', assigned: 'שויך', called: 'לא ענה', donated: 'תרם',
   callback: 'יחזור', dnc: 'ביטול', skip: 'דילוג',
+  no_answer: 'לא ענה', busy: 'תפוס', wrong_number: 'מספר שגוי', not_interested: 'לא מעוניין',
+  refused: 'סירב', promise: 'הבטיח', promised: 'הבטיח', removed: 'הוסר', do_not_call: 'לא להתקשר',
 }
 
 export default async function CallerDetailPage({ params }: { params: Promise<{ id: string }> }) {

@@ -76,7 +76,7 @@ export default function AbandonedEmailEditor({ campaignId, initial }: { campaign
             {imageUrl ? (
               <div className="flex items-center gap-3">
                 <img src={imageUrl} alt="" className="w-28 h-20 object-cover rounded-lg border border-gray-200" />
-                <button onClick={() => setImageUrl('')} className="inline-flex items-center gap-1 text-sm text-red-500 hover:text-red-700"><Trash2 className="w-4 h-4" /> הסר תמונה</button>
+                <button onClick={() => setImageUrl('')} className="kf-tap inline-flex items-center gap-1 text-sm text-red-500 hover:text-red-700"><Trash2 className="w-4 h-4" /> הסר תמונה</button>
               </div>
             ) : (
               <label className="inline-flex items-center gap-2 text-sm font-semibold text-blue-600 border border-blue-200 rounded-xl px-3 py-2 cursor-pointer hover:bg-blue-50 w-fit">
@@ -116,7 +116,7 @@ export default function AbandonedEmailEditor({ campaignId, initial }: { campaign
             </button>
             <button
               onClick={() => { setSubject(DEFAULTS.subject); setMessage(DEFAULTS.message); setClosing(DEFAULTS.closing); setButtonLabel(DEFAULTS.button_label) }}
-              className="text-xs text-gray-400 hover:text-gray-600"
+              className="kf-tap text-xs text-gray-400 hover:text-gray-600"
             >שחזר ברירת מחדל</button>
           </div>
         </div>

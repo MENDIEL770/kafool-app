@@ -160,7 +160,7 @@ export default function AIInsightsPage() {
                 <CardTitle className="text-base">הגדר יעד יומי עם AI</CardTitle>
                 <button
                   onClick={() => setShowGoalForm(!showGoalForm)}
-                  className="text-sm text-blue-600 hover:underline"
+                  className="kf-tap text-sm text-blue-600 hover:underline"
                 >
                   {showGoalForm ? 'ביטול' : 'הגדר יעד'}
                 </button>

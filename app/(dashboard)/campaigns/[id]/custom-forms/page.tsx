@@ -251,18 +251,18 @@ export default function CustomFormsPage() {
               {preStep.options.map((o, i) => (
                 <div key={o.id} className="flex items-start gap-2">
                   <span className="text-xs text-gray-400 w-5 shrink-0 pt-2.5">{i + 1}.</span>
-                  <div className="flex-1 space-y-1.5">
+                  <div className="flex-1 min-w-0 space-y-1.5">
                     <Input value={o.label} onChange={e => updateOption(o.id, { label: e.target.value })} placeholder="לדוגמה: אני רוצה לקנות ערכה ולקבל במשלוח הביתה" />
                     <div className="flex items-center gap-2">
                       <span className="text-[11px] text-gray-400 shrink-0">פותח טופס:</span>
                       <select value={o.formId || ''} onChange={e => updateOption(o.id, { formId: e.target.value })}
-                        className="flex-1 border border-gray-200 rounded-lg px-2 py-1.5 text-sm bg-white outline-none focus:ring-2 focus:ring-blue-400">
+                        className="flex-1 min-w-0 border border-gray-200 rounded-lg px-2 py-1.5 text-sm bg-white outline-none focus:ring-2 focus:ring-blue-400">
                         <option value="">טופס רגיל (פרטי-תורם)</option>
                         {forms.map(f => <option key={f.id} value={f.id}>{f.name || 'ללא שם'}</option>)}
                       </select>
                     </div>
                   </div>
-                  <button onClick={() => removeOption(o.id)} disabled={preStep.options.length <= 2} className="text-red-400 hover:text-red-600 disabled:opacity-30 transition-colors shrink-0 pt-2.5" title="מחק אפשרות">
+                  <button onClick={() => removeOption(o.id)} disabled={preStep.options.length <= 2} className="kf-tap text-red-400 hover:text-red-600 disabled:opacity-30 transition-colors shrink-0 pt-2.5" title="מחק אפשרות">
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
@@ -292,7 +292,7 @@ export default function CustomFormsPage() {
                   {uploadingEmailImg ? 'מעלה…' : preStep.image ? 'החלף תמונה' : 'העלה תמונה'}
                   <input type="file" accept="image/*" className="hidden" onChange={e => { const f = e.target.files?.[0]; if (f) uploadPreStepImage(f); e.target.value = '' }} />
                 </label>
-                {preStep.image && <button type="button" onClick={() => setPreStep(p => ({ ...p, image: '' }))} className="text-xs text-red-400 hover:text-red-600">הסר</button>}
+                {preStep.image && <button type="button" onClick={() => setPreStep(p => ({ ...p, image: '' }))} className="kf-tap text-xs text-red-400 hover:text-red-600">הסר</button>}
               </div>
             </div>
           )}
@@ -322,17 +322,17 @@ export default function CustomFormsPage() {
       {/* Custom forms */}
       {forms.map(form => (
         <Card key={form.id}>
-          <CardHeader className="flex-row items-center justify-between gap-3 space-y-0">
+          <CardHeader className="flex flex-row items-center gap-1 space-y-0">
             <Input
               value={form.name}
               onChange={e => setFormName(form.id, e.target.value)}
               placeholder="שם הטופס"
-              className="max-w-xs font-bold"
+              className="flex-1 min-w-0 sm:max-w-xs font-bold"
             />
-            <button onClick={() => duplicateForm(form.id)} className="text-gray-400 hover:text-blue-600 transition-colors shrink-0" title="שכפל טופס">
+            <button onClick={() => duplicateForm(form.id)} className="w-10 h-10 flex items-center justify-center text-gray-400 hover:text-blue-600 transition-colors shrink-0" title="שכפל טופס">
               <Copy className="w-4 h-4" />
             </button>
-            <button onClick={() => removeForm(form.id)} className="text-red-400 hover:text-red-600 transition-colors shrink-0" title="מחק טופס">
+            <button onClick={() => removeForm(form.id)} className="w-10 h-10 flex items-center justify-center text-red-400 hover:text-red-600 transition-colors shrink-0" title="מחק טופס">
               <Trash2 className="w-4 h-4" />
             </button>
           </CardHeader>
@@ -359,21 +359,21 @@ export default function CustomFormsPage() {
               <div key={field.id} className="rounded-xl border border-gray-200 bg-gray-50/60 p-3 space-y-2">
                 <div className="flex items-center gap-2">
                   <div className="flex flex-col text-gray-300">
-                    <button onClick={() => moveField(form.id, idx, -1)} disabled={idx === 0} className="disabled:opacity-30 hover:text-gray-600" title="העלה"><ChevronUp className="w-4 h-4" /></button>
-                    <button onClick={() => moveField(form.id, idx, 1)} disabled={idx === form.fields.length - 1} className="disabled:opacity-30 hover:text-gray-600" title="הורד"><ChevronDown className="w-4 h-4" /></button>
+                    <button onClick={() => moveField(form.id, idx, -1)} disabled={idx === 0} className="px-2 py-1 disabled:opacity-30 hover:text-gray-600" title="העלה"><ChevronUp className="w-4 h-4" /></button>
+                    <button onClick={() => moveField(form.id, idx, 1)} disabled={idx === form.fields.length - 1} className="px-2 py-1 disabled:opacity-30 hover:text-gray-600" title="הורד"><ChevronDown className="w-4 h-4" /></button>
                   </div>
-                  <GripVertical className="w-4 h-4 text-gray-200 shrink-0" />
+                  <GripVertical className="max-sm:hidden w-4 h-4 text-gray-200 shrink-0" />
                   <Input
                     value={field.label}
                     onChange={e => updateField(form.id, field.id, { label: e.target.value })}
                     placeholder="שם השדה (לדוגמה: כתובת למשלוח)"
                     className="flex-1"
                   />
-                  <button onClick={() => removeField(form.id, field.id)} className="text-red-400 hover:text-red-600 transition-colors shrink-0" title="מחק שדה">
+                  <button onClick={() => removeField(form.id, field.id)} className="kf-tap text-red-400 hover:text-red-600 transition-colors shrink-0" title="מחק שדה">
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
-                <div className="flex items-center gap-3 flex-wrap pr-12">
+                <div className="flex items-center gap-3 flex-wrap sm:pr-12">
                   <select
                     value={field.type}
                     onChange={e => updateField(form.id, field.id, { type: e.target.value as FieldType })}
@@ -395,7 +395,7 @@ export default function CustomFormsPage() {
                       value={(field.options || []).join(', ')}
                       onChange={e => updateField(form.id, field.id, { options: e.target.value.split(',').map(s => s.trim()).filter(Boolean) })}
                       placeholder="אפשרויות מופרדות בפסיק"
-                      className="flex-1 min-w-[12rem] text-sm"
+                      className="w-full sm:w-auto sm:flex-1 sm:min-w-[12rem] text-sm"
                     />
                   )}
                 </div>
@@ -403,7 +403,7 @@ export default function CustomFormsPage() {
                   const tiers = field.tiers || []
                   const setTiers = (next: PriceTier[]) => updateField(form.id, field.id, { tiers: next })
                   return (
-                    <div className="pr-12 space-y-2.5">
+                    <div className="sm:pr-12 space-y-2.5">
                       <div className="flex items-center gap-2">
                         <span className="text-[11px] text-gray-500 shrink-0 font-medium">מחיר ליחידה — גיבוי (₪):</span>
                         <input type="number" min="0" value={field.unitPrice ?? ''} dir="ltr"
@@ -424,7 +424,7 @@ export default function CustomFormsPage() {
                             className="w-16 border border-gray-200 rounded-lg px-2 py-1 text-sm outline-none focus:ring-2 focus:ring-blue-400" />
                           <span className="text-[11px] text-gray-400 shrink-0">% הנחה</span>
                           <button type="button" onClick={() => setTiers(tiers.filter((_, j) => j !== ti))}
-                            className="text-red-400 hover:text-red-600 shrink-0" title="מחק מדרגה"><Trash2 className="w-4 h-4" /></button>
+                            className="kf-tap text-red-400 hover:text-red-600 shrink-0 mr-auto sm:mr-0" title="מחק מדרגה"><Trash2 className="w-4 h-4" /></button>
                         </div>
                       ))}
                       <Button type="button" variant="outline" onClick={() => setTiers([...tiers, { minQty: 1, discountPercent: 0 }])} className="text-xs">

@@ -222,7 +222,7 @@ function LeadCard({ lead, dragging, onDragStart, onDragEnd, onPay, onEdit }: {
               }}
               aria-label="קישור מילוי ללקוח"
               title="צור קישור מילוי פרטים ללקוח"
-              className="text-gray-300 hover:text-blue-600 opacity-0 group-hover:opacity-100 transition-all"
+              className="kf-tap text-gray-300 hover:text-blue-600 opacity-0 group-hover:opacity-100 transition-all"
             >
               <Link2 className="w-3.5 h-3.5" />
             </button>
@@ -231,7 +231,7 @@ function LeadCard({ lead, dragging, onDragStart, onDragEnd, onPay, onEdit }: {
             onClick={e => { e.stopPropagation(); onEdit() }}
             aria-label="ערוך ליד"
             title="ערוך פרטי ליד"
-            className="text-gray-300 hover:text-blue-600 opacity-0 group-hover:opacity-100 transition-all"
+            className="kf-tap text-gray-300 hover:text-blue-600 opacity-0 group-hover:opacity-100 transition-all"
           >
             <Pencil className="w-3.5 h-3.5" />
           </button>

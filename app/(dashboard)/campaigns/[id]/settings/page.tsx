@@ -309,6 +309,7 @@ export default function CampaignSettingsPage() {
                   onChange={(e) => set('tagline', e.target.value.slice(0, 120))}
                   placeholder='לדוג׳ — "גיוס מיוחד לרגל חג הפסח תשפ״ה"'
                   maxLength={120}
+                  className="pl-16"
                 />
                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[11px] text-gray-300 tabular-nums">
                   {form.tagline.length}/120
@@ -340,7 +341,7 @@ export default function CampaignSettingsPage() {
                     {uploadingAbout ? 'מעלה...' : form.about_image ? 'החלף תמונה' : 'העלה תמונה'}
                   </Button>
                   {form.about_image && (
-                    <button type="button" onClick={() => set('about_image', '')} className="text-xs text-red-500 hover:underline text-right">הסר תמונה</button>
+                    <button type="button" onClick={() => set('about_image', '')} className="kf-tap text-xs text-red-500 hover:underline text-right">הסר תמונה</button>
                   )}
                 </div>
               </div>
@@ -444,7 +445,7 @@ export default function CampaignSettingsPage() {
               <button
                 type="button"
                 onClick={() => set('countdown_end', '')}
-                className="text-xs text-red-500 hover:underline"
+                className="kf-tap text-xs text-red-500 hover:underline"
               >
                 הסר ספירה לאחור
               </button>

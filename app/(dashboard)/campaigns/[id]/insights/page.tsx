@@ -51,7 +51,7 @@ export default async function InsightsPage({ params }: { params: Promise<{ id: s
   const droppedPayment = Math.max(0, payment - completed) // reached payment but didn't finish
 
   return (
-    <div className="p-6 max-w-4xl mx-auto space-y-6" dir="rtl">
+    <div className="lg:p-6 max-w-4xl mx-auto space-y-6" dir="rtl">
       <div>
         <h1 className="text-xl font-black text-gray-900">סקירת תנועה</h1>
         <p className="text-sm text-gray-400 mt-0.5">איך מבקרים משתמשים בדף הגיוס — כניסות, סרטון, ומשפך התרומה.</p>

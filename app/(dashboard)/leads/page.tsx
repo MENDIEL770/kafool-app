@@ -180,6 +180,8 @@ const STATUS_LABELS: Record<string, string> = {
   callback: 'לחזור',
   dnc: 'ביטול',
   skip: 'דילוג',
+  no_answer: 'לא ענה', busy: 'תפוס', wrong_number: 'מספר שגוי', not_interested: 'לא מעוניין',
+  refused: 'סירב', promise: 'הבטיח', promised: 'הבטיח', removed: 'הוסר', do_not_call: 'לא להתקשר',
 }
 
 const STATUS_COLORS: Record<string, string> = {
@@ -261,11 +263,12 @@ function AssignCallerDropdown({ lead, callers, onAssigned }: { lead: LeadWithCal
 
   return (
     <div className="relative">
-      <button onClick={() => setOpen(v => !v)} className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'text-xs')}>
+      <button onClick={() => setOpen(v => !v)} className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'text-xs max-lg:-ml-2.5 max-lg:text-blue-700')}>
         {lead.caller?.profiles?.full_name || 'שייך'}
       </button>
+      {open && <div className="kf-menu-back fixed inset-0 z-10" onClick={() => setOpen(false)} />}
       {open && (
-        <div className="absolute top-8 left-0 bg-white shadow-xl rounded-xl border z-20 min-w-40" dir="rtl">
+        <div className="kf-menu absolute top-8 left-0 bg-white shadow-xl rounded-xl border z-20 min-w-40" dir="rtl">
           {callers.map(c => (
             <button
               key={c.id}
@@ -355,13 +358,13 @@ export default function LeadsPage() {
       </div>
 
       {/* Filter tabs */}
-      <div className="flex gap-1 border-b border-gray-200">
+      <div className="kf-scroll flex gap-1 border-b border-gray-200">
         {FILTER_TABS.map(tab => (
           <button
             key={tab.key}
             onClick={() => setFilter(tab.key)}
             className={cn(
-              'px-4 py-2 text-sm font-medium rounded-t-lg transition-colors',
+              'shrink-0 whitespace-nowrap px-4 py-2.5 text-sm font-medium rounded-t-lg transition-colors',
               filter === tab.key
                 ? 'bg-white border border-b-white border-gray-200 text-blue-600 -mb-px'
                 : 'text-gray-500 hover:text-gray-700'
@@ -379,8 +382,8 @@ export default function LeadsPage() {
       ) : leads.length === 0 ? (
         <div className="text-center py-12 text-gray-400">אין לידים. ייבא CSV כדי להתחיל.</div>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-gray-100">
-          <table className="w-full min-w-[720px] text-sm">
+        <div className="lg:overflow-x-auto rounded-2xl lg:rounded-xl max-lg:bg-white border border-gray-100">
+          <table className="kf-stack w-full min-w-[720px] text-sm">
             <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
               <tr>
                 <th className="px-4 py-3 text-right">שם</th>
@@ -396,31 +399,31 @@ export default function LeadsPage() {
             <tbody className="divide-y divide-gray-50">
               {leads.map(lead => (
                 <tr key={lead.id} className="hover:bg-gray-50 transition-colors">
-                  <td className="px-4 py-3 font-medium">{lead.name}</td>
-                  <td className="px-4 py-3 text-gray-500">
-                    <a href={`tel:${lead.phone}`} className="hover:text-blue-600">{lead.phone}</a>
+                  <td data-title className="px-4 py-3 font-medium">{lead.name}</td>
+                  <td data-label="טלפון" className="px-4 py-3 text-gray-500">
+                    <a href={`tel:${lead.phone}`} className="kf-tap max-lg:text-blue-700 hover:text-blue-600">{lead.phone}</a>
                   </td>
-                  <td className="px-4 py-3">
+                  <td data-corner className="px-4 py-3">
                     <span className={cn('px-2 py-0.5 rounded-full text-xs font-medium', STATUS_COLORS[lead.status] || 'bg-gray-100 text-gray-500')}>
                       {STATUS_LABELS[lead.status] || lead.status}
                     </span>
                   </td>
-                  <td className="px-4 py-3">
+                  <td data-label="טלפן" className="px-4 py-3">
                     <AssignCallerDropdown lead={lead} callers={callers} onAssigned={() => fetchLeads(orgId, campaignId)} />
                   </td>
-                  <td className="px-4 py-3">
+                  <td data-label="הובטח" data-empty={!lead.amount_pledged || undefined} className="px-4 py-3">
                     {lead.amount_pledged ? <span className="text-yellow-600 font-medium">₪{lead.amount_pledged.toLocaleString()}</span> : '—'}
                   </td>
-                  <td className="px-4 py-3 text-xs text-gray-400">
+                  <td data-label="חזרה" data-empty={!lead.callback_at || undefined} className="px-4 py-3 text-xs text-gray-400">
                     {lead.callback_at ? new Date(lead.callback_at).toLocaleString('he-IL') : '—'}
                   </td>
-                  <td className="px-4 py-3 min-w-[160px]">
+                  <td data-label="הערות" data-wide className="px-4 py-3 min-w-[160px]">
                     {editingNotes[lead.id] !== undefined ? (
                       <div className="flex gap-1">
                         <input
                           value={editingNotes[lead.id]}
                           onChange={e => setEditingNotes(prev => ({ ...prev, [lead.id]: e.target.value }))}
-                          className="border rounded px-2 py-1 text-xs flex-1"
+                          className="border rounded-lg px-3 py-2 lg:px-2 lg:py-1 text-xs flex-1 min-w-0 bg-white"
                           autoFocus
                           onBlur={() => saveNotes(lead.id)}
                           onKeyDown={e => e.key === 'Enter' && saveNotes(lead.id)}
@@ -429,13 +432,13 @@ export default function LeadsPage() {
                     ) : (
                       <button
                         onClick={() => setEditingNotes(prev => ({ ...prev, [lead.id]: lead.notes || '' }))}
-                        className="text-xs text-gray-500 hover:text-gray-800 text-right w-full truncate max-w-[140px] block"
+                        className="text-xs text-gray-500 hover:text-gray-800 kf-tap text-right w-full lg:truncate lg:max-w-[140px] block"
                       >
-                        {lead.notes || <span className="text-gray-300">לחץ להוסיף הערה</span>}
+                        {lead.notes || <span className="text-gray-400">לחץ להוסיף הערה</span>}
                       </button>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-xs text-gray-400">
+                  <td data-label="נוצר" className="px-4 py-3 text-xs text-gray-400">
                     {new Date(lead.created_at).toLocaleDateString('he-IL')}
                   </td>
                 </tr>

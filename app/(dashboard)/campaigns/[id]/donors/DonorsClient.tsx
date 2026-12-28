@@ -669,9 +669,9 @@ export default function DonorsClient({ campaign, donations: initial, groups, pla
 
       {/* Stats */}
       <dl className="kf-card grid grid-cols-3 gap-2 p-4 text-[13px] text-gray-500 md:hidden">
-        <div className="min-w-0"><dt>{donations.length.toLocaleString()} תורמים</dt><dd className="truncate text-[17px] font-extrabold text-gray-900">₪{total.toLocaleString()}</dd></div>
-        <div className="min-w-0"><dt>באתר</dt><dd className="truncate text-[17px] font-bold text-gray-900">₪{onlineTotal.toLocaleString()}</dd></div>
-        <div className="min-w-0"><dt>ידני</dt><dd className="truncate text-[17px] font-bold text-gray-900">₪{manualTotal.toLocaleString()}</dd></div>
+        <div className="min-w-0"><dt>{donations.length.toLocaleString()} תורמים</dt><dd className="whitespace-nowrap text-[clamp(14px,4.5vw,17px)] font-extrabold text-gray-900">₪{total.toLocaleString()}</dd></div>
+        <div className="min-w-0"><dt>באתר</dt><dd className="whitespace-nowrap text-[clamp(14px,4.5vw,17px)] font-bold text-gray-900">₪{onlineTotal.toLocaleString()}</dd></div>
+        <div className="min-w-0"><dt>ידני</dt><dd className="whitespace-nowrap text-[clamp(14px,4.5vw,17px)] font-bold text-gray-900">₪{manualTotal.toLocaleString()}</dd></div>
       </dl>
       <div className="hidden md:grid grid-cols-4 gap-4">
         {[
@@ -703,7 +703,7 @@ export default function DonorsClient({ campaign, donations: initial, groups, pla
           <SlidersHorizontal className="w-4 h-4" />
           {(groupFilter || sourceFilter || minA || maxA || sortBy !== 'recent') ? <span className="absolute top-0 left-0 h-3 w-3 rounded-full bg-[#F15E4D] ring-2 ring-white" /> : null}
         </button>
-        <div className={cn('md:contents', filtersOpen ? 'flex w-full flex-wrap gap-2 *:flex-1' : 'hidden')}>
+        <div className={cn('md:contents', filtersOpen ? 'flex w-full flex-wrap gap-2 *:grow *:basis-[45%]' : 'hidden')}>
         {groups.length > 0 && (
           <select
             value={groupFilter}
@@ -747,7 +747,7 @@ export default function DonorsClient({ campaign, donations: initial, groups, pla
           <span className="text-gray-300">–</span>
           <input value={maxAmount} onChange={e => setMaxAmount(e.target.value.replace(/[^\d]/g, ''))} inputMode="numeric" placeholder="עד" aria-label="סכום עד" className="w-16 text-sm outline-none text-center" dir="ltr" />
           {(minAmount || maxAmount) && (
-            <button onClick={() => { setMinAmount(''); setMaxAmount('') }} aria-label="נקה סינון סכום" className="text-gray-400 hover:text-gray-600"><X className="w-3.5 h-3.5" /></button>
+            <button onClick={() => { setMinAmount(''); setMaxAmount('') }} aria-label="נקה סינון סכום" className="kf-tap text-gray-400 hover:text-gray-600"><X className="w-3.5 h-3.5" /></button>
           )}
         </div>
         </div>
@@ -1350,7 +1350,7 @@ export default function DonorsClient({ campaign, donations: initial, groups, pla
                           </h4>
                           <button
                             onClick={() => copyText(customEntries(d).map(([k, v]) => `${k}: ${v}`).join('\n'))}
-                            className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-blue-600 transition-colors"
+                            className="kf-tap inline-flex items-center gap-1 text-xs text-gray-500 hover:text-blue-600 transition-colors"
                           >
                             <Copy className="w-3.5 h-3.5" /> העתק הכל
                           </button>
@@ -1363,7 +1363,7 @@ export default function DonorsClient({ campaign, donations: initial, groups, pla
                                 <span className="flex-1 break-words">{v}</span>
                                 <button
                                   onClick={() => copyText(v)} title="העתק"
-                                  className="opacity-0 group-hover:opacity-100 text-gray-300 hover:text-blue-500 transition-opacity shrink-0 mt-0.5"
+                                  className="kf-tap opacity-0 group-hover:opacity-100 text-gray-300 hover:text-blue-500 transition-opacity shrink-0 mt-0.5"
                                 >
                                   <Copy className="w-3 h-3" />
                                 </button>

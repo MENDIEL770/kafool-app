@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { Trash2 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
@@ -70,6 +71,7 @@ export default function TasksPage() {
   }
 
   async function deleteTask(id: string) {
+    if (!confirm('למחוק את המשימה?')) return
     await supabase.from('tasks').delete().eq('id', id)
     load()
   }
@@ -84,7 +86,7 @@ export default function TasksPage() {
   const isOverdue = (t: Task) => !t.completed && t.due_date && new Date(t.due_date) < new Date()
 
   return (
-    <div className="space-y-6 max-w-2xl" dir="rtl">
+    <div className="space-y-6 max-w-2xl p-4 lg:p-8" dir="rtl">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold text-gray-900">יומן משימות</h1>
         <button
@@ -113,7 +115,7 @@ export default function TasksPage() {
                 rows={2}
                 className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500 resize-none"
               />
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <label className="text-xs font-medium text-gray-500">תאריך ושעה</label>
                   <input
@@ -157,14 +159,14 @@ export default function TasksPage() {
           <button
             key={f}
             onClick={() => setFilter(f)}
-            className={`px-3 py-1.5 rounded-lg text-sm transition-colors ${
+            className={`px-3 py-1.5 rounded-full whitespace-nowrap text-sm transition-colors ${
               filter === f ? 'bg-blue-600 text-white' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50'
             }`}
           >
             {f === 'all' ? 'הכל' : f === 'pending' ? 'ממתינות' : f === 'urgent' ? 'דחוף' : 'הושלמו'}
           </button>
         ))}
-        <span className="mr-auto text-sm text-gray-400 self-center">{filtered.length} משימות</span>
+        <span className="mr-auto text-sm text-gray-400 self-center whitespace-nowrap max-sm:hidden">{filtered.length} משימות</span>
       </div>
 
       {/* Tasks */}
@@ -186,7 +188,7 @@ export default function TasksPage() {
               <button
                 onClick={() => toggleDone(task)}
                 aria-label={task.completed ? 'סמן כלא הושלם' : 'סמן כהושלם'}
-                className={`w-5 h-5 rounded-full border-2 flex-shrink-0 mt-0.5 transition-colors ${
+                className={`kf-tap w-6 h-6 rounded-full border-2 flex-shrink-0 transition-colors ${
                   task.completed ? 'bg-green-500 border-green-500' : 'border-gray-300 hover:border-green-400'
                 }`}
               >
@@ -215,7 +217,7 @@ export default function TasksPage() {
                       next.has(task.id) ? next.delete(task.id) : next.add(task.id)
                       return next
                     })}
-                    className="text-xs text-blue-600 hover:underline mt-1"
+                    className="kf-tap text-xs text-blue-600 hover:underline mt-1"
                   >
                     {expanded.has(task.id) ? 'הסתר פרטים ▲' : 'הצג פרטים ▼'}
                   </button>
@@ -228,9 +230,9 @@ export default function TasksPage() {
               <button
                 onClick={() => deleteTask(task.id)}
                 aria-label="מחק משימה"
-                className="text-gray-300 hover:text-red-400 text-sm shrink-0 transition-colors"
+                className="kf-tap text-gray-400 hover:text-red-500 shrink-0 transition-colors"
               >
-               
+                <Trash2 className="w-4 h-4" />
               </button>
             </div>
           </div>

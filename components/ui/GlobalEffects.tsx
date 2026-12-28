@@ -11,7 +11,7 @@ function useRipple() {
       if (!target) return
       if (target.classList.contains('no-ripple')) return
 
-      target.classList.add('btn-ripple')
+      target.dataset.ripple = ''   // an attribute: React rewrites the class when the button re-renders
 
       const rect = target.getBoundingClientRect()
       const ripple = document.createElement('span')

@@ -165,7 +165,7 @@ export default function ProductsEditorPage() {
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-base font-bold text-gray-900">המוצרים</h2>
-          <button onClick={addP} className="inline-flex items-center gap-1 text-sm font-semibold text-blue-600 hover:text-blue-700"><Plus className="w-4 h-4" /> הוסף מוצר</button>
+          <button onClick={addP} className="kf-tap inline-flex items-center gap-1 text-sm font-semibold text-blue-600 hover:text-blue-700"><Plus className="w-4 h-4" /> הוסף מוצר</button>
         </div>
 
         {products.map((p, i) => (
@@ -173,10 +173,10 @@ export default function ProductsEditorPage() {
             <CardContent className="p-4 space-y-3">
               <div className="flex items-start gap-2">
                 <div className="flex flex-col gap-0.5 pt-1 text-gray-300">
-                  <button onClick={() => moveP(i, -1)} disabled={i === 0} className="hover:text-gray-600 disabled:opacity-30"><ChevronUp className="w-4 h-4" /></button>
-                  <button onClick={() => moveP(i, 1)} disabled={i === products.length - 1} className="hover:text-gray-600 disabled:opacity-30"><ChevronDown className="w-4 h-4" /></button>
+                  <button onClick={() => moveP(i, -1)} disabled={i === 0} className="px-1.5 py-1 hover:text-gray-600 disabled:opacity-30"><ChevronUp className="w-4 h-4" /></button>
+                  <button onClick={() => moveP(i, 1)} disabled={i === products.length - 1} className="px-1.5 py-1 hover:text-gray-600 disabled:opacity-30"><ChevronDown className="w-4 h-4" /></button>
                 </div>
-                <div className="flex-1 space-y-3">
+                <div className="flex-1 min-w-0 space-y-3">
                   <div className="space-y-1">
                     <Label className="text-xs">שם המוצר</Label>
                     <Input value={p.name} onChange={e => upP(i, { name: e.target.value })} placeholder="לדוגמה — סט נרות" />
@@ -197,7 +197,7 @@ export default function ProductsEditorPage() {
                             {k === 0 && <span className="absolute bottom-0 inset-x-0 bg-black/55 text-white text-[9px] text-center py-0.5">ראשית</span>}
                           </div>
                           {/* delete in normal flow (not an overlay) so the click never misses */}
-                          <button type="button" onClick={() => rmImage(i, k)} className="mt-1 w-full inline-flex items-center justify-center gap-1 text-[11px] font-semibold text-red-500 hover:text-red-700">
+                          <button type="button" onClick={() => rmImage(i, k)} className="kf-tap mt-1 w-full inline-flex items-center justify-center gap-1 text-[11px] font-semibold text-red-500 hover:text-red-700">
                             <Trash2 className="w-3 h-3" /> מחק
                           </button>
                         </div>
@@ -221,20 +221,20 @@ export default function ProductsEditorPage() {
                       <Input type="number" value={p.price || ''} onChange={e => upP(i, { price: Number(e.target.value) || 0 })} dir="ltr" />
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-xs">מחיר מבצע (₪)</Label>
-                      <Input type="number" value={p.sale_price ?? ''} onChange={e => upP(i, { sale_price: e.target.value ? Number(e.target.value) : null })} dir="ltr" placeholder="ריק = אין" />
+                      <Label className="text-xs whitespace-nowrap">מבצע (₪)</Label>
+                      <Input type="number" value={p.sale_price ?? ''} onChange={e => upP(i, { sale_price: e.target.value ? Number(e.target.value) : null })} dir="ltr" placeholder="אין" />
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-xs">מקסימום לכמות</Label>
-                      <Input type="number" value={p.max_qty ?? ''} onChange={e => upP(i, { max_qty: e.target.value ? Number(e.target.value) : null })} dir="ltr" placeholder="ללא הגבלה" />
+                      <Label className="text-xs whitespace-nowrap">מקס׳ כמות</Label>
+                      <Input type="number" value={p.max_qty ?? ''} onChange={e => upP(i, { max_qty: e.target.value ? Number(e.target.value) : null })} dir="ltr" placeholder="ללא" />
                     </div>
                   </div>
 
                   {/* quantity deals */}
                   <div className="space-y-1.5 rounded-lg bg-gray-50 border border-gray-100 p-2.5">
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-x-2">
                       <Label className="text-xs">מבצעי כמות (X יחידות ב-Y ₪)</Label>
-                      <button onClick={() => addTier(i)} className="text-xs font-semibold text-blue-600 hover:text-blue-700">+ הוסף מדרגה</button>
+                      <button onClick={() => addTier(i)} className="kf-tap text-xs font-semibold text-blue-600 hover:text-blue-700">+ הוסף מדרגה</button>
                     </div>
                     {p.qty_tiers.map((t, ti) => (
                       <div key={ti} className="flex items-center gap-2">
@@ -242,13 +242,13 @@ export default function ProductsEditorPage() {
                         <span className="text-xs text-gray-400">ב־</span>
                         <Input type="number" value={t.price || ''} onChange={e => upTier(i, ti, { price: Number(e.target.value) || 0 })} dir="ltr" className="w-24" placeholder="₪ סה״כ" />
                         <span className="text-xs text-gray-400">₪</span>
-                        <button onClick={() => rmTier(i, ti)} className="text-red-400 hover:text-red-600"><Trash2 className="w-3.5 h-3.5" /></button>
+                        <button onClick={() => rmTier(i, ti)} aria-label="מחק מדרגה" className="kf-tap text-red-400 hover:text-red-600"><Trash2 className="w-3.5 h-3.5" /></button>
                       </div>
                     ))}
                     {p.qty_tiers.length === 0 && <p className="text-[11px] text-gray-400">ללא — מחיר לפי כמות רגיל.</p>}
                   </div>
                 </div>
-                <button onClick={() => rmP(i)} title="מחק מוצר" className="text-red-400 hover:text-red-600 pt-1"><Trash2 className="w-4 h-4" /></button>
+                <button onClick={() => rmP(i)} title="מחק מוצר" className="kf-tap text-red-400 hover:text-red-600 pt-1"><Trash2 className="w-4 h-4" /></button>
               </div>
             </CardContent>
           </Card>
@@ -287,26 +287,26 @@ export default function ProductsEditorPage() {
         </CardHeader>
         <CardContent className="space-y-2">
           {fields.map((f, i) => (
-            <div key={f._cid} className={`flex items-center gap-2 rounded-lg border p-2 ${f.enabled ? 'border-gray-200 bg-white' : 'border-gray-100 bg-gray-50 opacity-70'}`}>
+            <div key={f._cid} className={`flex flex-wrap sm:flex-nowrap items-center gap-2 rounded-lg border p-2 ${f.enabled ? 'border-gray-200 bg-white' : 'border-gray-100 bg-gray-50 opacity-70'}`}>
               <div className="flex flex-col text-gray-300">
-                <button onClick={() => moveF(i, -1)} disabled={i === 0} className="hover:text-gray-600 disabled:opacity-30"><ChevronUp className="w-3.5 h-3.5" /></button>
-                <button onClick={() => moveF(i, 1)} disabled={i === fields.length - 1} className="hover:text-gray-600 disabled:opacity-30"><ChevronDown className="w-3.5 h-3.5" /></button>
+                <button onClick={() => moveF(i, -1)} disabled={i === 0} className="px-1.5 py-1 hover:text-gray-600 disabled:opacity-30"><ChevronUp className="w-3.5 h-3.5" /></button>
+                <button onClick={() => moveF(i, 1)} disabled={i === fields.length - 1} className="px-1.5 py-1 hover:text-gray-600 disabled:opacity-30"><ChevronDown className="w-3.5 h-3.5" /></button>
               </div>
               <input type="checkbox" checked={f.enabled} onChange={e => upF(i, { enabled: e.target.checked })} className="w-4 h-4 accent-blue-600" title="הצג שדה" />
-              <Input value={f.label} onChange={e => upF(i, { label: e.target.value })} className="flex-1" placeholder="שם השדה" />
-              <select value={f.type} onChange={e => upF(i, { type: e.target.value as FieldType })} className="rounded-lg border border-gray-200 bg-white px-2 py-2 text-xs">
+              <Input value={f.label} onChange={e => upF(i, { label: e.target.value })} className="flex-1 min-w-0 max-sm:basis-[60%]" placeholder="שם השדה" />
+              <select value={f.type} onChange={e => upF(i, { type: e.target.value as FieldType })} className="max-sm:flex-1 max-sm:mr-9 rounded-lg border border-gray-200 bg-white px-2 py-2 text-xs">
                 <option value="text">טקסט</option>
                 <option value="tel">טלפון</option>
                 <option value="email">אימייל</option>
                 <option value="textarea">טקסט ארוך</option>
               </select>
-              <label className="flex items-center gap-1 text-xs text-gray-500 shrink-0">
+              <label className="flex items-center gap-1.5 min-h-10 text-xs text-gray-500 shrink-0">
                 <input type="checkbox" checked={f.required} onChange={e => upF(i, { required: e.target.checked })} className="w-3.5 h-3.5 accent-blue-600" /> חובה
               </label>
-              <button onClick={() => rmF(i)} className="text-red-400 hover:text-red-600 shrink-0"><Trash2 className="w-3.5 h-3.5" /></button>
+              <button onClick={() => rmF(i)} aria-label="מחק שדה" className="kf-tap text-red-400 hover:text-red-600 shrink-0 mx-1"><Trash2 className="w-3.5 h-3.5" /></button>
             </div>
           ))}
-          <button onClick={addF} className="inline-flex items-center gap-1 text-sm font-semibold text-blue-600 hover:text-blue-700 pt-1"><Plus className="w-4 h-4" /> הוסף שדה</button>
+          <button onClick={addF} className="kf-tap inline-flex items-center gap-1 text-sm font-semibold text-blue-600 hover:text-blue-700 pt-1"><Plus className="w-4 h-4" /> הוסף שדה</button>
         </CardContent>
       </Card>
 

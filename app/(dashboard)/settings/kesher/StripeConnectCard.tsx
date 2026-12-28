@@ -53,12 +53,12 @@ export default function StripeConnectCard() {
   }
 
   return (
-    <div className="mt-6 bg-white rounded-2xl border border-gray-100 p-6 space-y-4" dir="rtl">
-      <div className="flex items-center justify-between">
+    <div className="mt-6 bg-white rounded-2xl border border-gray-100 p-4 sm:p-6 space-y-4" dir="rtl">
+      <div className="flex items-start justify-between gap-3">
         <h3 className="text-base font-bold text-gray-900 flex items-center gap-2">
           <span className="text-lg">🌍</span> Stripe — תרומות מחו״ל (בינלאומי)
         </h3>
-        <span className={`inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full ${connected ? 'bg-emerald-50 text-emerald-600' : 'bg-gray-100 text-gray-400'}`}>
+        <span className={`shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full ${connected ? 'bg-emerald-50 text-emerald-600' : 'bg-gray-100 text-gray-400'}`}>
           <span className={`h-1.5 w-1.5 rounded-full ${connected ? 'bg-emerald-500' : 'bg-gray-300'}`} />
           {connected ? 'מחובר' : 'לא מחובר'}
         </span>
@@ -110,7 +110,7 @@ export default function StripeConnectCard() {
         <div className="text-xs font-bold text-blue-700">כתובת ה-Webhook לרישום ב-Stripe</div>
         <div className="text-[11px] text-gray-500">Stripe → Developers → Webhooks → Add endpoint · אירועים: <code>checkout.session.completed</code> + <code>invoice.paid</code> (להו״ק)</div>
         <div className="flex items-center gap-2">
-          <input readOnly value={webhookUrl} dir="ltr" className="flex-1 bg-white border border-gray-200 rounded-lg px-3 py-2 text-xs text-gray-600" />
+          <input readOnly value={webhookUrl} dir="ltr" className="flex-1 min-w-0 bg-white border border-gray-200 rounded-lg px-3 py-2 text-xs text-gray-600" />
           <button
             type="button"
             onClick={() => { navigator.clipboard.writeText(webhookUrl); setCopied(true); setTimeout(() => setCopied(false), 1500) }}
