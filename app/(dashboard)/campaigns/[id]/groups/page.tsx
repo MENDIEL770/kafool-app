@@ -109,7 +109,7 @@ function ImageCropper({ file, onCancel, onCropped }: {
       <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm mx-4 p-6" onClick={e => e.stopPropagation()} dir="rtl">
         <div className="flex items-center justify-between mb-4">
           <h2 className="font-bold text-gray-900">חיתוך תמונה</h2>
-          <button onClick={onCancel} className="text-gray-400 hover:text-gray-600"><X className="w-5 h-5" /></button>
+          <button onClick={onCancel} className="kf-tap text-gray-400 hover:text-gray-600"><X className="w-5 h-5" /></button>
         </div>
 
         <div
@@ -237,7 +237,7 @@ function EditModal({ group, onClose, onSaved }: { group: Group; onClose: () => v
       <div className="bg-white rounded-2xl shadow-xl w-full max-w-md mx-4 p-6" onClick={e => e.stopPropagation()} dir="rtl">
         <div className="flex items-center justify-between mb-5">
           <h2 className="font-bold text-gray-900 text-lg">עריכת קבוצה</h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 transition-colors"><X className="w-5 h-5" /></button>
+          <button onClick={onClose} className="kf-tap text-gray-400 hover:text-gray-600 transition-colors"><X className="w-5 h-5" /></button>
         </div>
         <form onSubmit={handleSave} className="space-y-4">
           {/* תמונת הקבוצה */}
@@ -260,7 +260,7 @@ function EditModal({ group, onClose, onSaved }: { group: Group; onClose: () => v
                 <span className="text-xs text-gray-500">{imageUrl ? 'לחץ על התמונה כדי להחליף' : 'לחץ להעלאת תמונה'}</span>
                 {imageUrl && (
                   <button type="button" onClick={() => setImageUrl(null)}
-                    className="text-xs text-red-400 hover:text-red-600 flex items-center gap-1 w-fit">
+                    className="kf-tap text-xs text-red-400 hover:text-red-600 flex items-center gap-1 w-fit">
                     <Trash2 className="w-3 h-3" /> הסר תמונה
                   </button>
                 )}
@@ -300,7 +300,7 @@ function EditModal({ group, onClose, onSaved }: { group: Group; onClose: () => v
             </div>
           </div>
           <div className="space-y-1">
-            <Label>שפת ברירת מחדל של הקבוצה</Label>
+            <Label>שפת הקבוצה</Label>
             <div className="grid grid-cols-2 gap-2">
               {([['he', 'עברית'], ['en', 'English']] as const).map(([val, lbl]) => (
                 <button key={val} type="button" onClick={() => set('default_lang', val)}
@@ -448,7 +448,7 @@ function BulkSmsModal({ groups, campaignInfo, onClose }: {
             <h2 className="font-bold text-gray-900">שליחת SMS לכל מנהלי הקבוצות</h2>
             <p className="text-xs text-gray-400 mt-0.5">{withPhone.length} מנהלים עם טלפון מתוך {groups.length} קבוצות</p>
           </div>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 transition-colors"><X className="w-5 h-5" /></button>
+          <button onClick={onClose} className="kf-tap text-gray-400 hover:text-gray-600 transition-colors"><X className="w-5 h-5" /></button>
         </div>
 
         <div className="p-5 space-y-4">
@@ -607,7 +607,7 @@ function WelcomeSmsModal({ campaignId, campaignInfo, initialValue, onClose, onSa
             <h2 className="font-bold text-gray-900">הודעת פתיחה לקבוצה</h2>
             <p className="text-xs text-gray-400 mt-0.5">SMS שנשלח אוטומטית למי שמקים קבוצה דרך האתר הציבורי</p>
           </div>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 transition-colors"><X className="w-5 h-5" /></button>
+          <button onClick={onClose} className="kf-tap text-gray-400 hover:text-gray-600 transition-colors"><X className="w-5 h-5" /></button>
         </div>
 
         <div className="p-5 space-y-4">
@@ -850,7 +850,7 @@ export default function GroupsPage() {
                 <Input type="number" value={form.goal_amount} onChange={e => set('goal_amount', e.target.value)} dir="ltr" required min="1" />
               </div>
               <div className="space-y-1">
-                <Label>שפת ברירת מחדל של הקבוצה</Label>
+                <Label>שפת הקבוצה</Label>
                 <div className="grid grid-cols-2 gap-2">
                   {([['he', 'עברית'], ['en', 'English']] as const).map(([val, lbl]) => (
                     <button key={val} type="button" onClick={() => set('default_lang', val)}
@@ -915,14 +915,14 @@ export default function GroupsPage() {
 
           {ranked.length > 1 && (
             <div className="grid sm:grid-cols-2 gap-3">
-              <div className="bg-white border border-gray-200 rounded-2xl p-4">
+              <div className="min-w-0 bg-white border border-gray-200 rounded-2xl p-4">
                 <div className="flex items-center gap-1.5 text-sm font-bold text-green-700 mb-2">
                   <TrendingUp className="w-4 h-4" /> החזקים ביותר
                 </div>
                 <ul className="space-y-1.5">
                   {strong.map(g => (
                     <li key={g.id} className="flex items-center justify-between gap-2 text-sm">
-                      <span className="truncate text-gray-700">{g.name}</span>
+                      <span className="min-w-0 truncate text-gray-700">{g.name}</span>
                       <span className="font-bold text-green-600 shrink-0">{g.pct}%</span>
                     </li>
                   ))}
@@ -936,7 +936,7 @@ export default function GroupsPage() {
                   <ul className="space-y-1.5">
                     {weak.map(g => (
                       <li key={g.id} className="flex items-center justify-between gap-2 text-sm">
-                        <span className="truncate text-gray-700">{g.name}</span>
+                        <span className="min-w-0 truncate text-gray-700">{g.name}</span>
                         <span className="font-bold text-amber-600 shrink-0">{g.pct}%</span>
                       </li>
                     ))}
@@ -993,8 +993,8 @@ export default function GroupsPage() {
 
           return (
             <div key={g.id} className="bg-white border border-gray-200 rounded-2xl p-4 hover:border-gray-300 transition-colors">
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex items-start gap-3 flex-1 min-w-0">
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2 sm:gap-3">
+                <div className="flex items-start gap-3 sm:flex-1 min-w-0">
                   {g.image_url && (
                     <img src={g.image_url} alt="" className="w-11 h-11 rounded-full object-cover shrink-0 border border-gray-100" />
                   )}
@@ -1016,7 +1016,7 @@ export default function GroupsPage() {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1 shrink-0">
+                <div className="flex items-center gap-1 shrink-0 max-sm:justify-between max-sm:[&>*]:min-h-10 max-sm:[&>*]:min-w-10 max-sm:[&>*]:inline-flex max-sm:[&>*]:items-center max-sm:[&>*]:justify-center">
                   <GroupSmsButton group={g} campaignInfo={campaignInfo} />
                   <button
                     onClick={() => setEditGroup(g)}

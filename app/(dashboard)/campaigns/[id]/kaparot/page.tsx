@@ -168,7 +168,7 @@ export default function KaparotSettingsPage() {
                 </div>
               ))}
               <button type="button" onClick={() => setExtraPrices(arr => [...arr, ''])}
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 hover:text-blue-700">
+                className="kf-tap inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 hover:text-blue-700">
                 + הוסף סכום
               </button>
             </div>
@@ -222,7 +222,7 @@ export default function KaparotSettingsPage() {
               {logoUrl ? 'החלף לוגו' : 'העלה לוגו'}
               <input ref={logoRef} type="file" accept="image/*" className="hidden" onChange={e => { upImg(e.target.files?.[0], 'logo'); e.target.value = '' }} />
             </label>
-            {logoUrl && <button onClick={() => setLogoUrl('')} className="text-xs text-red-400 hover:text-red-600">הסר</button>}
+            {logoUrl && <button onClick={() => setLogoUrl('')} className="kf-tap text-xs text-red-400 hover:text-red-600">הסר</button>}
           </div>
           <p className="text-[11px] text-gray-400 mt-1.5">ריק = הלוגו של הארגון.</p>
         </CardContent>
@@ -241,7 +241,7 @@ export default function KaparotSettingsPage() {
               {heroImage ? 'החלף תמונה' : 'העלה תמונה'}
               <input type="file" accept="image/*" className="hidden" onChange={e => { upImg(e.target.files?.[0], 'hero'); e.target.value = '' }} />
             </label>
-            {heroImage && <button onClick={() => setHeroImage('')} className="text-xs text-red-400 hover:text-red-600">הסר</button>}
+            {heroImage && <button onClick={() => setHeroImage('')} className="kf-tap text-xs text-red-400 hover:text-red-600">הסר</button>}
           </div>
           <div className="space-y-1">
             <Label>הצהרה בראש העמוד (אופציונלי)</Label>
@@ -278,7 +278,7 @@ export default function KaparotSettingsPage() {
                 {emailImage ? 'החלף תמונה' : 'העלה תמונה'}
                 <input ref={emailImgRef} type="file" accept="image/*" className="hidden" onChange={e => { upImg(e.target.files?.[0], 'email'); e.target.value = '' }} />
               </label>
-              {emailImage && <button onClick={() => setEmailImage('')} className="text-xs text-red-400 hover:text-red-600">הסר</button>}
+              {emailImage && <button onClick={() => setEmailImage('')} className="kf-tap text-xs text-red-400 hover:text-red-600">הסר</button>}
             </div>
           </div>
         </CardContent>

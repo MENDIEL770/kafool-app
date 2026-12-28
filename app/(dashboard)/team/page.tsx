@@ -17,6 +17,7 @@ interface Member {
 const ROLE_LABELS: Record<string, string> = {
   admin: 'מנהל',
   viewer: 'צופה',
+  caller: 'טלפן',
   super_admin: 'סופר מנהל',
 }
 
@@ -116,12 +117,12 @@ export default function TeamPage() {
             placeholder="אימייל..."
             required
             dir="ltr"
-            className="flex-1 min-w-0 border border-gray-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full sm:w-auto sm:flex-1 min-w-0 border border-gray-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500"
           />
           <select
             value={inviteRole}
             onChange={e => setInviteRole(e.target.value as 'admin' | 'viewer')}
-            className="border border-gray-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+            className="max-sm:flex-1 border border-gray-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500 bg-white"
           >
             <option value="admin">מנהל</option>
             <option value="viewer">צופה</option>
@@ -129,7 +130,7 @@ export default function TeamPage() {
           <button
             type="submit"
             disabled={inviting}
-            className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors"
+            className="max-sm:flex-1 inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors"
           >
             {inviting ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />}
             הזמן
@@ -145,7 +146,7 @@ export default function TeamPage() {
       </div>
 
       {/* Members list */}
-      <div className="bg-white border border-gray-200 rounded-2xl divide-y divide-gray-100 overflow-hidden">
+      <div className="bg-white border border-gray-200 rounded-2xl divide-y divide-gray-100">
         <div className="px-5 py-3.5">
           <h2 className="font-bold text-gray-800 text-sm">חברי הצוות ({members.length})</h2>
         </div>
@@ -174,7 +175,7 @@ export default function TeamPage() {
 
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="font-medium text-gray-900 text-sm truncate">{m.full_name || '—'}</span>
+                  <span className="font-medium text-gray-900 text-sm">{m.full_name || '—'}</span>
                   {isMe && <span className="text-[10px] text-blue-500 bg-blue-50 px-1.5 py-0.5 rounded-full font-medium">אתה</span>}
                   {isInactive && <span className="text-[10px] text-gray-400 bg-gray-100 px-1.5 py-0.5 rounded-full font-medium">מושהה</span>}
                 </div>
@@ -193,13 +194,15 @@ export default function TeamPage() {
                 <div className="relative shrink-0">
                   <button
                     onClick={() => setOpenMenu(openMenu === m.id ? null : m.id)}
-                    className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors"
+                    aria-label={`פעולות עבור ${m.full_name}`}
+                    className="kf-tap p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors"
                   >
                     {isUpdating ? <Loader2 className="w-4 h-4 animate-spin" /> : <MoreVertical className="w-4 h-4" />}
                   </button>
 
+                  {openMenu === m.id && <div className="kf-menu-back fixed inset-0 z-[5]" onClick={() => setOpenMenu(null)} />}
                   {openMenu === m.id && (
-                    <div className="absolute left-0 top-full mt-1 w-44 bg-white border border-gray-200 rounded-xl shadow-lg z-10 py-1 text-sm overflow-hidden">
+                    <div className="kf-menu absolute left-0 top-full mt-1 w-44 bg-white border border-gray-200 rounded-xl shadow-lg z-10 py-1 text-sm overflow-hidden">
                       {m.role !== 'admin' && (
                         <button
                           onClick={() => updateMember(m.id, { role: 'admin' })}

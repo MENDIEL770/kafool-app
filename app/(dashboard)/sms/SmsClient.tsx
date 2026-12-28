@@ -335,8 +335,8 @@ export default function SmsClient({ initialRules, initialLogs, campaigns, orgId 
           )}
           <div className="space-y-3">
             {rules.map((r) => (
-              <div key={r.id} className="flex items-start justify-between gap-3 p-4 border border-gray-100 rounded-xl hover:border-gray-200 transition-colors">
-                <div className="flex-1 min-w-0">
+              <div key={r.id} className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 p-4 border border-gray-100 rounded-xl hover:border-gray-200 transition-colors">
+                <div className="w-full sm:flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1 flex-wrap">
                     <span className="text-sm font-semibold text-gray-800">
                       {TRIGGER_LABELS[r.trigger_event] || r.trigger_event}
@@ -351,17 +351,17 @@ export default function SmsClient({ initialRules, initialLogs, campaigns, orgId 
                   <div className="text-xs text-gray-500 mb-1">
                     {(r as { campaigns?: { title: string } | null }).campaigns?.title || 'קמפיין לא ידוע'}
                   </div>
-                  <div className="text-xs text-gray-400 bg-gray-50 rounded-lg px-2 py-1 font-mono truncate">
+                  <div className="text-xs text-gray-400 bg-gray-50 rounded-lg px-2.5 py-1.5 line-clamp-3 sm:line-clamp-1">
                     {r.template}
                   </div>
                 </div>
-                <div className="flex items-center gap-1 shrink-0">
+                <div className="flex items-center gap-1 shrink-0 max-sm:border-t max-sm:border-gray-100 max-sm:pt-2">
                   <button
                     onClick={() => toggleActive(r)}
-                    className={`relative w-10 h-5 rounded-full transition-colors ${r.is_active ? 'bg-blue-500' : 'bg-gray-200'}`}
+                    className={`kf-tap relative max-sm:ml-auto w-10 h-5 rounded-full transition-colors ${r.is_active ? 'bg-blue-500' : 'bg-gray-200'}`}
                     title={r.is_active ? 'כבה' : 'הפעל'}
                   >
-                    <span className={`absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform ${r.is_active ? 'translate-x-5' : 'translate-x-0.5'}`} />
+                    <span className={`absolute top-0.5 left-0 w-4 h-4 bg-white rounded-full shadow transition-transform ${r.is_active ? 'translate-x-5' : 'translate-x-0.5'}`} />
                   </button>
                   <button
                     onClick={() => openEdit(r)}
@@ -393,10 +393,10 @@ export default function SmsClient({ initialRules, initialLogs, campaigns, orgId 
             {logs.map((l) => (
               <div key={l.id} className="py-3 flex items-start justify-between gap-3">
                 <div className="flex-1 min-w-0">
-                  <div className="text-sm font-mono text-gray-700" dir="ltr">{l.to_phone}</div>
-                  <div className="text-xs text-gray-500 mt-0.5 truncate">{l.message}</div>
+                  <div className="text-sm text-gray-700 tabular-nums text-right" dir="ltr">{l.to_phone}</div>
+                  <div className="text-xs text-gray-500 mt-0.5 line-clamp-2">{l.message}</div>
                   <div className="text-xs text-gray-400 mt-0.5">
-                    {new Date(l.created_at).toLocaleDateString('he-IL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                    {new Date(l.created_at).toLocaleDateString('he-IL', { timeZone: 'Asia/Jerusalem', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
                   </div>
                 </div>
                 <Badge variant={l.status === 'sent' || l.status === 'delivered' ? 'default' : 'secondary'} className="text-xs shrink-0">

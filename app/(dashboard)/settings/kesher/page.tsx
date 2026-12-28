@@ -199,7 +199,7 @@ export default function KesherSettingsPage() {
           <button
             type="button"
             onClick={() => copyWebhook(webhookUrl)}
-            className="flex items-center gap-1.5 text-xs text-blue-600 hover:text-blue-800 font-semibold shrink-0 transition-colors"
+            className="kf-tap flex items-center gap-1.5 text-xs text-blue-600 hover:text-blue-800 font-semibold shrink-0 transition-colors"
           >
             {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
             {copied ? 'הועתק!' : 'העתק'}
@@ -223,7 +223,7 @@ export default function KesherSettingsPage() {
           <button
             type="button"
             onClick={() => copyWebhook(nedarimWebhookUrl)}
-            className="flex items-center gap-1.5 text-xs text-blue-600 hover:text-blue-800 font-semibold shrink-0 transition-colors"
+            className="kf-tap flex items-center gap-1.5 text-xs text-blue-600 hover:text-blue-800 font-semibold shrink-0 transition-colors"
           >
             {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
             {copied ? 'הועתק!' : 'העתק'}

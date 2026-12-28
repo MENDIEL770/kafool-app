@@ -104,7 +104,7 @@ export default function OnboardingPage() {
                     type="text"
                     value={form.slug}
                     onChange={(e) => set('slug', e.target.value.toLowerCase().replace(/[^\w-]/g, ''))}
-                    className="flex-1 px-3 py-2 text-sm outline-none bg-white"
+                    className="flex-1 min-w-0 px-3 py-2 text-sm outline-none bg-white"
                     dir="ltr"
                     placeholder="chabad-yitzhar"
                     required

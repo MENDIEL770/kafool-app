@@ -75,7 +75,7 @@ export default function WebhooksClient({ logs, campaignsById }: {
     return true
   }), [rows, source, status, q, campaignsById])
 
-  const fmt = (iso: string) => new Date(iso).toLocaleString('he-IL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' })
+  const fmt = (iso: string) => new Date(iso).toLocaleString('he-IL', { timeZone: 'Asia/Jerusalem', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' })
 
   return (
     <div className="space-y-5" dir="rtl">
@@ -101,7 +101,7 @@ export default function WebhooksClient({ logs, campaignsById }: {
 
       {/* Source + search */}
       <div className="flex flex-wrap items-center gap-2">
-        <div className="flex bg-gray-100 rounded-xl p-0.5">
+        <div className="kf-scroll flex max-w-full bg-gray-100 rounded-xl p-0.5">
           {(['all', ...sources] as string[]).map(sv => (
             <button key={sv} onClick={() => setSource(sv)}
               className={`px-3 py-1.5 rounded-lg text-sm font-semibold transition-all ${source === sv ? 'bg-white shadow-sm text-gray-900' : 'text-gray-500'}`}>
@@ -109,7 +109,7 @@ export default function WebhooksClient({ logs, campaignsById }: {
             </button>
           ))}
         </div>
-        <div className="relative flex-1 min-w-[200px]">
+        <div className="relative w-full sm:w-auto sm:flex-1 sm:min-w-[200px]">
           <Search className="w-4 h-4 text-gray-300 absolute right-3 top-1/2 -translate-y-1/2" />
           <input value={q} onChange={e => setQ(e.target.value)} placeholder="חיפוש בקמפיין / תוכן / הערה…"
             className="w-full rounded-xl border border-gray-200 pr-9 pl-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-400" />
@@ -126,24 +126,24 @@ export default function WebhooksClient({ logs, campaignsById }: {
           const open = openId === log.id
           return (
             <div key={log.id} className="border-b border-gray-50 last:border-0">
-              <button onClick={() => setOpenId(open ? null : log.id)} className="w-full flex items-center gap-3 px-4 py-3 text-right hover:bg-gray-50/70 transition-colors">
+              <button onClick={() => setOpenId(open ? null : log.id)} className="w-full flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-2 px-4 py-3 text-right hover:bg-gray-50/70 transition-colors">
                 <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border shrink-0 ${meta.cls}`}>
                   <meta.Icon className="w-3.5 h-3.5" /> {meta.label}
                 </span>
                 <span className="text-xs font-mono text-gray-400 shrink-0 w-14">{log.source}</span>
-                <span className="min-w-0 flex-1 text-sm text-gray-700 truncate">
+                <span className="min-w-0 max-sm:order-last max-sm:w-full sm:flex-1 text-sm text-gray-700 sm:truncate">
                   {cam ? <span className="font-semibold text-gray-800">{cam.title}</span>
                        : campaignId ? <span className="text-red-500 font-mono text-xs">קמפיין לא נמצא: {campaignId.slice(0, 8)}…</span>
                        : <span className="text-gray-400">— ללא שיוך —</span>}
                   {amount && <span className="text-gray-400"> · ₪{amount}</span>}
                   {txn && <span className="text-gray-300 text-xs"> · txn {txn}</span>}
                 </span>
-                <span className="text-xs text-gray-400 shrink-0 tabular-nums">{fmt(log.created_at)}</span>
+                <span className="max-sm:mr-auto text-xs text-gray-400 shrink-0 tabular-nums">{fmt(log.created_at)}</span>
                 <ChevronDown className={`w-4 h-4 text-gray-300 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
               </button>
               {open && (
                 <div className="px-4 pb-4 space-y-2">
-                  {log.note && <div className="text-xs"><span className="font-semibold text-gray-500">תוצאה:</span> <span className="text-gray-700">{log.note}</span></div>}
+                  {log.note && <div className="text-xs"><span className="font-semibold text-gray-500">תוצאה:</span> <span className="text-gray-700 break-words">{log.note}</span></div>}
                   <div className="text-[11px] text-gray-400">IP: {log.ip || '—'}</div>
                   <pre dir="ltr" className="text-[11px] bg-gray-900 text-gray-100 rounded-xl p-3 overflow-x-auto max-h-72">{JSON.stringify(log.body, null, 2)}</pre>
                 </div>

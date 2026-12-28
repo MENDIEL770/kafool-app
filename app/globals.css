@@ -189,10 +189,12 @@
   0%   { transform: scale(0); opacity: 0.6; }
   100% { transform: scale(4); opacity: 0; }
 }
-.btn-ripple { overflow: hidden; }
+/* clip, not hidden: hidden lets a flex item shrink below its text, so a tab moved
+   away under the finger and the tap was lost. */
+[data-ripple] { overflow: clip; }
 /* Already-positioned buttons keep their position: switching them to relative made
    them jump away mid-press, and the click was lost. */
-.btn-ripple:not(.absolute, .fixed, .sticky) { position: relative; }
+[data-ripple]:not(.absolute, .fixed, .sticky) { position: relative; }
 .ripple-effect {
   position: absolute;
   width: 40px;

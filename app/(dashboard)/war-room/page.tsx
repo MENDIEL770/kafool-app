@@ -102,7 +102,7 @@ export default function WarRoomPage() {
 
   if (!campaign) {
     return (
-      <div className="min-h-screen bg-[#0f172a] flex items-center justify-center" dir="rtl">
+      <div className="min-h-screen max-lg:-m-4 bg-[#0f172a] flex items-center justify-center" dir="rtl">
         <div className="text-center text-white space-y-4">
           <div className="text-6xl"></div>
           <h1 className="text-2xl font-bold">חמ&quot;ל גיוס</h1>
@@ -113,7 +113,7 @@ export default function WarRoomPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0f172a] text-white p-6 space-y-6" dir="rtl">
+    <div className="min-h-screen max-lg:-m-4 bg-[#0f172a] text-white p-4 lg:p-6 space-y-6" dir="rtl">
       {/* Header */}
       <div className="text-center space-y-2">
         <h1 className="text-2xl sm:text-3xl font-bold text-gray-100">{campaign.title}</h1>
@@ -135,16 +135,16 @@ export default function WarRoomPage() {
       </div>
 
       {/* Stats row */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-2xl mx-auto">
-        <div className="bg-gray-800 rounded-xl p-4 text-center">
+      <div className="grid grid-cols-3 gap-2 sm:gap-4 max-w-2xl mx-auto">
+        <div className="bg-gray-800 rounded-xl px-2 py-4 sm:p-4 text-center">
           <div className="text-2xl font-bold text-white">{stats.totalDonations}</div>
           <div className="text-xs text-gray-400 mt-1">סה&quot;כ תרומות</div>
         </div>
-        <div className="bg-gray-800 rounded-xl p-4 text-center">
+        <div className="bg-gray-800 rounded-xl px-2 py-4 sm:p-4 text-center">
           <div className="text-2xl font-bold text-white">{stats.callsToday}</div>
           <div className="text-xs text-gray-400 mt-1">שיחות היום</div>
         </div>
-        <div className="bg-gray-800 rounded-xl p-4 text-center">
+        <div className="bg-gray-800 rounded-xl px-2 py-4 sm:p-4 text-center">
           <div className="text-2xl font-bold text-green-400">₪{hourlyRate.toLocaleString()}</div>
           <div className="text-xs text-gray-400 mt-1">קצב לשעה</div>
         </div>

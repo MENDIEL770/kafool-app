@@ -219,7 +219,7 @@ const HIDDEN = new Set([
 
 const ils = (n: number) => '₪' + Math.round(n).toLocaleString('he-IL')
 function waLink(phone: string) { const d = phone.replace(/\D/g, ''); return `https://wa.me/${d.startsWith('0') ? '972' + d.slice(1) : d}` }
-function fmtDate(iso: string) { return new Date(iso).toLocaleDateString('he-IL', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }) }
+function fmtDate(iso: string) { return new Date(iso).toLocaleDateString('he-IL', { timeZone: 'Asia/Jerusalem', day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }) }
 
 export default function OrdersClient({ campaign, orders: initial }: { campaign: Campaign; orders: Order[] }) {
   const supabase = createClient()
@@ -344,7 +344,7 @@ export default function OrdersClient({ campaign, orders: initial }: { campaign: 
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <span className="font-bold text-gray-900">{o.donor_name || '—'}</span>
-                    <span className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full ${meta.cls}`}><StatusIcon className="w-3 h-3" /> {meta.label}</span>
+                    <span className={`shrink-0 whitespace-nowrap inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full ${meta.cls}`}><StatusIcon className="w-3 h-3" /> {meta.label}</span>
                   </div>
                   <div className="text-xs text-gray-400 mt-0.5">{fmtDate(o.created_at)}</div>
                 </div>

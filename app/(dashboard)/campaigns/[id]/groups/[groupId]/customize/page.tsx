@@ -165,7 +165,7 @@ export default function GroupCustomizePage() {
     <div className="max-w-2xl mx-auto space-y-5 pb-10" dir="rtl">
       <div className="flex items-center justify-between">
         <div>
-          <button onClick={() => router.push(`/campaigns/${campaignId}/groups`)} className="text-xs text-gray-400 hover:text-gray-600 inline-flex items-center gap-1 mb-1">
+          <button onClick={() => router.push(`/campaigns/${campaignId}/groups`)} className="kf-tap text-xs text-gray-400 hover:text-gray-600 inline-flex items-center gap-1 mb-1">
             <ArrowRight className="w-3 h-3" /> חזרה לקבוצות
           </button>
           <h1 className="text-xl font-bold text-gray-900">התאמה אישית — {groupName}</h1>
@@ -188,7 +188,7 @@ export default function GroupCustomizePage() {
       <div className="bg-white rounded-2xl border border-gray-100 p-5 space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-base font-bold text-gray-900">כפתורי תרומה</h2>
-          <button onClick={addPlan} className="text-sm font-semibold text-blue-600 hover:text-blue-700">+ הוסף כפתור</button>
+          <button onClick={addPlan} className="kf-tap text-sm font-semibold text-blue-600 hover:text-blue-700">+ הוסף כפתור</button>
         </div>
         {plans.map((plan, i) => (
           <PlanEditor key={plan._cid || i} plan={plan} lang="he" uploading={uploadingPlan === i}
@@ -209,7 +209,7 @@ export default function GroupCustomizePage() {
         <div className="flex items-center gap-3">
           <input type="color" value={primaryColor || '#2563eb'} onChange={e => setPrimaryColor(e.target.value)} className="w-10 h-10 rounded cursor-pointer border border-gray-200" />
           <span className="text-sm text-gray-500 font-mono">{primaryColor || '(ברירת מחדל של הקמפיין)'}</span>
-          {primaryColor && <button onClick={() => setPrimaryColor('')} className="text-xs text-red-400 hover:text-red-600">אפס לברירת מחדל</button>}
+          {primaryColor && <button onClick={() => setPrimaryColor('')} className="kf-tap text-xs text-red-400 hover:text-red-600">אפס לברירת מחדל</button>}
         </div>
       </div>
 

@@ -208,8 +208,8 @@ export default function CallersPage() {
       ) : callers.length === 0 ? (
         <Card><CardContent className="py-16 text-center text-gray-400"><div className="text-4xl mb-3"></div><p>אין טלפנים עדיין.</p></CardContent></Card>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-gray-100">
-          <table className="w-full min-w-[720px] text-sm">
+        <div className="lg:overflow-x-auto rounded-2xl lg:rounded-xl max-lg:bg-white border border-gray-100">
+          <table className="kf-stack w-full min-w-[720px] text-sm">
             <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
               <tr>
                 <th className="px-4 py-3 text-right">#</th>
@@ -227,19 +227,19 @@ export default function CallersPage() {
                 const goalPct = c.personal_goal > 0 ? Math.min(100, Math.round((c.total_donated / c.personal_goal) * 100)) : 0
                 return (
                   <tr key={c.id} className="hover:bg-gray-50 transition-colors">
-                    <td className="px-4 py-3 font-medium text-gray-400">{i + 1}</td>
-                    <td className="px-4 py-3 font-medium">{c.profiles?.full_name || '—'}</td>
-                    <td className="px-4 py-3"><StatusBadge status={c.status} /></td>
-                    <td className="px-4 py-3">{c.total_called}</td>
-                    <td className="px-4 py-3">—</td>
-                    <td className="px-4 py-3 font-semibold text-green-600">₪{(c.total_donated || 0).toLocaleString()}</td>
-                    <td className="px-4 py-3 min-w-[120px]">
-                      <div className="flex items-center gap-2">
+                    <td className="max-lg:!hidden px-4 py-3 font-medium text-gray-400">{i + 1}</td>
+                    <td data-title className="px-4 py-3 font-medium"><span className="lg:hidden text-gray-400">{i + 1}. </span>{c.profiles?.full_name || '—'}</td>
+                    <td data-corner className="px-4 py-3"><StatusBadge status={c.status} /></td>
+                    <td data-label="שיחות היום" className="px-4 py-3">{c.total_called}</td>
+                    <td data-label="תרומות" className="px-4 py-3">—</td>
+                    <td data-label="גייס" className="px-4 py-3 font-semibold text-green-600">₪{(c.total_donated || 0).toLocaleString()}</td>
+                    <td data-label="יעד" className="px-4 py-3 min-w-[120px]">
+                      <div className="flex max-lg:flex-1 max-lg:max-w-[60%] items-center gap-2">
                         <div className="flex-1 h-2 bg-gray-100 rounded-full"><div className="h-full bg-blue-400 rounded-full" style={{ width: `${goalPct}%` }} /></div>
                         <span className="text-xs text-gray-400">{goalPct}%</span>
                       </div>
                     </td>
-                    <td className="px-4 py-3">
+                    <td data-actions className="px-4 py-3">
                       <Link href={`/callers/pulse?caller_id=${c.id}`} className={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}>
                         התחל משמרת
                       </Link>

@@ -224,7 +224,7 @@ function UploadZone({
       {hint && <p className="text-[11px] text-gray-400 leading-snug">{hint}</p>}
       {currentUrl && (
         <button onClick={e => { e.stopPropagation(); onUpload(new File([], '')) }}
-          className="text-xs text-red-400 hover:text-red-600 flex items-center gap-1">
+          className="kf-tap text-xs text-red-400 hover:text-red-600 flex items-center gap-1">
           <Trash2 className="w-3 h-3" /> הסר תמונה
         </button>
       )}
@@ -255,13 +255,13 @@ export function PlanEditor({ plan, lang, foreignSym = '$', uploading, isFirst, i
   const imgKey = 'image_url'
   const img = plan.image_url
   return (
-    <div className="flex items-center gap-3 border border-gray-100 rounded-2xl p-3 bg-gray-50/50">
+    <div className="flex flex-wrap sm:flex-nowrap items-center gap-3 border border-gray-100 rounded-2xl p-3 bg-gray-50/50">
       {/* reorder */}
       <div className="flex flex-col gap-0.5 shrink-0">
         <button onClick={onMoveUp} disabled={isFirst} title="העבר למעלה"
-          className="text-gray-300 hover:text-blue-600 disabled:opacity-20 transition-colors"><ChevronUp className="w-4 h-4" /></button>
+          className="px-2 py-1 sm:p-0 text-gray-400 sm:text-gray-300 hover:text-blue-600 disabled:opacity-20 transition-colors"><ChevronUp className="w-4 h-4" /></button>
         <button onClick={onMoveDown} disabled={isLast} title="העבר למטה"
-          className="text-gray-300 hover:text-blue-600 disabled:opacity-20 transition-colors"><ChevronDown className="w-4 h-4" /></button>
+          className="px-2 py-1 sm:p-0 text-gray-400 sm:text-gray-300 hover:text-blue-600 disabled:opacity-20 transition-colors"><ChevronDown className="w-4 h-4" /></button>
       </div>
 
       {/* design upload (circle) */}
@@ -287,8 +287,8 @@ export function PlanEditor({ plan, lang, foreignSym = '$', uploading, isFirst, i
       </div>
 
       {/* amount + label + payment type */}
-      <div className="flex-1 min-w-0 space-y-2">
-        <div className="grid grid-cols-2 gap-2">
+      <div className="max-sm:order-last max-sm:w-full sm:flex-1 min-w-0 space-y-2.5 sm:space-y-2">
+        <div className="grid grid-cols-2 gap-2 items-end">
           <div>
             <label className="text-[11px] text-gray-400">סכום (₪)</label>
             <input type="number" value={plan.amount || ''} onChange={e => onChange({ amount: Number(e.target.value) || 0 })}
@@ -339,7 +339,7 @@ export function PlanEditor({ plan, lang, foreignSym = '$', uploading, isFirst, i
           <div className="flex items-center gap-1.5">
             <span className="text-[11px] text-gray-400 shrink-0">טופס שנפתח:</span>
             <select value={plan.form || ''} onChange={e => onChange({ form: e.target.value || null })}
-              className="flex-1 border border-gray-200 rounded-lg px-2 py-1 text-xs bg-white outline-none focus:ring-2 focus:ring-blue-400">
+              className="flex-1 min-w-0 border border-gray-200 rounded-lg px-2 py-2 sm:py-1 text-xs bg-white outline-none focus:ring-2 focus:ring-blue-400">
               <option value="">ברירת מחדל</option>
               <option value="regular">טופס רגיל (פרטי-תורם)</option>
               {preStepEnabled && <option value="choice">שלב מקדים</option>}
@@ -351,13 +351,13 @@ export function PlanEditor({ plan, lang, foreignSym = '$', uploading, isFirst, i
           <span className="text-[11px] text-gray-400 shrink-0">טקסט כפתור:</span>
           <input value={plan.cta ?? ''} onChange={e => onChange({ cta: e.target.value })}
             placeholder='ברירת מחדל (למשל "המשך")'
-            className="flex-1 border border-gray-200 rounded-lg px-2 py-1 text-xs outline-none focus:ring-2 focus:ring-blue-400" />
+            className="flex-1 min-w-0 border border-gray-200 rounded-lg px-2 py-2 sm:py-1 text-xs outline-none focus:ring-2 focus:ring-blue-400" />
         </div>
       </div>
 
-      <div className="flex flex-col items-center gap-1 shrink-0">
+      <div className="flex sm:flex-col items-center gap-3 sm:gap-1 shrink-0 max-sm:mr-auto">
         {img && (
-          <button onClick={() => onChange({ [imgKey]: null })} className="text-[10px] text-gray-400 hover:text-red-500" title="הסר עיצוב">הסר עיצוב</button>
+          <button onClick={() => onChange({ [imgKey]: null })} className="kf-tap text-[10px] text-gray-500 hover:text-red-500" title="הסר עיצוב">הסר עיצוב</button>
         )}
         <button onClick={onRemove} className="w-8 h-8 rounded-lg text-red-400 hover:bg-red-50 flex items-center justify-center" title="מחק כפתור">
           <Trash2 className="w-4 h-4" />
@@ -877,8 +877,8 @@ export default function CampaignMediaClient({
     <div className="max-w-5xl mx-auto space-y-6 pb-12" dir="rtl">
 
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
           <h1 className="text-2xl font-bold text-gray-900">מדיה וגרפיקה</h1>
           <p className="text-gray-500 text-sm mt-0.5">{campaignTitle}</p>
         </div>
@@ -889,7 +889,7 @@ export default function CampaignMediaClient({
             צפה בדף
           </Link>
           <Link href={`/campaigns/${campaignId}`}
-            className={buttonVariants({ variant: 'outline', size: 'sm' })}>
+            className={`${buttonVariants({ variant: 'outline', size: 'sm' })} max-lg:!hidden`}>
             <ArrowRight className="w-4 h-4 ml-1.5" />
             חזרה
           </Link>
@@ -897,10 +897,10 @@ export default function CampaignMediaClient({
       </div>
 
       {/* Tab nav */}
-      <div className="flex gap-1 bg-gray-100 rounded-2xl p-1">
+      <div className="kf-scroll flex gap-1 bg-gray-100 rounded-2xl p-1">
         {tabs.map(t => (
           <button key={t.key} onClick={() => setTab(t.key)}
-            className={`flex-1 flex items-center justify-center gap-2 py-2.5 text-sm font-medium rounded-xl transition-all ${
+            className={`flex-1 shrink-0 whitespace-nowrap flex items-center justify-center gap-2 px-3.5 py-2.5 text-sm font-medium rounded-xl transition-all ${
               tab === t.key ? 'bg-white shadow text-gray-800' : 'text-gray-500 hover:text-gray-700'
             }`}>
             <t.icon className="w-4 h-4" />
@@ -909,7 +909,7 @@ export default function CampaignMediaClient({
         ))}
         {/* Highlighted link to the full media guide (opens in a new tab) */}
         <Link href="/media-guide" target="_blank"
-          className="flex items-center justify-center gap-2 py-2.5 px-4 text-sm font-bold rounded-xl text-white shadow-md transition-all hover:opacity-90 hover:scale-[1.02]"
+          className="shrink-0 whitespace-nowrap flex items-center justify-center gap-2 py-2.5 px-4 text-sm font-bold rounded-xl text-white shadow-md transition-all hover:opacity-90 hover:scale-[1.02]"
           style={{ background: '#2B4C9B' }}>
           <BookOpen className="w-4 h-4" />
           מדריך מדיה
@@ -939,7 +939,7 @@ export default function CampaignMediaClient({
                 {bannerLang === 'en' ? 'באנרים למבקרים באנגלית (אם ריק — יוצגו באנרי העברית)' : 'ברירת המחדל'}
               </span>
             </div>
-            <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-6">
+            <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6 space-y-6">
               <h2 className="font-bold text-gray-800 flex items-center gap-2">
                 <Monitor className="w-4 h-4 text-gray-400" />
                 תמונת הבאנר
@@ -952,7 +952,7 @@ export default function CampaignMediaClient({
                     <p className="text-xs text-gray-500">העלה כמה באנרים — הם יתחלפו לבד כל 4 שניות בראש עמוד הגיוס</p>
                   </div>
                   <button onClick={() => bannerRef.current?.click()} disabled={uploadingBanner}
-                    className="flex items-center gap-1.5 text-sm font-semibold text-blue-600 hover:text-blue-700 disabled:opacity-50 shrink-0">
+                    className="kf-tap flex items-center gap-1.5 text-sm font-semibold text-blue-600 hover:text-blue-700 disabled:opacity-50 shrink-0">
                     {uploadingBanner
                       ? <span className="w-4 h-4 border-2 border-blue-400 border-t-transparent rounded-full animate-spin" />
                       : <Plus className="w-4 h-4" />}
@@ -964,7 +964,7 @@ export default function CampaignMediaClient({
 
                 {curBanners.length === 0 ? (
                   <button onClick={() => bannerRef.current?.click()}
-                    className="w-full aspect-[1920/400] border-2 border-dashed border-gray-200 rounded-2xl flex flex-col items-center justify-center text-gray-400 hover:border-blue-300 hover:bg-blue-50/30 transition-all">
+                    className="kf-tap w-full aspect-[1920/400] border-2 border-dashed border-gray-200 rounded-2xl flex flex-col items-center justify-center text-gray-400 hover:border-blue-300 hover:bg-blue-50/30 transition-all">
                     <Upload className="w-7 h-7 mb-2 opacity-40" />
                     <p className="text-xs font-medium">גרור תמונות או לחץ להוספת באנרים</p>
                   </button>
@@ -974,9 +974,9 @@ export default function CampaignMediaClient({
                       <div key={i} className="flex items-center gap-2 border border-gray-100 rounded-xl p-2 bg-gray-50/50">
                         <div className="flex flex-col gap-0.5 shrink-0">
                           <button onClick={() => moveBanner(i, -1)} disabled={i === 0} title="העבר למעלה"
-                            className="text-gray-300 hover:text-blue-600 disabled:opacity-20 transition-colors"><ChevronUp className="w-4 h-4" /></button>
+                            className="px-2 py-1 sm:p-0 text-gray-400 sm:text-gray-300 hover:text-blue-600 disabled:opacity-20 transition-colors"><ChevronUp className="w-4 h-4" /></button>
                           <button onClick={() => moveBanner(i, 1)} disabled={i === curBanners.length - 1} title="העבר למטה"
-                            className="text-gray-300 hover:text-blue-600 disabled:opacity-20 transition-colors"><ChevronDown className="w-4 h-4" /></button>
+                            className="px-2 py-1 sm:p-0 text-gray-400 sm:text-gray-300 hover:text-blue-600 disabled:opacity-20 transition-colors"><ChevronDown className="w-4 h-4" /></button>
                         </div>
                         <img src={url} alt="" className="h-14 flex-1 min-w-0 object-cover rounded-lg" />
                         <span className="text-[11px] font-bold text-gray-400 shrink-0">#{i + 1}</span>
@@ -1010,7 +1010,7 @@ export default function CampaignMediaClient({
                     <p className="text-xs text-gray-500">תמונה מותאמת לנייד. אם לא תעלה — יוצגו באנרי המחשב.</p>
                   </div>
                   <button onClick={() => mobileBannerRef.current?.click()} disabled={uploadingMobileBanner}
-                    className="flex items-center gap-1.5 text-sm font-semibold text-blue-600 hover:text-blue-700 disabled:opacity-50 shrink-0">
+                    className="kf-tap flex items-center gap-1.5 text-sm font-semibold text-blue-600 hover:text-blue-700 disabled:opacity-50 shrink-0">
                     {uploadingMobileBanner
                       ? <span className="w-4 h-4 border-2 border-blue-400 border-t-transparent rounded-full animate-spin" />
                       : <Plus className="w-4 h-4" />}
@@ -1022,7 +1022,7 @@ export default function CampaignMediaClient({
 
                 {curMobileBanners.length === 0 ? (
                   <button onClick={() => mobileBannerRef.current?.click()}
-                    className="w-full aspect-[4/5] max-w-[180px] mx-auto border-2 border-dashed border-gray-200 rounded-2xl flex flex-col items-center justify-center text-gray-400 hover:border-blue-300 hover:bg-blue-50/30 transition-all">
+                    className="kf-tap w-full aspect-[4/5] max-w-[180px] mx-auto border-2 border-dashed border-gray-200 rounded-2xl flex flex-col items-center justify-center text-gray-400 hover:border-blue-300 hover:bg-blue-50/30 transition-all">
                     <Upload className="w-7 h-7 mb-2 opacity-40" />
                     <p className="text-xs font-medium px-3 text-center">גרור תמונות או לחץ להוספה</p>
                   </button>
@@ -1032,9 +1032,9 @@ export default function CampaignMediaClient({
                       <div key={i} className="flex items-center gap-2 border border-gray-100 rounded-xl p-2 bg-gray-50/50">
                         <div className="flex flex-col gap-0.5 shrink-0">
                           <button onClick={() => moveMobileBanner(i, -1)} disabled={i === 0} title="העבר למעלה"
-                            className="text-gray-300 hover:text-blue-600 disabled:opacity-20 transition-colors"><ChevronUp className="w-4 h-4" /></button>
+                            className="px-2 py-1 sm:p-0 text-gray-400 sm:text-gray-300 hover:text-blue-600 disabled:opacity-20 transition-colors"><ChevronUp className="w-4 h-4" /></button>
                           <button onClick={() => moveMobileBanner(i, 1)} disabled={i === curMobileBanners.length - 1} title="העבר למטה"
-                            className="text-gray-300 hover:text-blue-600 disabled:opacity-20 transition-colors"><ChevronDown className="w-4 h-4" /></button>
+                            className="px-2 py-1 sm:p-0 text-gray-400 sm:text-gray-300 hover:text-blue-600 disabled:opacity-20 transition-colors"><ChevronDown className="w-4 h-4" /></button>
                         </div>
                         <img src={url} alt="" className="h-20 w-16 object-cover rounded-lg shrink-0" />
                         <span className="text-[11px] font-bold text-gray-400 flex-1">#{i + 1}</span>
@@ -1131,7 +1131,7 @@ export default function CampaignMediaClient({
               )}
             </div>
 
-            <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-4">
+            <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6 space-y-4">
               <h2 className="font-bold text-gray-800 flex items-center gap-2">
                 <Palette className="w-4 h-4 text-gray-400" />
                 עיצוב
@@ -1274,11 +1274,11 @@ export default function CampaignMediaClient({
                           <input type="file" accept="image/*" className="hidden" onChange={e => { const f = e.target.files?.[0]; if (f) uploadVideoThumb(i, f); e.target.value = '' }} />
                         </label>
                         {isFileVideo(v.url) && (
-                          <button type="button" onClick={() => setFramePicker(i)} className="inline-flex items-center gap-1 text-gray-500 hover:text-blue-600">
+                          <button type="button" onClick={() => setFramePicker(i)} className="kf-tap inline-flex items-center gap-1 text-gray-500 hover:text-blue-600">
                             <Image className="w-3 h-3" /> בחר פריים מהסרטון
                           </button>
                         )}
-                        {v.thumb && <button type="button" onClick={() => setVideoField(i, 'thumb', '')} className="text-red-400 hover:text-red-600">הסר</button>}
+                        {v.thumb && <button type="button" onClick={() => setVideoField(i, 'thumb', '')} className="kf-tap text-red-400 hover:text-red-600">הסר</button>}
                       </div>
                     </div>
                   </div>
@@ -1289,7 +1289,7 @@ export default function CampaignMediaClient({
             </div>
 
             <button type="button" onClick={addVideo}
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 hover:text-blue-700">
+              className="kf-tap inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 hover:text-blue-700">
               <Plus className="w-4 h-4" /> הוסף סרטון
             </button>
 
@@ -1325,7 +1325,7 @@ export default function CampaignMediaClient({
               <span className="text-xs text-gray-400 bg-gray-100 px-2 py-0.5 rounded-full">{gallery.length} תמונות</span>
             </div>
             <button onClick={() => galleryRef.current?.click()} disabled={uploadingGallery}
-              className="flex items-center gap-1.5 text-sm font-medium text-blue-600 hover:text-blue-700 disabled:opacity-50">
+              className="kf-tap flex items-center gap-1.5 text-sm font-medium text-blue-600 hover:text-blue-700 disabled:opacity-50">
               {uploadingGallery
                 ? <span className="w-4 h-4 border-2 border-blue-400 border-t-transparent rounded-full animate-spin" />
                 : <Plus className="w-4 h-4" />}
@@ -1394,7 +1394,7 @@ export default function CampaignMediaClient({
                   </div>
                 ))}
                 <button onClick={() => galleryRef.current?.click()}
-                  className="aspect-video rounded-2xl border-2 border-dashed border-gray-200 flex flex-col items-center justify-center text-gray-400 hover:border-blue-300 hover:text-blue-500 hover:bg-blue-50/30 transition-all">
+                  className="kf-tap aspect-video rounded-2xl border-2 border-dashed border-gray-200 flex flex-col items-center justify-center text-gray-400 hover:border-blue-300 hover:text-blue-500 hover:bg-blue-50/30 transition-all">
                   <Plus className="w-5 h-5 mb-1" />
                   <span className="text-xs">הוסף</span>
                 </button>
@@ -1406,12 +1406,12 @@ export default function CampaignMediaClient({
 
       {/* ─── TAB: Buttons ─── */}
       {tab === 'buttons' && (
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-6">
+        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6 space-y-6">
           <div className="flex items-center justify-between">
             <h2 className="font-bold text-gray-800 flex items-center gap-2">
               <Palette className="w-4 h-4 text-gray-400" /> כפתורי תרומה
             </h2>
-            <button onClick={addPlan} className="flex items-center gap-1.5 text-sm font-semibold text-blue-600 hover:text-blue-700">
+            <button onClick={addPlan} className="kf-tap flex items-center gap-1.5 text-sm font-semibold text-blue-600 hover:text-blue-700">
               <Plus className="w-4 h-4" /> הוסף כפתור
             </button>
           </div>
@@ -1419,11 +1419,11 @@ export default function CampaignMediaClient({
             לכל כפתור אפשר להעלות <strong>עיצוב (תמונה)</strong> שיופיע במקום הסכום הגדול, ולכתוב <strong>טקסט שיופיע מתחת לכפתור</strong>.
           </p>
 
-          <div className="flex items-center gap-2 bg-gray-50 border border-gray-100 rounded-xl px-3 py-2">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 bg-gray-50 border border-gray-100 rounded-xl px-3 py-2">
             <span className="text-xs text-gray-500 shrink-0 font-medium">טקסט כפתור התרומה (ברירת מחדל):</span>
             <input value={donateCta} onChange={e => setDonateCta(e.target.value)}
               placeholder='"תרומה" (ברירת מחדל). אפשר לדרוס לכל כפתור.'
-              className="flex-1 border border-gray-200 rounded-lg px-3 py-1.5 text-sm bg-white outline-none focus:ring-2 focus:ring-blue-400" />
+              className="w-full sm:w-auto sm:flex-1 min-w-0 border border-gray-200 rounded-lg px-3 py-1.5 text-sm bg-white outline-none focus:ring-2 focus:ring-blue-400" />
           </div>
 
           {/* language toggle — which language's button designs you're editing */}
@@ -1446,7 +1446,7 @@ export default function CampaignMediaClient({
             </span>
             {buttonLang === 'en' && plans.length > 0 && (
               <button onClick={copyPlansFromHe} type="button"
-                className="text-[11px] font-semibold text-blue-600 hover:underline">
+                className="kf-tap text-[11px] font-semibold text-blue-600 hover:underline">
                 העתק מהעברית
               </button>
             )}
@@ -1473,7 +1473,7 @@ export default function CampaignMediaClient({
                 </button>
                 {buttonLang === 'en' && plans.length > 0 && (
                   <button onClick={copyPlansFromHe} type="button"
-                    className="w-full text-sm font-semibold text-blue-600 hover:underline">
+                    className="kf-tap w-full text-sm font-semibold text-blue-600 hover:underline">
                     או: העתק את כפתורי העברית והתאם אותם
                   </button>
                 )}
@@ -1498,7 +1498,7 @@ export default function CampaignMediaClient({
                 <p className="text-[11px] text-gray-400">עיצוב אופציונלי לכפתור שבו התורם מקליד סכום חופשי. בלי עיצוב — יוצג העיגול המקווקו הרגיל. {buttonLang === 'en' ? 'אם ריק — יוצג עיצוב העברית.' : ''}</p>
               </div>
               {activeOther && (
-                <button onClick={() => setActiveOther(null)} className="text-[10px] text-gray-400 hover:text-red-500 shrink-0" title="הסר עיצוב">הסר עיצוב</button>
+                <button onClick={() => setActiveOther(null)} className="kf-tap text-[10px] text-gray-400 hover:text-red-500 shrink-0" title="הסר עיצוב">הסר עיצוב</button>
               )}
             </div>
 

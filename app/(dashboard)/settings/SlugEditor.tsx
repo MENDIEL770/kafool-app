@@ -104,7 +104,7 @@ export default function SlugEditor({ currentSlug }: { currentSlug: string }) {
           )}
           <button
             onClick={() => setEditing(true)}
-            className="flex items-center gap-1 text-xs text-blue-600 hover:text-blue-800 transition-colors"
+            className="kf-tap flex items-center gap-1 text-xs text-blue-600 hover:text-blue-800 transition-colors"
           >
             <Pencil className="w-3 h-3" />
             עריכה

@@ -21,7 +21,7 @@ export default async function SuperAdminLeadsPage() {
     .limit(300)
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6" dir="rtl">
+    <div className="min-h-screen bg-gray-50 p-4 lg:p-6" dir="rtl">
       <div className="max-w-5xl mx-auto">
         <LeadsClient initial={(data ?? []) as Lead[]} />
       </div>

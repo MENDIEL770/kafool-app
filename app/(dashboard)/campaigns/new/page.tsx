@@ -78,7 +78,7 @@ export default function NewCampaignPage() {
         <Card>
           <CardHeader><CardTitle className="text-base">סוג העמוד</CardTitle></CardHeader>
           <CardContent>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid sm:grid-cols-2 gap-3">
               <button type="button" onClick={() => setPageType('donation')}
                 className={`text-right rounded-xl border-2 p-4 transition-all ${pageType === 'donation' ? 'border-blue-500 bg-blue-50/50' : 'border-gray-200 hover:border-gray-300'}`}>
                 <div className="text-sm font-bold text-gray-900">דף קמפיין רגיל</div>

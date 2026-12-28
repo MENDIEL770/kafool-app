@@ -61,7 +61,7 @@ export default function OrgsPageClient({ orgs, raisedByOrg = {}, stats: platform
   ] as const
 
   return (
-    <div className="space-y-6" dir="rtl">
+    <div className="space-y-5 sm:space-y-6" dir="rtl">
 
       {/* ─── Header ─── */}
       <div className="flex items-start justify-between">
@@ -71,7 +71,7 @@ export default function OrgsPageClient({ orgs, raisedByOrg = {}, stats: platform
         </div>
         <button
           onClick={() => setShowCreate(true)}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-white shadow-sm hover:opacity-90 active:scale-95 transition-all"
+          className="shrink-0 whitespace-nowrap flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-white shadow-sm hover:opacity-90 active:scale-95 transition-all"
           style={{ background: '#14204A' }}
         >
           <Plus className="w-4 h-4" />
@@ -102,7 +102,7 @@ export default function OrgsPageClient({ orgs, raisedByOrg = {}, stats: platform
       )}
 
       {/* ─── Stat cards (clickable filters) ─── */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+      <div className="grid grid-cols-5 gap-1.5 sm:gap-3">
         {stats.map(s => {
           const Icon = s.icon
           const isActive = filter === s.key
@@ -110,11 +110,11 @@ export default function OrgsPageClient({ orgs, raisedByOrg = {}, stats: platform
             <button
               key={s.key}
               onClick={() => setFilter(s.key)}
-              className={`rounded-2xl border p-4 text-right transition-all hover:shadow-sm ${s.bg} ${s.border} ${isActive ? s.active : ''}`}
+              className={`rounded-2xl border px-1 py-2.5 text-center sm:p-4 sm:text-right transition-all hover:shadow-sm ${s.bg} ${s.border} ${isActive ? s.active : ''}`}
             >
-              <div className="flex items-start justify-between mb-2">
-                <div className={`text-3xl font-black ${s.color}`}>{s.value}</div>
-                <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${s.bg} border ${s.border}`}>
+              <div className="flex items-start justify-center sm:justify-between sm:mb-2">
+                <div className={`text-xl sm:text-3xl font-black ${s.color}`}>{s.value}</div>
+                <div className={`hidden w-8 h-8 rounded-xl sm:flex items-center justify-center ${s.bg} border ${s.border}`}>
                   <Icon className={`w-4 h-4 ${s.color}`} />
                 </div>
               </div>
@@ -125,10 +125,10 @@ export default function OrgsPageClient({ orgs, raisedByOrg = {}, stats: platform
       </div>
 
       {/* ─── Table ─── */}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm lg:overflow-hidden">
 
         {/* Table header */}
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-gray-100 bg-gray-50/70">
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-gray-100 bg-gray-50/70 rounded-t-2xl">
           <span className="text-xs font-semibold text-gray-400 uppercase tracking-wide">
             {filter === 'all' ? `כל הארגונים` : stats.find(s => s.key === filter)?.label} · {displayed.length}
           </span>
@@ -140,8 +140,8 @@ export default function OrgsPageClient({ orgs, raisedByOrg = {}, stats: platform
             <p className="text-sm text-gray-400">אין ארגונים להציג</p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-          <table className="w-full text-sm min-w-[760px]">
+          <div className="lg:overflow-x-auto">
+          <table className="kf-stack w-full text-sm min-w-[760px]">
             <thead>
               <tr className="border-b border-gray-50">
                 <th className="px-5 py-3 text-right text-xs font-semibold text-gray-400">ארגון</th>
@@ -160,7 +160,7 @@ export default function OrgsPageClient({ orgs, raisedByOrg = {}, stats: platform
                   <tr key={org.id} className="hover:bg-blue-50/30 transition-colors group">
 
                     {/* Org */}
-                    <td className="px-5 py-4">
+                    <td data-title className="px-5 py-4">
                       <div className="flex items-center gap-3">
                         <OrgAvatar name={org.name} logo={org.logo_url} />
                         <div className="min-w-0">
@@ -173,7 +173,7 @@ export default function OrgsPageClient({ orgs, raisedByOrg = {}, stats: platform
                     </td>
 
                     {/* Owner */}
-                    <td className="px-5 py-4">
+                    <td data-label="בעלים" className="px-5 py-4">
                       {owner ? (
                         <div>
                           <div className="font-semibold text-gray-700 text-sm">{owner.full_name}</div>
@@ -185,12 +185,12 @@ export default function OrgsPageClient({ orgs, raisedByOrg = {}, stats: platform
                     </td>
 
                     {/* Date */}
-                    <td className="px-5 py-4 text-xs text-gray-400 whitespace-nowrap">
-                      {new Date(org.created_at).toLocaleDateString('he-IL', { day: 'numeric', month: 'short', year: 'numeric' })}
+                    <td data-label="נרשם" className="px-5 py-4 text-xs text-gray-400 whitespace-nowrap">
+                      {new Date(org.created_at).toLocaleDateString('he-IL', { timeZone: 'Asia/Jerusalem', day: 'numeric', month: 'short', year: 'numeric' })}
                     </td>
 
                     {/* Status */}
-                    <td className="px-5 py-4">
+                    <td data-corner className="px-5 py-4">
                       <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${s.pill}`}>
                         <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${s.dot}`} />
                         {s.label}
@@ -198,12 +198,12 @@ export default function OrgsPageClient({ orgs, raisedByOrg = {}, stats: platform
                     </td>
 
                     {/* Raised */}
-                    <td className="px-5 py-4 font-bold text-gray-800 whitespace-nowrap">
+                    <td data-label="סכום שגויס" className="px-5 py-4 font-bold text-gray-800 whitespace-nowrap">
                       ₪{(raisedByOrg[org.id] || 0).toLocaleString('he-IL')}
                     </td>
 
                     {/* Actions */}
-                    <td className="px-5 py-4">
+                    <td data-actions className="px-5 py-4">
                       <OrgActions orgId={org.id} orgName={org.name} status={org.status} slug={org.slug} hasFundraising={org.has_fundraising !== false} archived={!!org.archived_at} />
                     </td>
                   </tr>

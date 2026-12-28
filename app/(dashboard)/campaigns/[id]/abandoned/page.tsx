@@ -135,9 +135,9 @@ export default async function AbandonedPage({ params }: { params: Promise<{ id: 
               {(r.notified || r.emailed) && (
                 <p className="mt-1 text-[13px] text-gray-500">{[r.notified && 'נשלח SMS למנהל', r.emailed && 'נשלח מייל לתורם'].filter(Boolean).join(' · ')}</p>
               )}
-              <div className="mt-3 flex items-center gap-2 [&_:is(a,button):has(>svg:only-child)]:h-11 [&_:is(a,button):has(>svg:only-child)]:w-11 [&_:is(a,button):has(>svg:only-child)]:inline-flex [&_:is(a,button):has(>svg:only-child)]:items-center [&_:is(a,button):has(>svg:only-child)]:justify-center [&_:is(a,button):has(>svg:only-child)]:rounded-full">
-                {r.phone && <a href={`tel:${r.phone}`} className="kf-btn flex-1 px-3!"><Phone className="h-4 w-4" />חיוג</a>}
-                {r.phone && <a href={waLink(r.phone)} target="_blank" rel="noopener noreferrer" className="kf-btn-soft flex-1 px-3!"><MessageCircle className="h-4 w-4" />וואטסאפ</a>}
+              <div className="mt-3 flex flex-wrap items-center gap-2 [&_:is(a,button):has(>svg:only-child)]:h-11 [&_:is(a,button):has(>svg:only-child)]:w-11 [&_:is(a,button):has(>svg:only-child)]:inline-flex [&_:is(a,button):has(>svg:only-child)]:items-center [&_:is(a,button):has(>svg:only-child)]:justify-center [&_:is(a,button):has(>svg:only-child)]:rounded-full">
+                {r.phone && <a href={`tel:${r.phone}`} className="kf-btn flex-1 basis-[42%] px-3!"><Phone className="h-4 w-4" />חיוג</a>}
+                {r.phone && <a href={waLink(r.phone)} target="_blank" rel="noopener noreferrer" className="kf-btn-soft flex-1 basis-[42%] px-3!"><MessageCircle className="h-4 w-4" />וואטסאפ</a>}
                 {r.phone && <SendPaymentLink slug={campaign.slug} campaignTitle={campaign.title} phone={r.phone} defaultAmount={r.amount} method={r.rawMethod} />}
                 {r.email && <a href={`mailto:${r.email}`} aria-label="מייל" className="bg-blue-50 text-blue-600"><Mail className="h-4 w-4" /></a>}
                 <DeleteLeadButton campaignId={campaign.id} intentId={r.id} />

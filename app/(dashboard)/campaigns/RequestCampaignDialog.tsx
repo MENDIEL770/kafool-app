@@ -88,7 +88,7 @@ export default function RequestCampaignDialog({ onClose }: { onClose: () => void
         {/* Step 2 — approval notice + contact */}
         {type && !done && (
           <div className="p-5 space-y-4">
-            <button onClick={() => setType(null)} className="text-xs text-gray-400 hover:text-gray-600">← בחירת סוג אחר</button>
+            <button onClick={() => setType(null)} className="kf-tap text-xs text-gray-400 hover:text-gray-600">← בחירת סוג אחר</button>
 
             <div className="flex items-start gap-3 rounded-2xl bg-amber-50 border border-amber-100 p-3.5">
               <ShieldCheck className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />

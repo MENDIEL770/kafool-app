@@ -18,7 +18,7 @@ export default async function SuperAdminSubmissionsPage() {
     .limit(300)
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6" dir="rtl">
+    <div className="min-h-screen bg-gray-50 p-4 lg:p-6" dir="rtl">
       <div className="max-w-4xl mx-auto">
         <SubmissionsClient initial={(data ?? []) as Submission[]} />
       </div>

@@ -26,7 +26,7 @@ export default async function SuperAdminToolsPage() {
 
   const baseUrl = (process.env.NEXT_PUBLIC_BASE_URL || 'https://www.kafool.com').replace(/\/$/, '')
   return (
-    <div className="min-h-screen bg-gray-50 p-6" dir="rtl">
+    <div className="min-h-screen bg-gray-50 p-4 lg:p-6" dir="rtl">
       <div className="max-w-4xl mx-auto">
         <ToolsClient initialLinks={links} baseUrl={baseUrl} isSuperAdmin />
         <RecoverHoksAdmin />

@@ -40,7 +40,7 @@ export default function DonorPoolClient({ donors }: { donors: PoolDonor[] }) {
           { label: 'סה״כ נתרם', value: `₪${totalRaised.toLocaleString('he-IL')}`, icon: Heart, color: 'text-emerald-700', bg: 'bg-emerald-50' },
         ].map(s => (
           <div key={s.label} className={`rounded-2xl min-w-0 border border-gray-100 p-3 sm:p-4 ${s.bg}`}>
-            <div className={`text-lg sm:text-2xl font-black truncate ${s.color}`}>{s.value}</div>
+            <div className={`text-[17px] tracking-tight sm:tracking-normal sm:text-2xl font-black whitespace-nowrap ${s.color}`}>{s.value}</div>
             <div className="text-xs font-semibold text-gray-500 mt-1">{s.label}</div>
           </div>
         ))}

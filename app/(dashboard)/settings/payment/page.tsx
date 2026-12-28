@@ -122,7 +122,7 @@ export default function PaymentSettingsPage() {
                 navigator.clipboard.writeText(webhookUrl)
                 alert('הועתק!')
               }}
-              className="text-xs text-blue-600 hover:underline shrink-0 font-medium"
+              className="kf-tap text-xs text-blue-600 hover:underline shrink-0 font-medium"
             >
               העתק
             </button>
@@ -191,12 +191,12 @@ export default function PaymentSettingsPage() {
             <button
               type="button"
               onClick={() => setForm(p => ({ ...p, kesher_active: !p.kesher_active }))}
-              className={`relative w-12 h-6 rounded-full transition-colors ${
+              className={`kf-tap relative w-12 h-6 rounded-full transition-colors ${
                 form.kesher_active ? 'bg-blue-600' : 'bg-gray-200'
               }`}
             >
               <span
-                className={`absolute top-1 w-4 h-4 bg-white rounded-full shadow transition-transform ${
+                className={`absolute top-1 left-0 w-4 h-4 bg-white rounded-full shadow transition-transform ${
                   form.kesher_active ? 'translate-x-7' : 'translate-x-1'
                 }`}
               />

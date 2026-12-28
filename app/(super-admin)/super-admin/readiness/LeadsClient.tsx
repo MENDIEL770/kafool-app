@@ -30,7 +30,7 @@ const ils = (v: number | null) => (v == null ? '—' : Math.round(v).toLocaleStr
 
 export default function LeadsClient({ initial }: { initial: Lead[] }) {
   const [q, setQ] = useState('')
-  const fmt = (iso: string) => new Date(iso).toLocaleString('he-IL', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' })
+  const fmt = (iso: string) => new Date(iso).toLocaleString('he-IL', { timeZone: 'Asia/Jerusalem', day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' })
 
   const filtered = useMemo(() => initial.filter((l) => {
     if (!q.trim()) return true
@@ -59,28 +59,36 @@ export default function LeadsClient({ initial }: { initial: Lead[] }) {
       ) : (
         <div className="space-y-3">
           {filtered.map((l) => (
-            <div key={l.id} className="bg-white rounded-xl border border-gray-200 p-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-              <div className="flex-none w-14 h-14 rounded-full bg-blue-50 text-blue-700 flex flex-col items-center justify-center leading-none">
-                <span className="text-xl font-semibold">{l.score ?? '—'}</span>
-                <span className="text-[10px] text-blue-400">/100</span>
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="font-medium text-gray-900 truncate">{l.name} · <span className="text-gray-600">{l.org}</span></div>
-                <div className="text-sm text-gray-500 mt-0.5">
-                  {l.profile ? PROFILE_LABEL[l.profile] || l.profile : ''} · טווח {ils(l.range_low)}–{ils(l.range_high)}
-                  {l.goal != null ? ` · יעד ${ils(l.goal)}` : ''}
+            <div key={l.id} className="bg-white rounded-2xl border border-gray-200 p-4 sm:flex sm:items-center sm:gap-4">
+              <div className="flex items-start gap-3 sm:gap-4 sm:flex-1 min-w-0">
+                <div className="flex-none w-14 h-14 rounded-full bg-blue-50 text-blue-700 flex flex-col items-center justify-center leading-none">
+                  <span className="text-xl font-semibold">{l.score ?? '—'}</span>
+                  <span className="text-[10px] text-blue-400" dir="ltr">/100</span>
                 </div>
-                <div className="text-xs text-gray-400 mt-0.5 flex items-center gap-3 flex-wrap">
-                  <span className="inline-flex items-center gap-1"><Phone className="w-3 h-3" /><span dir="ltr">{display(l.phone)}</span></span>
-                  <span>{fmt(l.created_at)}</span>
+                <div className="min-w-0 flex-1">
+                  <div className="font-semibold text-gray-900 leading-snug">{l.name}</div>
+                  {l.org && <div className="text-sm text-gray-600 leading-snug">{l.org}</div>}
+                  {l.profile && <span className="inline-block mt-1.5 text-xs font-semibold text-blue-700 bg-blue-50 rounded-full px-2.5 py-0.5">{PROFILE_LABEL[l.profile] || l.profile}</span>}
+                </div>
+              </div>
+
+              <dl className="mt-3 sm:mt-0 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm sm:flex-1">
+                <dt className="text-gray-500">טווח</dt>
+                <dd className="text-gray-900 whitespace-nowrap">{ils(l.range_low)} – {ils(l.range_high)}</dd>
+                {l.goal != null && <><dt className="text-gray-500">יעד</dt><dd className="text-gray-900">{ils(l.goal)}</dd></>}
+                <dt className="text-gray-500">התקבל</dt>
+                <dd className="text-gray-900 flex flex-wrap items-center gap-x-2">
+                  {fmt(l.created_at)}
                   {l.sms_sent_at
-                    ? <span className="inline-flex items-center gap-1 text-green-600"><Check className="w-3 h-3" />SMS נשלח</span>
-                    : <span className="inline-flex items-center gap-1 text-amber-600"><Clock className="w-3 h-3" />SMS לא נשלח</span>}
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <a href={waLink(l.phone)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm px-3 py-2 rounded-lg bg-green-50 text-green-700 hover:bg-green-100"><MessageCircle className="w-4 h-4" />וואטסאפ</a>
-                <a href={`/report/${l.token}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm px-3 py-2 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200"><ExternalLink className="w-4 h-4" />דוח</a>
+                    ? <span className="inline-flex items-center gap-1 text-xs text-green-700"><Check className="w-3 h-3" />SMS נשלח</span>
+                    : <span className="inline-flex items-center gap-1 text-xs text-amber-700"><Clock className="w-3 h-3" />SMS לא נשלח</span>}
+                </dd>
+              </dl>
+
+              <div className="mt-4 sm:mt-0 grid grid-cols-3 sm:flex gap-2 text-sm font-medium [&>a]:inline-flex [&>a]:items-center [&>a]:justify-center [&>a]:gap-1.5 [&>a]:min-h-11 [&>a]:px-3 [&>a]:rounded-xl">
+                <a href={`tel:${display(l.phone)}`} aria-label={`חיוג ל-${l.name}, ${display(l.phone)}`} className="bg-blue-50 text-blue-700"><Phone className="w-4 h-4" />חיוג</a>
+                <a href={waLink(l.phone)} target="_blank" rel="noopener noreferrer" className="bg-green-50 text-green-700"><MessageCircle className="w-4 h-4" />וואטסאפ</a>
+                <a href={`/report/${l.token}`} target="_blank" rel="noopener noreferrer" className="bg-gray-100 text-gray-700"><ExternalLink className="w-4 h-4" />דוח</a>
               </div>
             </div>
           ))}

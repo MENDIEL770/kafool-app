@@ -109,7 +109,7 @@ export default function ProjectEditorModal({
     <div className="fixed inset-0 z-[80] bg-black/50 flex items-start justify-center p-4 overflow-y-auto" dir="rtl" onClick={onClose}>
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl my-8" onClick={e => e.stopPropagation()}>
         {/* head */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 sticky top-0 bg-white rounded-t-2xl">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 sticky -top-4 z-10 bg-white rounded-t-2xl">
           <h2 className="text-lg font-black text-gray-900">עריכת פרויקט</h2>
           <button onClick={onClose} className="w-8 h-8 rounded-lg hover:bg-gray-100 flex items-center justify-center text-gray-500" aria-label="סגור">
             <X className="w-5 h-5" />
@@ -218,7 +218,7 @@ export default function ProjectEditorModal({
         </div>
 
         {/* foot */}
-        <div className="flex items-center justify-end gap-2 px-5 py-4 border-t border-gray-100 sticky bottom-0 bg-white rounded-b-2xl">
+        <div className="flex items-center justify-end gap-2 px-5 py-4 border-t border-gray-100 sticky -bottom-4 bg-white rounded-b-2xl">
           <button onClick={onClose} className="px-4 py-2 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-100">ביטול</button>
           <button onClick={save} disabled={saving}
             className="inline-flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-bold text-white shadow-sm hover:opacity-90 disabled:opacity-60"

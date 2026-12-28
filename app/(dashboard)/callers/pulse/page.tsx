@@ -241,9 +241,9 @@ export default function PulsePage() {
   ]
 
   return (
-    <div className="flex flex-col lg:flex-row gap-6 min-h-[80vh]" dir="rtl">
+    <div className="flex flex-col lg:flex-row gap-6 lg:min-h-[80vh]" dir="rtl">
       <div className="flex-1 flex flex-col gap-6 min-w-0 order-2 lg:order-1">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-3">
           <h1 className="text-2xl font-bold text-gray-900">KafoolPulse — {caller?.profiles?.full_name || '...'}</h1>
           {shift !== 'idle' && <Button variant="outline" onClick={endShift}>סיים משמרת</Button>}
         </div>
@@ -350,7 +350,7 @@ export default function PulsePage() {
       </div>
 
       {/* Sidebar */}
-      <div className="w-full lg:w-64 shrink-0 space-y-4 order-1 lg:order-2 grid grid-cols-3 lg:block gap-3 lg:gap-0 lg:space-y-4">
+      <div className="w-full lg:w-64 shrink-0 order-1 lg:order-2 grid grid-cols-2 lg:block gap-3 lg:space-y-4">
         <Card>
           <CardHeader className="pb-2"><CardTitle className="text-sm text-gray-500">היום</CardTitle></CardHeader>
           <CardContent className="space-y-3">
@@ -371,8 +371,8 @@ export default function PulsePage() {
           </CardContent>
         </Card>
         {rank > 0 && (
-          <Card><CardContent className="pt-4 text-center">
-            <div className="text-3xl mb-1">{rank === 1 ? '' : rank === 2 ? '' : rank === 3 ? '' : ''}</div>
+          <Card className="max-lg:col-span-2 max-lg:!py-3"><CardContent className="lg:pt-4 text-center max-lg:flex max-lg:items-center max-lg:justify-between">
+            <div className="hidden">{rank === 1 ? '' : rank === 2 ? '' : rank === 3 ? '' : ''}</div>
             <div className="text-sm text-gray-500">דירוג</div>
             <div className="text-2xl font-bold text-gray-800">#{rank}</div>
           </CardContent></Card>
