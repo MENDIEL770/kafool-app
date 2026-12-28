@@ -69,22 +69,22 @@ export default function CampaignNav({ campaign, pageType = 'donation' }: Props) 
 
   return (
     <div className="bg-white border-b border-[#E5E7EF]" dir="rtl">
-      <div className="flex items-center justify-between gap-3 px-4 lg:px-8 pt-4 lg:pt-5 pb-3">
+      <div className="kf-campaignbar flex items-center justify-between gap-3 lg:px-8 lg:pt-5 lg:pb-3">
         <div className="flex items-center gap-1.5 min-w-0">
-          <Link href="/campaigns" aria-label="לכל הקמפיינים" className="w-11 h-11 -ms-3 flex items-center justify-center rounded-full text-[#5A6180] hover:bg-[#F3F4F8] hover:text-[#0E1430] transition-colors shrink-0">
+          <Link href="/campaigns" aria-label="לכל הקמפיינים" className="w-11 h-11 -ms-3 flex items-center justify-center rounded-full text-[#5A6180] max-lg:text-white lg:hover:bg-[#F3F4F8] lg:hover:text-[#0E1430] transition-colors shrink-0">
             <ChevronRight className="w-5 h-5" />
           </Link>
           <div className="min-w-0">
             <div className="flex items-center gap-2.5">
-              <h1 className="text-lg sm:text-[22px] font-extrabold leading-tight truncate">{campaign.title}</h1>
+              <h1 className="text-[17px] lg:text-[22px] font-extrabold leading-tight truncate">{campaign.title}</h1>
               <StatusChip status={campaign.status} />
             </div>
-            <div className="text-[13px] text-[#5A6180] mt-0.5 truncate">kafool.com/{campaign.slug}</div>
+            <div className="text-[13px] text-[#5A6180] mt-0.5 truncate max-lg:hidden">kafool.com/{campaign.slug}</div>
           </div>
         </div>
-        <a href={`/${campaign.slug}`} target="_blank" rel="noopener noreferrer" aria-label="צפייה בדף הגיוס" className="kf-btn-soft shrink-0 max-sm:w-11 max-sm:p-0!">
+        <a href={`/${campaign.slug}`} target="_blank" rel="noopener noreferrer" aria-label="צפייה בדף הגיוס" className="kf-btn-soft shrink-0 max-lg:w-11 max-lg:p-0! max-lg:bg-white/10! max-lg:text-white!">
           <ExternalLink className="w-4 h-4" />
-          <span className="hidden sm:inline">צפייה בדף הגיוס</span>
+          <span className="hidden lg:inline">צפייה בדף הגיוס</span>
         </a>
       </div>
 
@@ -98,6 +98,8 @@ export default function CampaignNav({ campaign, pageType = 'donation' }: Props) 
               href={tab.href}
               aria-current={isActive ? 'page' : undefined}
               className={cn(
+                // phones: the lists a manager opens all day come first
+                tab.exact ? 'max-lg:-order-3' : /\/(donors|orders)$/.test(tab.href) ? 'max-lg:-order-2' : tab.href.endsWith('/abandoned') && 'max-lg:-order-1',
                 'flex items-center gap-2 min-h-11 px-2.5 xl:px-3 text-[15px] border-b-[3px] transition-colors whitespace-nowrap shrink-0',
                 isActive ? 'border-[#14204A] text-[#14204A] font-bold' : 'border-transparent text-[#5A6180] font-medium hover:text-[#0E1430]'
               )}

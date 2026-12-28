@@ -33,14 +33,14 @@ export default function DonorPoolClient({ donors }: { donors: PoolDonor[] }) {
         <p className="text-sm text-gray-400 mt-0.5">כל מי שתרם אי-פעם, מכל הקמפיינים — כדי שתדע למי לפנות בקמפיין הבא.</p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
         {[
           { label: 'תורמים ייחודיים', value: donors.length.toLocaleString('he-IL'), icon: Users, color: 'text-blue-700', bg: 'bg-blue-50' },
           { label: 'תרמו ביותר מקמפיין אחד', value: repeat.toLocaleString('he-IL'), icon: Heart, color: 'text-rose-700', bg: 'bg-rose-50' },
           { label: 'סה״כ נתרם', value: `₪${totalRaised.toLocaleString('he-IL')}`, icon: Heart, color: 'text-emerald-700', bg: 'bg-emerald-50' },
         ].map(s => (
-          <div key={s.label} className={`rounded-2xl border border-gray-100 p-4 ${s.bg}`}>
-            <div className={`text-2xl font-black ${s.color}`}>{s.value}</div>
+          <div key={s.label} className={`rounded-2xl min-w-0 border border-gray-100 p-3 sm:p-4 ${s.bg}`}>
+            <div className={`text-lg sm:text-2xl font-black truncate ${s.color}`}>{s.value}</div>
             <div className="text-xs font-semibold text-gray-500 mt-1">{s.label}</div>
           </div>
         ))}
@@ -60,7 +60,7 @@ export default function DonorPoolClient({ donors }: { donors: PoolDonor[] }) {
       ) : (
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm divide-y divide-gray-50">
           {filtered.map((d, i) => (
-            <div key={i} className="p-4 flex flex-col sm:flex-row sm:items-start gap-3">
+            <div key={i} className="p-4 flex items-start gap-3">
               <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-black shrink-0">
                 {(d.name || '?')[0]}
               </div>

@@ -4,6 +4,8 @@ import { dailyTotals, openCarts, timeAgo } from '@/lib/overview'
 import { Arrow, DonationRows, Kpi, nis, Progress, StatusChip } from '@/components/admin-ui'
 import DailyChart from '@/components/DailyChart'
 import Link from 'next/link'
+import AutoRefresh from '@/components/AutoRefresh'
+import CampaignQuickActions from '@/components/CampaignQuickActions'
 
 const DAY = 86_400_000
 const STATUS_ORDER: Record<string, number> = { active: 0, draft: 1, ended: 2 }
@@ -69,10 +71,10 @@ export default async function DashboardPage() {
     <div className="mx-auto max-w-6xl space-y-4 lg:space-y-5">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-[28px] font-extrabold leading-tight">סקירה</h1>
-          <p className="text-sm text-[#5A6180]">{greeting}{firstName ? `, ${firstName}` : ''}</p>
+          <h1 className="text-[28px] font-extrabold leading-tight max-lg:sr-only">סקירה</h1>
+          <p className="text-sm text-[#5A6180] max-lg:text-[22px] max-lg:font-extrabold max-lg:text-[#0E1430]">{greeting}{firstName ? `, ${firstName}` : ''}</p>
         </div>
-        <div className="flex gap-2.5 max-sm:w-full max-sm:*:flex-1">
+        <div className="hidden lg:flex gap-2.5">
           <Link href={isSuperAdmin ? '/campaigns/new' : '/reports'} className="kf-btn-soft">{isSuperAdmin ? 'קמפיין חדש' : 'דוחות'}</Link>
           {live
             ? <a href={`/${live.slug}`} target="_blank" rel="noopener noreferrer" className="kf-btn">לדף הקמפיין<Arrow /></a>
@@ -80,7 +82,21 @@ export default async function DashboardPage() {
         </div>
       </header>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
+      {/* Phone: one summary card instead of four boxes */}
+      <section className="lg:hidden rounded-[22px] bg-[#14204A] p-5 text-white">
+        <div className="text-sm text-[#C9D1EC]">סה״כ גויס</div>
+        <div className="text-[40px] font-extrabold leading-tight tracking-tight">{nis(totalRaised)}</div>
+        <div className="text-sm text-[#C9D1EC]">{week.amount > 0 ? <><b className="text-[#8FE3B4]">{nis(week.amount)}</b> ב־7 הימים האחרונים</> : 'אין גיוס השבוע'}</div>
+        <dl className="mt-4 grid grid-cols-3 gap-3 border-t border-white/15 pt-4 text-[13px] text-[#C9D1EC]">
+          <div><dt>היום</dt><dd className="text-lg font-bold text-white">{nis(today.amount)}</dd></div>
+          <div><dt>תרומות</dt><dd className="text-lg font-bold text-white">{(donationCount ?? 0).toLocaleString('he-IL')}</dd></div>
+          <div><dt>לא הושלמו</dt><dd className="text-lg font-bold text-white">{cartTotal}</dd></div>
+        </dl>
+      </section>
+      <AutoRefresh />
+      {live && <CampaignQuickActions id={live.id} slug={live.slug} title={live.title} commerce={['products', 'kaparot'].includes((live.settings as { page_type?: string } | null)?.page_type ?? '')} />}
+
+      <div className="hidden lg:grid grid-cols-4 gap-4">
         <Kpi label="סה״כ גויס" value={nis(totalRaised)} note={week.amount > 0 ? `${nis(week.amount)} ב־7 ימים` : 'אין גיוס השבוע'} tone={week.amount > 0 ? 'good' : 'muted'} />
         <Kpi label="גויס היום" value={nis(today.amount)} note={today.count === 1 ? 'תרומה אחת' : `${today.count} תרומות`} tone={today.count > 0 ? 'good' : 'muted'} />
         <Kpi label="תרומות" value={(donationCount ?? 0).toLocaleString('he-IL')} note={`${week.count} ב־7 ימים`} tone={week.count > 0 ? 'good' : 'muted'} />

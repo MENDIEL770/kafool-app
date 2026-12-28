@@ -1,7 +1,10 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getContext } from '@/lib/tenancy'
-import AdminShell from '@/components/layout/AdminShell'
+import AdminShell, { adminMetadata, adminViewport } from '@/components/layout/AdminShell'
+
+export const metadata = adminMetadata
+export const viewport = adminViewport
 
 export default async function SuperAdminLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient()
@@ -28,7 +31,7 @@ export default async function SuperAdminLayout({ children }: { children: React.R
       profile={profile}
       contextOrgName={contextOrgName}
       viewingOtherOrg={!!ctx.orgId}
-      mainClassName="pt-14 lg:pt-0"
+      mainClassName="pt-[var(--kf-top)] pb-[var(--kf-tab)] lg:py-0"
     >
       {children}
     </AdminShell>

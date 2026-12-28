@@ -26,7 +26,7 @@ export default async function CampaignLayout({
   return (
     <div className="-mx-4 -mb-4 -mt-4 lg:-mx-8 lg:-my-7">
       <CampaignNav campaign={campaign} pageType={pageType} />
-      <div className="p-4 lg:px-8 lg:py-7 pt-6">
+      <div className="p-4 lg:px-8 lg:py-7">
         {children}
       </div>
     </div>

@@ -6,9 +6,10 @@ import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { cn } from '@/lib/utils'
 import { WORDMARK } from './wordmark'
+import MobileNav from './MobileNav'
 import {
   LayoutDashboard, Target, Users, BarChart3, MessageSquare, MessageCircle, CreditCard, Settings, Building2, Bot,
-  LogOut, ChevronRight, ChevronDown, UserCog, FileText, Image as ImageIcon, Menu, X, FlaskConical, Inbox, Wrench,
+  LogOut, ChevronRight, ChevronDown, UserCog, FileText, Image as ImageIcon, FlaskConical, Inbox, Wrench,
   Webhook, ClipboardCheck, BookOpen, ShieldCheck,
 } from 'lucide-react'
 
@@ -75,6 +76,11 @@ const superAdminGroups: { title: string; items: Item[] }[] = [
   },
 ]
 
+// Bottom tabs have room for one short word.
+const SHORT_LABEL: Record<string, string> = {
+  '/super-admin/submissions': 'פניות', '/super-admin/readiness': 'מוכנות', '/super-admin/cms': 'תוכן',
+}
+
 const ROLE_LABEL: Record<string, string> = {
   super_admin: 'סופר מנהל', admin: 'מנהל', viewer: 'צפייה בלבד', caller: 'טלפן',
 }
@@ -82,16 +88,21 @@ const ROLE_LABEL: Record<string, string> = {
 const matches = (pathname: string, href: string) =>
   pathname === href || (href !== '/settings' && pathname.startsWith(href + '/'))
 
-function NavLink({ href, label, icon: Icon, pathname, defaultKey, indent = false }: Item & { pathname: string; indent?: boolean }) {
-  const isActive = matches(pathname, href)
-  // The starred campaign lives in localStorage: resolve it after mount, so the
-  // server and client render the same link.
+// The starred campaign lives in localStorage: resolve it after mount, so the
+// server and client render the same link.
+function useStarredHref(href: string, key: string | undefined, pathname: string) {
   const [target, setTarget] = useState(href)
   useEffect(() => {
-    if (!defaultKey) return
-    const id = localStorage.getItem(defaultKey)
+    if (!key) return
+    const id = localStorage.getItem(key)
     setTarget(id ? `${href}/${id}` : href)
-  }, [defaultKey, href, pathname])
+  }, [key, href, pathname])
+  return target
+}
+
+function NavLink({ href, label, icon: Icon, pathname, defaultKey, indent = false }: Item & { pathname: string; indent?: boolean }) {
+  const isActive = matches(pathname, href)
+  const target = useStarredHref(href, defaultKey, pathname)
 
   return (
     <Link
@@ -146,17 +157,7 @@ export default function Sidebar({ profile, contextOrgName, viewingOtherOrg, show
   // when an org is in scope. In the super-admin global "מבט-על" mode there's no
   // org, so we hide it and show only the super-admin sections.
   const showOrgNav = !isSuperAdmin || !!viewingOtherOrg
-  const [mobileOpen, setMobileOpen] = useState(false)
-
-  // close the mobile drawer whenever the route changes
-  useEffect(() => { setMobileOpen(false) }, [pathname])
-  // Esc closes the mobile drawer
-  useEffect(() => {
-    if (!mobileOpen) return
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMobileOpen(false) }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [mobileOpen])
+  const campaignsHref = useStarredHref('/campaigns', DEFAULT_CAMPAIGN_KEY, pathname)
 
   async function handleSignOut() {
     const supabase = createClient()
@@ -180,6 +181,14 @@ export default function Sidebar({ profile, contextOrgName, viewingOtherOrg, show
     : '?'
 
   const settingsActive = settingsItems.some(i => matches(pathname, i.href)) || pathname.startsWith('/settings')
+  const settings = settingsItems.filter(i => i.href !== '/settings/whatsapp' || showWhatsapp)
+  const [overview, campaigns, donors, reports, ...rest] = navItems
+  const orgTabs = [overview, { ...campaigns, href: campaignsHref }, { ...donors, label: 'תורמים' }, reports]
+  const superTabs = [...superAdminGroups[0].items, superAdminGroups[1].items[0]].map(i => ({ ...i, label: SHORT_LABEL[i.href] ?? i.label }))
+  const mobileGroups = [
+    ...(showOrgNav ? [{ title: 'כלים', items: rest }, { title: 'הגדרות', items: settings }] : []),
+    ...(isSuperAdmin ? superAdminGroups.map(g => ({ ...g, items: g.items.filter(i => showOrgNav || !superTabs.some(t => t.href === i.href)) })).filter(g => g.items.length) : []),
+  ]
   const superItems = superAdminGroups.map(g => (
     <div key={g.title} className="pt-3 first:pt-1">
       <div className="px-3.5 pb-1 text-xs font-semibold text-[#8EA4E6]">{g.title}</div>
@@ -191,42 +200,28 @@ export default function Sidebar({ profile, contextOrgName, viewingOtherOrg, show
 
   return (
     <>
-      {/* ─── Mobile top bar ─── */}
-      <div className="kf-side lg:hidden fixed top-0 inset-x-0 z-40 h-14 flex items-center gap-2 px-4">
-        <button onClick={() => setMobileOpen(true)} aria-label="פתח תפריט" aria-expanded={mobileOpen} className="w-11 h-11 -ms-2.5 flex items-center justify-center rounded-xl shrink-0">
-          <Menu className="w-6 h-6" />
-        </button>
+      {/* ─── Phone: top bar + bottom tabs ─── */}
+      <div className="kf-side kf-topbar lg:hidden">
         <Logo className="h-[18px] w-auto shrink-0" />
-        {showOrgNav && orgName && (
-          <span className="ms-auto min-w-0 truncate rounded-full bg-[#8EA4E6]/15 px-3 py-1 text-xs text-[#C9D1EC]">{orgName}</span>
+        {(orgName || isSuperAdmin) && (
+          <span className="ms-auto min-w-0 truncate rounded-full bg-[#8EA4E6]/15 px-3 py-1 text-xs text-[#C9D1EC]">{showOrgNav ? orgName : 'כל הארגונים'}</span>
         )}
       </div>
+      <MobileNav
+        tabs={showOrgNav ? orgTabs : superTabs}
+        groups={mobileGroups}
+        pathname={pathname}
+        isActive={href => matches(pathname, href) || (href === campaignsHref && matches(pathname, '/campaigns'))}
+        user={{ name: profile.full_name, role: ROLE_LABEL[profile.role] ?? profile.role, initials }}
+        onSignOut={handleSignOut}
+        onBackToGlobal={viewingOtherOrg ? backToGlobal : undefined}
+      />
 
-      {/* ─── Backdrop (mobile, when open) ─── */}
-      {mobileOpen && (
-        <div className="lg:hidden fixed inset-0 z-40 bg-[#0E1430]/60" onClick={() => setMobileOpen(false)} />
-      )}
-
-      {/* ─── Sidebar / drawer ─── */}
-      <aside
-        className={cn(
-          'kf-side w-[272px] lg:w-[248px] flex flex-col z-50',
-          // mobile: off-canvas drawer anchored to the right; `invisible` when closed
-          // keeps its links out of the keyboard and screen-reader order
-          'fixed top-0 right-0 h-dvh transition-[transform,visibility] duration-300 ease-out',
-          mobileOpen ? 'translate-x-0 visible' : 'translate-x-full invisible',
-          // desktop: stays in view while the page scrolls
-          'lg:sticky lg:h-screen lg:translate-x-0 lg:visible lg:shrink-0'
-        )}
-      >
+      {/* ─── Desktop sidebar ─── */}
+      <aside className="kf-side hidden lg:flex sticky top-0 h-screen w-[248px] shrink-0 flex-col z-50">
         {/* Brand + the org in scope */}
         <div className="px-5 pt-5 pb-4 space-y-3">
-          <div className="flex items-center justify-between min-h-8">
-            <Logo className="h-[22px] w-auto" />
-            <button onClick={() => setMobileOpen(false)} aria-label="סגור תפריט" className="lg:hidden w-11 h-11 -me-2.5 flex items-center justify-center rounded-xl text-[#C9D1EC]">
-              <X className="w-5 h-5" />
-            </button>
-          </div>
+          <Logo className="h-[22px] w-auto" />
           {(viewingOtherOrg || isSuperAdmin || orgName) && (
             <div className="truncate rounded-xl bg-[#8EA4E6]/15 px-3 py-2 text-[13px] font-medium text-[#DCE3F8]">
               {viewingOtherOrg ? <>צופה בארגון: <b className="text-white">{orgName}</b></> : isSuperAdmin ? 'מבט־על · כל הארגונים' : orgName}
@@ -249,7 +244,7 @@ export default function Sidebar({ profile, contextOrgName, viewingOtherOrg, show
             <>
               {navItems.map(item => <NavLink key={item.href} {...item} pathname={pathname} />)}
               <Section title="הגדרות" icon={Settings} active={settingsActive}>
-                {settingsItems.filter(i => i.href !== '/settings/whatsapp' || showWhatsapp).map(item => (
+                {settings.map(item => (
                   <NavLink key={item.href} {...item} pathname={pathname} indent />
                 ))}
               </Section>
