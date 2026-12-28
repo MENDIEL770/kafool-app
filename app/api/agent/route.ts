@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import Groq from 'groq-sdk'
-import { createServiceClient } from '@/lib/supabase/server'
+import { createClient, createServiceClient } from '@/lib/supabase/server'
 
 export const maxDuration = 60
 
@@ -351,7 +351,24 @@ const SYSTEM_PROMPT = `אתה סוכן AI של Kafool — מערכת הפעלה 
 - כשאתה מזהה בעיה — הסבר אותה בבירור והצע פתרון`
 
 export async function POST(request: NextRequest) {
-  const { messages } = await request.json()
+  // Super-admin only: the tools below run with the service-role client.
+  const auth = await createClient()
+  const { data: { user } } = await auth.auth.getUser()
+  if (!user) return NextResponse.json({ error: 'לא מחובר' }, { status: 401 })
+  const { data: profile } = await auth.from('profiles').select('role').eq('id', user.id).single()
+  if (profile?.role !== 'super_admin') return NextResponse.json({ error: 'אין הרשאה' }, { status: 403 })
+
+  const body = await request.json().catch(() => null)
+  const raw: unknown[] = Array.isArray(body?.messages) ? body.messages : []
+  // Accept only plain user/assistant text turns from the client — never a
+  // client-supplied system or tool message.
+  const messages = raw
+    .filter((m): m is { role: 'user' | 'assistant'; content: string } =>
+      !!m && typeof m === 'object' &&
+      ((m as { role?: unknown }).role === 'user' || (m as { role?: unknown }).role === 'assistant') &&
+      typeof (m as { content?: unknown }).content === 'string')
+    .map((m) => ({ role: m.role, content: m.content }))
+    .slice(-30)
 
   const apiMessages: Groq.Chat.ChatCompletionMessageParam[] = [
     { role: 'system', content: SYSTEM_PROMPT },
