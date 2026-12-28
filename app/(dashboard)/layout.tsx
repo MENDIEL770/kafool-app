@@ -1,8 +1,11 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getContext } from '@/lib/tenancy'
-import AdminShell from '@/components/layout/AdminShell'
+import AdminShell, { adminMetadata, adminViewport } from '@/components/layout/AdminShell'
 import { getWhatsappSettings } from '@/lib/whatsapp-settings'
+
+export const metadata = adminMetadata
+export const viewport = adminViewport
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient()
@@ -52,7 +55,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       contextOrgName={contextOrgName}
       viewingOtherOrg={ctx.isSuperAdmin && !!ctx.orgId}
       showWhatsapp={showWhatsapp}
-      mainClassName="p-4 lg:px-8 lg:py-7 pt-[4.5rem] lg:pt-7"
+      mainClassName="p-4 pt-[calc(var(--kf-top)+1rem)] pb-[calc(var(--kf-tab)+1rem)] lg:px-8 lg:py-7"
     >
       {children}
     </AdminShell>

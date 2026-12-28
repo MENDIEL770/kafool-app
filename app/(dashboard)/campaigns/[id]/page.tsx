@@ -4,6 +4,8 @@ import Link from 'next/link'
 import { dailyTotals, timeAgo } from '@/lib/overview'
 import { DonationRows, Kpi, nis, Progress } from '@/components/admin-ui'
 import DailyChart from '@/components/DailyChart'
+import AutoRefresh from '@/components/AutoRefresh'
+import CampaignQuickActions from '@/components/CampaignQuickActions'
 
 export default async function CampaignPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -60,6 +62,9 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
         </div>
         {goal > 0 && <Progress raised={raised} goal={goal} />}
       </section>
+
+      <AutoRefresh />
+      <CampaignQuickActions id={id} slug={campaign.slug} title={campaign.title} commerce={commerce} />
 
       <div className={`grid gap-3 lg:gap-4 ${commerce ? 'grid-cols-2' : 'grid-cols-2 lg:grid-cols-3'}`}>
         <Kpi label="היום" value={nis(today.amount)} note={today.count === 1 ? 'תרומה אחת' : `${today.count} תרומות`} tone={today.count > 0 ? 'good' : 'muted'} className={commerce ? '' : 'max-lg:col-span-2'} />

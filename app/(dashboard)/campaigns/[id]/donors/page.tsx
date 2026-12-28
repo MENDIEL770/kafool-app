@@ -2,7 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 import { notFound } from 'next/navigation'
 import DonorsClient from './DonorsClient'
 
-export default async function CampaignDonorsPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function CampaignDonorsPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ add?: string }> }) {
   const { id } = await params
   const supabase = await createClient()
 
@@ -63,5 +63,5 @@ export default async function CampaignDonorsPage({ params }: { params: Promise<{
     .eq('id', campaign.org_id)
     .maybeSingle()
 
-  return <DonorsClient campaign={campaign} donations={(donations || []) as Parameters<typeof DonorsClient>[0]['donations']} groups={groups || []} plans={plans} paymentProvider={(org?.payment_provider as string) || 'kesher'} />
+  return <DonorsClient openAdd={!!(await searchParams).add} campaign={campaign} donations={(donations || []) as Parameters<typeof DonorsClient>[0]['donations']} groups={groups || []} plans={plans} paymentProvider={(org?.payment_provider as string) || 'kesher'} />
 }

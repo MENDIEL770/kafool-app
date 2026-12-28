@@ -1,12 +1,22 @@
 import { Noto_Sans_Hebrew } from 'next/font/google'
 import Sidebar from './Sidebar'
 import './admin.css'
+import type { Metadata, Viewport } from 'next'
 
 const noto = Noto_Sans_Hebrew({
   subsets: ['hebrew', 'latin'],
   weight: ['400', '500', '600', '700', '800', '900'],
   display: 'swap',
 })
+
+/** Installable on the phone's home screen — for the back office only, not for donors. */
+export const adminMetadata: Metadata = {
+  manifest: '/pwa/admin.webmanifest',
+  appleWebApp: { capable: true, title: 'כפול', statusBarStyle: 'black-translucent' },
+}
+export const adminViewport: Viewport = {
+  width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#14204A',
+}
 
 /** The frame around every back-office screen: font, colours and navigation. */
 export default function AdminShell({
@@ -19,7 +29,7 @@ export default function AdminShell({
       {/* Dialogs portal to <body>, outside this div */}
       <style>{`body:has(.kf-admin){font-family:${noto.style.fontFamily}}`}</style>
       <Sidebar {...sidebar} />
-      <main className={`flex-1 min-w-0 overflow-x-hidden ${mainClassName}`}>{children}</main>
+      <main className={`flex-1 min-w-0 overflow-x-clip ${mainClassName}`}>{children}</main>
     </div>
   )
 }

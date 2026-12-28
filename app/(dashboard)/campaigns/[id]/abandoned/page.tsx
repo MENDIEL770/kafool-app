@@ -85,7 +85,7 @@ export default async function AbandonedPage({ params }: { params: Promise<{ id: 
   const totalAmount = rows.reduce((s, r) => s + r.amount, 0)
 
   return (
-    <div className="p-6 max-w-5xl mx-auto space-y-6" dir="rtl">
+    <div className="md:p-6 max-w-5xl mx-auto space-y-6" dir="rtl">
       <div>
         <h1 className="text-xl font-bold text-gray-900 flex items-center gap-2">
           <UserX className="w-5 h-5 text-amber-500" /> לידים שנטשו
@@ -95,7 +95,7 @@ export default async function AbandonedPage({ params }: { params: Promise<{ id: 
         </p>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+      <div className="grid grid-cols-3 gap-2 sm:gap-3 max-sm:[&>*]:p-3 max-sm:[&_.text-2xl]:text-lg">
         <div className="bg-white rounded-2xl border border-gray-100 p-4">
           <div className="text-2xl font-black text-gray-900">{rows.length}</div>
           <div className="text-xs text-gray-500 mt-0.5">לידים שלא הושלמו</div>
@@ -117,7 +117,35 @@ export default async function AbandonedPage({ params }: { params: Promise<{ id: 
           אין לידים שנטשו 🎉
         </div>
       ) : (
-        <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+        <>
+        {/* Phone: a card per lead, with the call one tap away */}
+        <ul className="space-y-3 md:hidden">
+          {rows.map(r => (
+            <li key={r.id} className="kf-card p-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="truncate text-base font-bold">{r.name}</div>
+                  <div className="text-[13px] text-gray-500">{r.when} · {r.method}</div>
+                </div>
+                <div className="shrink-0 text-end">
+                  <div className="text-lg font-extrabold">₪{r.amount.toLocaleString()}</div>
+                  {r.inProgress && <span className="rounded-full bg-blue-50 px-2 py-0.5 text-xs font-semibold text-blue-600">אולי עדיין בתהליך</span>}
+                </div>
+              </div>
+              {(r.notified || r.emailed) && (
+                <p className="mt-1 text-[13px] text-gray-500">{[r.notified && 'נשלח SMS למנהל', r.emailed && 'נשלח מייל לתורם'].filter(Boolean).join(' · ')}</p>
+              )}
+              <div className="mt-3 flex items-center gap-2 [&_:is(a,button):has(>svg:only-child)]:h-11 [&_:is(a,button):has(>svg:only-child)]:w-11 [&_:is(a,button):has(>svg:only-child)]:inline-flex [&_:is(a,button):has(>svg:only-child)]:items-center [&_:is(a,button):has(>svg:only-child)]:justify-center [&_:is(a,button):has(>svg:only-child)]:rounded-full">
+                {r.phone && <a href={`tel:${r.phone}`} className="kf-btn flex-1 px-3!"><Phone className="h-4 w-4" />חיוג</a>}
+                {r.phone && <a href={waLink(r.phone)} target="_blank" rel="noopener noreferrer" className="kf-btn-soft flex-1 px-3!"><MessageCircle className="h-4 w-4" />וואטסאפ</a>}
+                {r.phone && <SendPaymentLink slug={campaign.slug} campaignTitle={campaign.title} phone={r.phone} defaultAmount={r.amount} method={r.rawMethod} />}
+                {r.email && <a href={`mailto:${r.email}`} aria-label="מייל" className="bg-blue-50 text-blue-600"><Mail className="h-4 w-4" /></a>}
+                <DeleteLeadButton campaignId={campaign.id} intentId={r.id} />
+              </div>
+            </li>
+          ))}
+        </ul>
+        <div className="hidden md:block bg-white rounded-2xl border border-gray-100 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
               <thead>
@@ -187,6 +215,7 @@ export default async function AbandonedPage({ params }: { params: Promise<{ id: 
             </table>
           </div>
         </div>
+        </>
       )}
     </div>
   )

@@ -71,16 +71,16 @@ export default function SendPaymentLink({
 
       {open && (
         <>
-          <div className="fixed inset-0 z-30" onClick={() => setOpen(false)} />
-          <div className="absolute left-0 z-40 mt-2 w-64 rounded-2xl border border-gray-100 bg-white p-4 shadow-xl" dir="rtl">
+          <div className="fixed inset-0 z-30 max-md:z-50 max-md:bg-[#0E1430]/50" onClick={() => setOpen(false)} />
+          <div className="absolute left-0 z-40 mt-2 w-64 rounded-2xl border border-gray-100 bg-white p-4 shadow-xl max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-50 max-md:w-auto max-md:rounded-b-none max-md:p-5 max-md:pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))]" dir="rtl">
             <div className="mb-3 flex items-center justify-between">
               <span className="text-sm font-black text-gray-800">שליחת קישור תשלום</span>
-              <button onClick={() => setOpen(false)} className="text-gray-300 hover:text-gray-500"><X className="w-4 h-4" /></button>
+              <button onClick={() => setOpen(false)} aria-label="סגור" className="text-gray-400 hover:text-gray-500"><X className="w-4 h-4" /></button>
             </div>
 
             <label className="mb-1 block text-xs font-medium text-gray-500">סכום (₪)</label>
             <input
-              type="number"
+              type="number" inputMode="decimal"
               min={1}
               value={amount}
               onChange={e => setAmount(e.target.value)}

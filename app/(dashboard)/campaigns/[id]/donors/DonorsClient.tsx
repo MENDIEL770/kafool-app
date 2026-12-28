@@ -6,7 +6,10 @@ import { createClient } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Pencil, Archive, X, Check, Plus, Search, FileSpreadsheet, Upload, Download, ChevronDown, Copy, ClipboardList, FileText, MessageCircle, RotateCcw } from 'lucide-react'
+import { Pencil, Archive, X, Check, Plus, Search, FileSpreadsheet, Upload, Download, ChevronDown, Copy, ClipboardList, FileText, MessageCircle, RotateCcw, Ellipsis, SlidersHorizontal, ListChecks, Phone, EyeOff } from 'lucide-react'
+import { cn } from '@/lib/utils'
+import { timeAgo } from '@/lib/overview'
+import Sheet from '@/components/ui/sheet'
 
 // One parsed row from the uploaded spreadsheet
 interface ImportRow {
@@ -116,7 +119,7 @@ interface Campaign {
   org_id: string
 }
 
-export default function DonorsClient({ campaign, donations: initial, groups, plans, paymentProvider = 'kesher' }: { campaign: Campaign; donations: Donation[]; groups: GroupOption[]; plans: PlanOption[]; paymentProvider?: string }) {
+export default function DonorsClient({ campaign, donations: initial, groups, plans, paymentProvider = 'kesher', openAdd = false }: { openAdd?: boolean; campaign: Campaign; donations: Donation[]; groups: GroupOption[]; plans: PlanOption[]; paymentProvider?: string }) {
   const router = useRouter()
   const [donations, setDonations] = useState(initial)
   const [search, setSearch] = useState('')
@@ -142,7 +145,7 @@ export default function DonorsClient({ campaign, donations: initial, groups, pla
       .map(([k, v]) => [k, String(v ?? '')] as [string, string])
       .filter(([, v]) => v.trim() !== '')
   function copyText(text: string) { navigator.clipboard?.writeText(text).catch(() => {}) }
-  const [showAdd, setShowAdd] = useState(false)
+  const [showAdd, setShowAdd] = useState(openAdd)
   const [addForm, setAddForm] = useState({ amount: '', currency: 'ils', donor_name: '', donor_phone: '', donor_email: '', dedication: '', group_id: '', payment_type: 'one_time', installments: '', payment_method: 'credit', manager_note: '', anonymous: false })
   const [saving, setSaving] = useState(false)
   const [addError, setAddError] = useState('')
@@ -154,6 +157,16 @@ export default function DonorsClient({ campaign, donations: initial, groups, pla
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [bulkGroupId, setBulkGroupId] = useState('')
   const [bulkBusy, setBulkBusy] = useState(false)
+
+  // Phone screens: a list with a details sheet instead of the wide table
+  const [sheetId, setSheetId] = useState<string | null>(null)
+  const [sheetOpen, setSheetOpen] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [filtersOpen, setFiltersOpen] = useState(false)
+  const [selecting, setSelecting] = useState(false)
+  const [limit, setLimit] = useState(50)
+  const current = donations.find(d => d.id === sheetId)
+  const closeSheet = () => { setSheetOpen(false); setEditId(null) }
 
   // Excel import
   const [showImport, setShowImport] = useState(false)
@@ -239,7 +252,7 @@ export default function DonorsClient({ campaign, donations: initial, groups, pla
       filename: fname,
       sheetName: 'תורמים',
       title: `תורמים · ${campaign.title || ''}`,
-      subtitle: `${sorted.length.toLocaleString()} תורמים · סה״כ ₪${Math.round(totalShown).toLocaleString()}${amountFilterLabel()} · הופק ${new Date().toLocaleDateString('he-IL')}`,
+      subtitle: `${sorted.length.toLocaleString()} תורמים · סה״כ ₪${Math.round(totalShown).toLocaleString()}${amountFilterLabel()} · הופק ${new Date().toLocaleDateString('he-IL', { timeZone: 'Asia/Jerusalem' })}`,
       columns: [
         { header: 'שם', get: d => d.donor_name || '' },
         { header: 'טלפון', get: d => d.donor_phone || '', align: 'left' },
@@ -254,7 +267,7 @@ export default function DonorsClient({ campaign, donations: initial, groups, pla
         { header: 'מקור', get: d => donationSource(d, paymentProvider).label },
         { header: 'סטטוס', get: d => d.payment_status === 'completed' ? 'הושלם' : d.payment_status },
         { header: 'קבלה', get: d => receiptOf(d) || '', align: 'left', width: 30 },
-        { header: 'תאריך', get: d => new Date(d.created_at).toLocaleDateString('he-IL') },
+        { header: 'תאריך', get: d => new Date(d.created_at).toLocaleDateString('he-IL', { timeZone: 'Asia/Jerusalem' }) },
       ],
       rows: sorted,
     })
@@ -281,7 +294,7 @@ export default function DonorsClient({ campaign, donations: initial, groups, pla
       filename: fname,
       sheetName: 'מגייסים',
       title: `מגייסים · ${campaign.title || ''}`,
-      subtitle: `${list.length.toLocaleString()} מגייסים · סה״כ ₪${Math.round(grand).toLocaleString()}${amountFilterLabel()} · הופק ${new Date().toLocaleDateString('he-IL')}`,
+      subtitle: `${list.length.toLocaleString()} מגייסים · סה״כ ₪${Math.round(grand).toLocaleString()}${amountFilterLabel()} · הופק ${new Date().toLocaleDateString('he-IL', { timeZone: 'Asia/Jerusalem' })}`,
       columns: [
         { header: 'מגייס / קבוצה', get: g => g.name, width: 28 },
         { header: 'מס׳ תורמים', get: g => g.count, align: 'center' },
@@ -577,7 +590,7 @@ export default function DonorsClient({ campaign, donations: initial, groups, pla
   }
 
   return (
-    <div className="space-y-6" dir="rtl">
+    <div className="space-y-4 md:space-y-6" dir="rtl">
       {/* Export filename dialog */}
       {exportDialog && (
         <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" onMouseDown={() => setExportDialog(null)}>
@@ -603,9 +616,9 @@ export default function DonorsClient({ campaign, donations: initial, groups, pla
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">תורמים</h1>
-          <p className="text-sm text-gray-500 mt-0.5">{campaign.title}</p>
+          <p className="max-md:hidden text-sm text-gray-500 mt-0.5">{campaign.title}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="hidden md:flex flex-wrap items-center gap-2">
           <Button variant="outline" onClick={() => openExport('donors')} disabled={sorted.length === 0} title="מייצא תורמים לפי הסינון הנוכחי" className="gap-2">
             <Download className="w-4 h-4" />
             ייצוא תורמים
@@ -627,6 +640,19 @@ export default function DonorsClient({ campaign, donations: initial, groups, pla
         </div>
       </div>
 
+      <div className="flex gap-2 md:hidden">
+        <button type="button" onClick={() => { setShowAdd(true); setShowImport(false) }} className="kf-btn flex-1"><Plus className="w-4 h-4" />תרומה ידנית</button>
+        <button type="button" onClick={() => setMenuOpen(true)} aria-label="פעולות נוספות" className="kf-btn-soft w-11 p-0!"><Ellipsis className="w-5 h-5" /></button>
+      </div>
+      <Sheet open={menuOpen} onClose={() => setMenuOpen(false)} title="פעולות">
+        <div className="kf-card divide-y divide-[#ECEEF4] overflow-hidden">
+          <button type="button" className="kf-row" onClick={() => { setMenuOpen(false); setSelecting(true) }}><ListChecks />בחירת כמה תרומות</button>
+          <button type="button" className="kf-row disabled:opacity-40" disabled={sorted.length === 0} onClick={() => { setMenuOpen(false); openExport('donors') }}><Download />ייצוא תורמים לאקסל</button>
+          {groups.length > 0 && <button type="button" className="kf-row" onClick={() => { setMenuOpen(false); openExport('fundraisers') }}><Download />ייצוא מגייסים לאקסל</button>}
+          <button type="button" className="kf-row" onClick={() => { setMenuOpen(false); setShowImport(true); setShowAdd(false) }}><FileSpreadsheet />ייבוא מאקסל</button>
+        </div>
+      </Sheet>
+
       {/* Totals mismatch warning + one-click fix */}
       {totalsMismatch && (
         <div className="flex flex-wrap items-center gap-3 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3">
@@ -641,7 +667,12 @@ export default function DonorsClient({ campaign, donations: initial, groups, pla
       )}
 
       {/* Stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      <dl className="kf-card grid grid-cols-3 gap-2 p-4 text-[13px] text-gray-500 md:hidden">
+        <div className="min-w-0"><dt>{donations.length.toLocaleString()} תורמים</dt><dd className="truncate text-[17px] font-extrabold text-gray-900">₪{total.toLocaleString()}</dd></div>
+        <div className="min-w-0"><dt>באתר</dt><dd className="truncate text-[17px] font-bold text-gray-900">₪{onlineTotal.toLocaleString()}</dd></div>
+        <div className="min-w-0"><dt>ידני</dt><dd className="truncate text-[17px] font-bold text-gray-900">₪{manualTotal.toLocaleString()}</dd></div>
+      </dl>
+      <div className="hidden md:grid grid-cols-4 gap-4">
         {[
           { label: 'סה"כ גויס', val: `₪${total.toLocaleString()}`, accent: 'text-gray-900' },
           { label: 'נכנס באתר', val: `₪${onlineTotal.toLocaleString()}`, accent: 'text-green-600' },
@@ -666,6 +697,12 @@ export default function DonorsClient({ campaign, donations: initial, groups, pla
             className="pr-9"
           />
         </div>
+        <button type="button" onClick={() => setFiltersOpen(o => !o)} aria-expanded={filtersOpen} aria-label="סינון ומיון"
+          className={cn('kf-btn-soft relative w-11 p-0! md:hidden!', filtersOpen && 'bg-[#14204A]! text-white!')}>
+          <SlidersHorizontal className="w-4 h-4" />
+          {(groupFilter || sourceFilter || minA || maxA || sortBy !== 'recent') ? <span className="absolute top-0 left-0 h-3 w-3 rounded-full bg-[#F15E4D] ring-2 ring-white" /> : null}
+        </button>
+        <div className={cn('md:contents', filtersOpen ? 'flex w-full flex-wrap gap-2 *:flex-1' : 'hidden')}>
         {groups.length > 0 && (
           <select
             value={groupFilter}
@@ -711,6 +748,7 @@ export default function DonorsClient({ campaign, donations: initial, groups, pla
           {(minAmount || maxAmount) && (
             <button onClick={() => { setMinAmount(''); setMaxAmount('') }} aria-label="נקה סינון סכום" className="text-gray-400 hover:text-gray-600"><X className="w-3.5 h-3.5" /></button>
           )}
+        </div>
         </div>
       </div>
 
@@ -938,7 +976,7 @@ export default function DonorsClient({ campaign, donations: initial, groups, pla
 
       {/* Bulk action bar */}
       {selected.size > 0 && (
-        <div className="sticky top-2 z-20 flex flex-wrap items-center gap-2 bg-blue-600 text-white rounded-xl px-4 py-2.5 shadow-lg">
+        <div className="sticky top-2 z-20 max-md:fixed max-md:inset-x-3 max-md:top-auto! max-md:bottom-[calc(var(--kf-tab)+.75rem)] max-md:[&_:is(button,select)]:h-11 flex flex-wrap items-center gap-2 bg-blue-600 text-white rounded-xl px-4 py-2.5 shadow-lg">
           <span className="font-bold text-sm">{selected.size} נבחרו</span>
           <div className="flex-1" />
           {groups.length > 0 && (
@@ -970,7 +1008,115 @@ export default function DonorsClient({ campaign, donations: initial, groups, pla
       )}
 
       {/* Table */}
-      <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+      {selecting && (
+        <div className="flex items-center justify-between md:hidden">
+          <span className="text-sm text-gray-500">מסמנים תרומות ברשימה</span>
+          <button type="button" className="kf-btn-soft" onClick={() => { setSelecting(false); clearSelection() }}>סיום</button>
+        </div>
+      )}
+      <div className={cn('kf-card overflow-hidden md:hidden', selected.size > 0 && 'mb-28')}>
+        {sorted.length === 0 && <p className="py-12 text-center text-gray-500">אין תרומות להצגה</p>}
+        <ul className="divide-y divide-[#ECEEF4]">
+          {sorted.slice(0, limit).map(d => {
+            const f = foreignOf(d)
+            return (
+              <li key={d.id}>
+                <button type="button" aria-pressed={selecting ? selected.has(d.id) : undefined}
+                  onClick={() => { if (selecting) toggleSelect(d.id); else { setSheetId(d.id); setSheetOpen(true) } }}
+                  className={cn('no-ripple flex min-h-16 w-full items-center gap-3 px-4 py-2.5 text-start active:scale-100! active:bg-[#F0F3FC]', selected.has(d.id) && 'bg-[#F0F3FC]')}>
+                  {selecting
+                    ? <span className={cn('flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2', selected.has(d.id) ? 'border-[#14204A] bg-[#14204A] text-white' : 'border-[#C3C8D8]')}>{selected.has(d.id) && <Check className="h-4 w-4" />}</span>
+                    : <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#E8EDFA] font-bold text-[#24397A]">{(d.donor_name || '?').trim()[0] || '?'}</span>}
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center gap-1.5 text-[15px] font-semibold"><span className="truncate">{d.donor_name || 'ללא שם'}</span>{isAnon(d) && <EyeOff className="h-3.5 w-3.5 shrink-0 text-gray-400" aria-label="מוסתר בדף הציבורי" />}</span>
+                    <span className="block truncate text-[13px] text-gray-500" suppressHydrationWarning>{[timeAgo(d.created_at), groupName(d.group_id) || donationSource(d, paymentProvider).label].join(' · ')}</span>
+                  </span>
+                  <span className="shrink-0 text-end">
+                    <span className="block text-base font-bold tabular-nums" dir="ltr">{f ? `${f.sym}${f.amount.toLocaleString()}` : `₪${(d.amount || 0).toLocaleString()}`}</span>
+                    {d.payment_status !== 'completed'
+                      ? <span className="text-xs font-semibold text-orange-700">{d.payment_status === 'refunded' ? 'הוחזר' : 'לא הושלם'}</span>
+                      : d.payment_type === 'hok' && d.monthly_amount && d.installments ? <span className="text-xs text-gray-500" dir="ltr">₪{Number(d.monthly_amount).toLocaleString()}×{d.installments}</span> : null}
+                  </span>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+        {sorted.length > limit && (
+          <button type="button" onClick={() => setLimit(l => l + 100)} className="kf-row justify-center border-t border-[#ECEEF4] font-semibold text-[#24397A]">הצגת עוד ({(sorted.length - limit).toLocaleString()})</button>
+        )}
+      </div>
+
+      <Sheet open={sheetOpen && !!current} onClose={closeSheet} title={current?.donor_name || 'ללא שם'}>
+        {current && (editId === current.id ? (
+          <form className="space-y-3 [&_label]:block [&_label]:space-y-1 [&_label]:text-[13px] [&_label]:text-gray-500 [&_:is(input,select)]:h-11 [&_:is(input,select)]:w-full [&_:is(input,select)]:rounded-xl [&_:is(input,select)]:border [&_:is(input,select)]:border-gray-200 [&_:is(input,select)]:bg-white [&_:is(input,select)]:px-3 [&_:is(input,select)]:text-gray-900"
+            onSubmit={e => { e.preventDefault(); saveEdit() }}>
+            <label><span>שם</span><input value={editForm.donor_name || ''} onChange={e => setEditForm(f => ({ ...f, donor_name: e.target.value }))} /></label>
+            <label><span>טלפון</span><input type="tel" dir="ltr" value={editForm.donor_phone || ''} onChange={e => setEditForm(f => ({ ...f, donor_phone: e.target.value }))} /></label>
+            <div className="grid grid-cols-2 gap-3">
+              <label><span>סוג</span><select value={editForm.payment_type === 'hok' ? 'hok' : 'one_time'} onChange={e => setEditForm(f => ({ ...f, payment_type: e.target.value, installments: e.target.value === 'hok' ? (f.installments || 12) : null }))}><option value="one_time">חד״פ</option><option value="hok">הו״ק</option></select></label>
+              <label><span>אמצעי תשלום</span><select value={editForm.custom_data?.payment_method || 'credit'} onChange={e => setEditForm(f => ({ ...f, custom_data: { ...(f.custom_data || {}), payment_method: e.target.value } }))}>{PAYMENT_METHODS.map(m => <option key={m.value} value={m.value}>{m.label}</option>)}</select></label>
+              <label><span>{editForm.payment_type === 'hok' ? 'סכום חודשי (₪)' : 'סכום (₪)'}</span><input type="number" inputMode="decimal" step="any" dir="ltr" value={editForm.amount || ''} onChange={e => setEditForm(f => ({ ...f, amount: Number(e.target.value) }))} /></label>
+              {editForm.payment_type === 'hok' && <label><span>חודשים</span><input type="number" inputMode="numeric" min="1" dir="ltr" value={editForm.installments ?? ''} onChange={e => setEditForm(f => ({ ...f, installments: Number(e.target.value) }))} /></label>}
+            </div>
+            {groups.length > 0 && <label><span>קבוצה</span><select value={editForm.group_id || ''} onChange={e => setEditForm(f => ({ ...f, group_id: e.target.value || null }))}><option value="">ללא קבוצה</option>{groups.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select></label>}
+            <label><span>הקדשה</span><input value={editForm.dedication || ''} onChange={e => setEditForm(f => ({ ...f, dedication: e.target.value }))} /></label>
+            <label><span>הערה פנימית (לא מתפרסמת)</span><input value={editForm.custom_data?.manager_note || ''} onChange={e => setEditForm(f => ({ ...f, custom_data: { ...(f.custom_data || {}), manager_note: e.target.value } }))} /></label>
+            <div className="flex gap-2 pt-2">
+              <button type="submit" disabled={saving} className="kf-btn flex-1 disabled:opacity-50">{saving ? 'שומר…' : 'שמירה'}</button>
+              <button type="button" onClick={() => setEditId(null)} className="kf-btn-soft">ביטול</button>
+            </div>
+          </form>
+        ) : (() => {
+          const d = current, f = foreignOf(d), rc = receiptOf(d), refunded = Number(d.custom_data?.refunded_amount) || 0
+          const hok = d.payment_type === 'hok'
+          const facts: [string, string | null | undefined][] = [
+            ['תאריך', new Date(d.created_at).toLocaleString('he-IL', { day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' })],
+            ['סטטוס', d.payment_status === 'refunded' ? 'הוחזר' : d.payment_status !== 'completed' ? 'לא הושלם' : refunded > 0 ? `הוחזר חלקית (₪${refunded.toLocaleString()})` : 'הושלם'],
+            ['אמצעי תשלום', donationMethod(d)],
+            ['מקור', donationSource(d, paymentProvider).label],
+            ['טלפון', d.donor_phone], ['אימייל', d.donor_email], ['קבוצה', groupName(d.group_id)],
+            ['הקדשה', d.dedication], ['הערה פנימית', d.custom_data?.manager_note],
+            ['יום חיוב', d.custom_data?.__charge_day], ['תחילת חיוב', d.custom_data?.__starts_at],
+            // answers from the campaign's own form; the system's keys are Latin or start with __
+            ...customEntries(d).filter(([k]) => /[\u0590-\u05FF]/.test(k)),
+          ]
+          return (
+            <div className="space-y-4">
+              <div>
+                <div className="text-[34px] font-extrabold leading-tight tracking-tight">{f ? `${f.sym}${f.amount.toLocaleString()}` : `₪${(d.amount || 0).toLocaleString()}`}</div>
+                <div className="text-sm text-gray-500">
+                  {f ? `שווה ל־₪${(d.amount || 0).toLocaleString()} · ` : ''}{hok ? (d.monthly_amount && d.installments ? `הו״ק, ₪${Number(d.monthly_amount).toLocaleString()} לחודש, ${d.installments} חודשים` : 'הו״ק') : 'תרומה חד־פעמית'}
+                </div>
+              </div>
+              {d.donor_phone && (
+                <div className="flex gap-2">
+                  <a href={`tel:${d.donor_phone}`} className="kf-btn flex-1"><Phone className="h-4 w-4" />חיוג</a>
+                  <a href={waReceiptLink(d.donor_phone, `שלום${d.donor_name ? ' ' + d.donor_name : ''}, `)} target="_blank" rel="noopener noreferrer" className="kf-btn-soft flex-1"><MessageCircle className="h-4 w-4" />וואטסאפ</a>
+                </div>
+              )}
+              <dl className="kf-card divide-y divide-[#ECEEF4] px-4 text-[15px]">
+                {facts.filter(([, v]) => v).map(([k, v]) => (
+                  <div key={k} className="flex justify-between gap-6 py-2.5"><dt className="shrink-0 text-gray-500">{k}</dt><dd className="min-w-0 whitespace-pre-line break-words text-end font-medium"><bdi>{v}</bdi></dd></div>
+                ))}
+              </dl>
+              <div className="kf-card divide-y divide-[#ECEEF4] overflow-hidden">
+                <button type="button" className="kf-row" onClick={() => startEdit(d)}><Pencil />עריכה</button>
+                {rc && <a className="kf-row" href={rc} target="_blank" rel="noopener noreferrer"><FileText />צפייה בקבלה</a>}
+                {rc && d.donor_phone && <a className="kf-row" href={waReceiptLink(d.donor_phone, `שלום${d.donor_name ? ' ' + d.donor_name : ''}, מצורפת הקבלה על התרומה: ${rc}`)} target="_blank" rel="noopener noreferrer"><MessageCircle />שליחת הקבלה בוואטסאפ</a>}
+                <button type="button" role="switch" aria-checked={isAnon(d)} className="kf-row" onClick={() => toggleAnonymous(d)}>
+                  <EyeOff />הסתרת השם בדף הציבורי
+                  <span className={cn('ms-auto flex h-7 w-12 shrink-0 rounded-full p-0.5 transition-colors', isAnon(d) ? 'bg-[#1F7A4D]' : 'bg-[#C3C8D8]')}><span className={cn('h-6 w-6 rounded-full bg-white transition-transform', isAnon(d) && '-translate-x-5')} /></span>
+                </button>
+                {d.payment_status === 'completed' && d.kesher_transaction_id && <button type="button" className="kf-row" onClick={() => refundDonation(d.id, d.group_id, d.amount)}><RotateCcw />זיכוי לתורם</button>}
+                <button type="button" className="kf-row" onClick={() => deleteDonation(d.id, d.group_id)}><Archive />העברה לארכיון</button>
+              </div>
+            </div>
+          )
+        })())}
+      </Sheet>
+
+      <div className="hidden md:block bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
         {sorted.length === 0 ? (
           <div className="text-center py-12 text-gray-400">אין תרומות להצגה</div>
         ) : (
@@ -1003,8 +1149,8 @@ export default function DonorsClient({ campaign, donations: initial, groups, pla
                         <input type="checkbox" className="w-4 h-4 cursor-pointer accent-blue-600" checked={selected.has(d.id)} onChange={() => toggleSelect(d.id)} />
                       </td>
                       <td className="px-4 py-2 text-xs text-gray-400">
-                        {new Date(d.created_at).toLocaleDateString('he-IL')}
-                        <span className="block text-[11px] text-gray-300">{new Date(d.created_at).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })}</span>
+                        {new Date(d.created_at).toLocaleDateString('he-IL', { timeZone: 'Asia/Jerusalem' })}
+                        <span className="block text-[11px] text-gray-300">{new Date(d.created_at).toLocaleTimeString('he-IL', { timeZone: 'Asia/Jerusalem', hour: '2-digit', minute: '2-digit' })}</span>
                       </td>
                       <td className="px-4 py-2">
                         <Input value={editForm.donor_name || ''} onChange={e => setEditForm(f => ({ ...f, donor_name: e.target.value }))} className="h-7 text-xs" />
@@ -1084,8 +1230,8 @@ export default function DonorsClient({ campaign, donations: initial, groups, pla
                         <input type="checkbox" className="w-4 h-4 cursor-pointer accent-blue-600" checked={selected.has(d.id)} onChange={() => toggleSelect(d.id)} />
                       </td>
                       <td className="px-4 py-3 text-xs text-gray-400 whitespace-nowrap">
-                        {new Date(d.created_at).toLocaleDateString('he-IL')}
-                        <span className="block text-[11px] text-gray-300">{new Date(d.created_at).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })}</span>
+                        {new Date(d.created_at).toLocaleDateString('he-IL', { timeZone: 'Asia/Jerusalem' })}
+                        <span className="block text-[11px] text-gray-300">{new Date(d.created_at).toLocaleTimeString('he-IL', { timeZone: 'Asia/Jerusalem', hour: '2-digit', minute: '2-digit' })}</span>
                       </td>
                       <td className="px-4 py-3 font-medium text-gray-800">
                         <span className={isAnon(d) ? 'line-through text-gray-400' : ''}>{d.donor_name || <span className="text-gray-300">ללא שם</span>}</span>
