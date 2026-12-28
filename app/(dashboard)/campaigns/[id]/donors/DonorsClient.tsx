@@ -364,20 +364,13 @@ export default function DonorsClient({ campaign, donations: initial, groups, pla
 
   // ── חישוב סכום אמיתי (לא צובר טעויות) ──
   // raised_amount = סכום כל התרומות שהושלמו. כך מחיקה/עריכה אף פעם לא יוצרות מינוס.
-  function sumCompleted(list: Donation[]) {
-    return list.reduce((s, d) => s + (d.payment_status === 'completed' ? (d.amount || 0) : 0), 0)
-  }
-  async function syncTotals(next: Donation[], affectedGroupIds: Iterable<string>) {
-    await supabase.from('campaigns').update({ raised_amount: sumCompleted(next) }).eq('id', campaign.id)
-    const seen = new Set<string>()
-    for (const gid of affectedGroupIds) {
-      if (!gid || seen.has(gid)) continue
-      seen.add(gid)
-      const gSum = sumCompleted(next.filter(d => d.group_id === gid))
-      await supabase.from('groups').update({ raised_amount: gSum }).eq('id', gid)
-    }
-    // רענון מיידי של הדף הציבורי (אחרת הסכום מתעדכן רק אחרי מטמון ה-ISR)
-    fetch('/api/revalidate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: campaign.slug }) }).catch(() => {})
+  // The total is recomputed on the server from ALL donation rows (paged), not
+  // from this list — which may hold only the first 1000 rows of a big campaign.
+  // The server also refreshes the public page's cache. (Callers still pass the
+  // local list and group ids; they are no longer needed.)
+  async function syncTotals(...args: [Donation[], Iterable<string>]) {
+    void args
+    await fetch(`/api/campaigns/${campaign.id}/recompute`, { method: 'POST' }).catch(() => {})
   }
 
   // ── מחיקה ──
