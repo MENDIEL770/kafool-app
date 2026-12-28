@@ -6,7 +6,7 @@ import { createClient } from '@/lib/supabase/client'
 import { sanitizeHtml } from '@/lib/sanitize'
 import { track, trackOnce } from '@/lib/track'
 import type { Campaign, Group } from '@/types'
-import { Search, Share2, Heart, Menu, X, ChevronDown, ChevronLeft, ChevronRight, Globe } from 'lucide-react'
+import { Search, Share2, Heart, Menu, X, ChevronDown, ChevronLeft, ChevronRight, Globe, ArrowLeft } from 'lucide-react'
 import { resolveBuilderConfig, activeBlockMap, radiusToButtonClass } from '@/lib/builder-config'
 
 /* ─── i18n ─── */
@@ -379,8 +379,8 @@ function StickyHeader({ org, campaign, primaryColor, onDonate, lang, onToggleLan
           </button>
           <button
             onClick={() => onDonate()}
-            className="tap-target flex items-center gap-1.5 text-sm font-bold px-4 py-2 rounded-full text-white shadow-md hover:opacity-90 transition-all"
-            style={{ backgroundColor: primaryColor }}>
+            className="kf-cta tap-target text-sm font-bold px-4 py-2 rounded-full text-white shadow-md"
+            style={{ backgroundColor: primaryColor, ['--kf-c' as string]: primaryColor }}>
             <Heart className="w-3.5 h-3.5" />
             {t('donateNow')}
           </button>
@@ -792,18 +792,18 @@ function DonationPlans({ plans, plansEn, primaryColor, campaignSlug, groups, but
             <button
               type="button"
               onClick={() => onDonate(undefined, selectedGroup || undefined, 'one_time', undefined, undefined)}
-              className={`flex-none min-h-11 px-4 sm:px-6 py-2.5 sm:py-3.5 border-2 font-bold text-xs sm:text-sm transition-colors hover:bg-gray-50 ${buttonRadius}`}
-              style={{ borderColor: primaryColor, color: primaryColor }}
+              className={`kf-tonal flex-none min-h-11 px-4 sm:px-6 py-2.5 sm:py-3.5 font-bold text-xs sm:text-sm ${buttonRadius}`}
+              style={{ ['--kf-c' as string]: primaryColor }}
             >
               {t('otherAmount')}
             </button>
           )}
           <button
             onClick={() => onDonate(finalAmount ?? undefined, selectedGroup || undefined, selectedMethod, selectedMethod === 'hok' ? selectedMonths : undefined, selected != null ? (displayPlans[selected]?.form ?? undefined) : undefined, (foreignDisplay && selected != null && Number(displayPlans[selected]?.amount_usd) > 0) ? Number(displayPlans[selected]?.amount_usd) : undefined)}
-            className={`flex-1 min-h-11 py-2.5 sm:py-3.5 text-white font-black text-sm sm:text-base text-center shadow-lg hover:opacity-90 active:scale-95 transition-all ${buttonRadius}`}
-            style={{ backgroundColor: primaryColor }}
+            className={`kf-cta flex-1 min-h-11 px-3 py-2.5 sm:py-3.5 text-white font-black text-sm sm:text-base text-center shadow-lg ${buttonRadius}`}
+            style={{ backgroundColor: primaryColor, ['--kf-c' as string]: primaryColor }}
           >
-            {(() => {
+            <span>{(() => {
               // Per-button CTA override → campaign default → the amount-based label.
               const override = ((selected != null ? displayPlans[selected]?.cta : null) || defaultCta || '').trim()
               if (override) return override
@@ -820,12 +820,13 @@ function DonationPlans({ plans, plansEn, primaryColor, campaignSlug, groups, but
                         : `תרום ${one} × ${selectedMonths} חודשים (${total})`)
                     : `${t('donate')} ${one}`)
                 : t('donate')
-            })()}
+            })()}</span>
+            <ArrowLeft className="kf-ar w-4 h-4 sm:w-5 sm:h-5" strokeWidth={2.4} aria-hidden="true" />
           </button>
           <button
             onClick={() => navigator.share?.({ title: lang === 'en' ? 'Share the campaign' : 'שתף את הקמפיין', url: window.location.href }) ?? navigator.clipboard.writeText(window.location.href)}
-            className={`flex-none min-h-11 px-4 sm:px-6 py-2.5 sm:py-3.5 border-2 font-bold text-xs sm:text-sm transition-colors hover:bg-gray-50 ${buttonRadius}`}
-            style={{ borderColor: primaryColor, color: primaryColor }}
+            className={`kf-tonal flex-none min-h-11 px-4 sm:px-6 py-2.5 sm:py-3.5 font-bold text-xs sm:text-sm ${buttonRadius}`}
+            style={{ ['--kf-c' as string]: primaryColor }}
           >
             {t('share')}
           </button>
@@ -1527,15 +1528,16 @@ function FloatingBar({ primaryColor, buttonRadius, onDonate, whatsappUrl }: { ca
       <div className="max-w-lg mx-auto flex gap-2 px-4 py-3">
         <button
           onClick={() => onDonate()}
-          className={`flex-[2] py-3 text-white font-black text-sm text-center shadow-md hover:opacity-90 active:scale-95 transition-all ${buttonRadius}`}
-          style={{ backgroundColor: primaryColor }}
+          className={`kf-cta flex-[2] py-3 text-white font-black text-sm text-center shadow-md ${buttonRadius}`}
+          style={{ backgroundColor: primaryColor, ['--kf-c' as string]: primaryColor }}
         >
           {t('donate')}
+          <ArrowLeft className="kf-ar w-4 h-4" strokeWidth={2.4} aria-hidden="true" />
         </button>
         <button
           onClick={() => navigator.share?.({ title: t('share'), url: window.location.href }) ?? navigator.clipboard.writeText(window.location.href)}
-          className={`flex-1 py-3 border-2 font-bold text-sm transition-colors hover:bg-gray-50 ${buttonRadius}`}
-          style={{ borderColor: primaryColor, color: primaryColor }}
+          className={`kf-tonal flex-1 py-3 font-bold text-sm ${buttonRadius}`}
+          style={{ ['--kf-c' as string]: primaryColor }}
           aria-label="שתף קמפיין"
         >
           {t('share')}
@@ -1950,10 +1952,11 @@ export default function DonationPageClient({ org, campaign, donations: initialDo
                 </div>
                 <button
                   onClick={() => openDonate(undefined, activeGroup?.slug)}
-                  className="min-h-11 px-6 py-2.5 rounded-full text-white font-black text-sm shadow hover:opacity-90 active:scale-95 transition-all"
-                  style={{ backgroundColor: primaryColor }}
+                  className="kf-cta min-h-11 px-6 py-2.5 rounded-full text-white font-black text-sm shadow"
+                  style={{ backgroundColor: primaryColor, ['--kf-c' as string]: primaryColor }}
                 >
                   {lang === 'en' ? 'Donate' : 'תרום'}
+                  <ArrowLeft className="kf-ar w-4 h-4" strokeWidth={2.4} aria-hidden="true" />
                 </button>
               </div>
             </div>

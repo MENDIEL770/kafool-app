@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { X, CreditCard, RefreshCw, Smartphone, Landmark, Loader2 } from 'lucide-react'
+import { X, CreditCard, RefreshCw, Smartphone, Landmark, Loader2, ArrowLeft } from 'lucide-react'
 import { loadStripe, type Stripe } from '@stripe/stripe-js'
 import { EmbeddedCheckoutProvider, EmbeddedCheckout } from '@stripe/react-stripe-js'
 import { track } from '@/lib/track'
@@ -656,10 +656,11 @@ export default function DonationModal({
                 type="button"
                 disabled={preStepType === 'consent' && !consented}
                 onClick={() => setStep('details')}
-                className={`w-full py-3.5 font-black text-white disabled:opacity-40 disabled:cursor-not-allowed transition-all ${buttonRadius}`}
-                style={{ backgroundColor: primaryColor }}
+                className={`kf-cta w-full py-3.5 font-black text-white disabled:opacity-40 disabled:cursor-not-allowed ${buttonRadius}`}
+                style={{ backgroundColor: primaryColor, ['--kf-c' as string]: primaryColor }}
               >
                 {en ? 'Continue' : 'המשך'}
+                <ArrowLeft className="kf-ar w-4 h-4" strokeWidth={2.4} aria-hidden="true" />
               </button>
             </div>
           )}
@@ -970,8 +971,8 @@ export default function DonationModal({
                   else setStep('payment')
                 }}
                 disabled={!canProceed || bitBusy}
-                className={`w-full py-4 font-black text-white disabled:opacity-40 disabled:cursor-not-allowed transition-all ${buttonRadius}`}
-                style={{ backgroundColor: paymentMethod === 'bit' ? '#0A2E36' : primaryColor, color: paymentMethod === 'bit' ? '#37E5E0' : '#fff' }}
+                className={`kf-cta w-full py-4 font-black text-white disabled:opacity-40 disabled:cursor-not-allowed ${buttonRadius}`}
+                style={{ backgroundColor: paymentMethod === 'bit' ? '#0A2E36' : primaryColor, color: paymentMethod === 'bit' ? '#37E5E0' : '#fff', ['--kf-c' as string]: paymentMethod === 'bit' ? '#0A2E36' : primaryColor }}
               >
                 {(() => {
                   const total = paymentMethod === 'hok' ? finalAmount * months : finalAmount
@@ -979,6 +980,7 @@ export default function DonationModal({
                     <span className="flex items-center justify-center gap-2">
                       <span className="text-sm font-bold opacity-90">{T.continueToPay}</span>
                       {total > 0 && <span className="text-xl font-black">{sym}{total.toLocaleString()}</span>}
+                      <ArrowLeft className="kf-ar w-5 h-5" strokeWidth={2.4} aria-hidden="true" />
                     </span>
                   )
                 })()}

@@ -1,0 +1,44 @@
+/* Fundraising pages — button styles (picked: F "arrow" for the main donate
+   action, C "tonal" for secondary actions). Colors come from the campaign's
+   own primary color via --kf-c, so every campaign keeps its brand. */
+
+
+/* F — main donate button: lifts slightly, tinted shadow, arrow slides forward */
+.kf-cta {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  transition: transform .16s cubic-bezier(.3,.7,.4,1), box-shadow .2s ease, filter .2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.kf-cta .kf-ar { flex: none; transition: transform .25s cubic-bezier(.3,.7,.4,1); }
+@media (hover: hover) {
+  .kf-cta:hover { transform: translateY(-1px); filter: brightness(1.06);
+    box-shadow: 0 10px 24px -8px color-mix(in srgb, var(--kf-c, #2563eb) 60%, transparent); }
+  .kf-cta:hover .kf-ar { transform: translateX(-5px); }
+  [dir="ltr"] .kf-cta:hover .kf-ar { transform: translateX(5px); }
+}
+.kf-cta:active { transform: scale(.97); }
+[dir="ltr"] .kf-cta .kf-ar { scale: -1 1; }
+
+/* C — soft tonal secondary button (share, other amount) */
+.kf-tonal {
+  background: color-mix(in srgb, var(--kf-c, #2563eb) 11%, #fff);
+  color: var(--kf-c, #2563eb);
+  transition: background-color .2s ease, transform .16s cubic-bezier(.3,.7,.4,1);
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) {
+  .kf-tonal:hover { background: color-mix(in srgb, var(--kf-c, #2563eb) 18%, #fff); }
+}
+.kf-tonal:active { transform: scale(.97); }
+
+.kf-cta:focus-visible, .kf-tonal:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--kf-c, #2563eb) 45%, #fff); outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kf-cta, .kf-cta .kf-ar, .kf-tonal { transition: none; }
+  .kf-cta:hover, .kf-cta:active, .kf-tonal:active, .kf-cta:hover .kf-ar { transform: none; }
+}
+
+.kf-cta:disabled, .kf-tonal:disabled { transform: none; box-shadow: none; filter: none; }
+.kf-cta:disabled .kf-ar { transform: none; }
