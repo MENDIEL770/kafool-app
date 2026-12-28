@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { data: campaign } = await supabase
     .from('campaigns')
     .select('title, raised_amount, goal_amount, settings, org_id')
-    .eq('slug', slug)
+    .eq('slug', slug).is('archived_at', null)
     .eq('status', 'active')
     .single()
 
@@ -84,7 +84,7 @@ export default async function PublicDonationPage({ params, searchParams }: { par
   const { data: campaign } = await supabase
     .from('campaigns')
     .select('*')
-    .eq('slug', slug)
+    .eq('slug', slug).is('archived_at', null)
     .eq('status', 'active')
     .single()
 

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Plus, Building2, Users, Clock, Ban, LogIn, ChevronDown, Send } from 'lucide-react'
+import { Plus, Building2, Users, Clock, Ban, LogIn, ChevronDown, Send, Archive } from 'lucide-react'
 import OrgActions from './OrgActions'
 import CreateOrgModal from './CreateOrgModal'
 
@@ -15,6 +15,7 @@ interface Org {
   created_at: string
   profiles?: { full_name: string; phone?: string; id: string } | null
   has_fundraising?: boolean
+  archived_at?: string | null
 }
 
 const STATUS_MAP = {
@@ -38,20 +39,25 @@ export default function OrgsPageClient({ orgs, raisedByOrg = {}, stats: platform
   orgs: Org[]; raisedByOrg?: Record<string, number>; stats?: PlatformStats
 }) {
   const [showCreate, setShowCreate] = useState(false)
-  const [filter, setFilter] = useState<'all' | 'active' | 'pending' | 'suspended'>('all')
+  const [filter, setFilter] = useState<'all' | 'active' | 'pending' | 'suspended' | 'archived'>('all')
 
-  const total     = orgs.length
-  const active    = orgs.filter(o => o.status === 'active').length
-  const pending   = orgs.filter(o => o.status === 'pending').length
-  const suspended = orgs.filter(o => o.status === 'suspended').length
+  // Archived orgs live only under their own filter; every other view hides them.
+  const live      = orgs.filter(o => !o.archived_at)
+  const total     = live.length
+  const active    = live.filter(o => o.status === 'active').length
+  const pending   = live.filter(o => o.status === 'pending').length
+  const suspended = live.filter(o => o.status === 'suspended').length
+  const archived  = orgs.length - live.length
 
-  const displayed = filter === 'all' ? orgs : orgs.filter(o => o.status === filter)
+  const displayed = filter === 'archived' ? orgs.filter(o => o.archived_at)
+    : filter === 'all' ? live : live.filter(o => o.status === filter)
 
   const stats = [
     { key: 'all',       label: 'הכל',     value: total,     icon: Building2, color: 'text-gray-700',    bg: 'bg-white',       border: 'border-gray-200',  active: 'ring-2 ring-gray-300' },
     { key: 'active',    label: 'פעילים',  value: active,    icon: Users,     color: 'text-emerald-700', bg: 'bg-emerald-50',  border: 'border-emerald-100', active: 'ring-2 ring-emerald-300' },
     { key: 'pending',   label: 'ממתינים', value: pending,   icon: Clock,     color: 'text-amber-700',   bg: 'bg-amber-50',    border: 'border-amber-100',   active: 'ring-2 ring-amber-300' },
     { key: 'suspended', label: 'מושהים',  value: suspended, icon: Ban,       color: 'text-red-700',     bg: 'bg-red-50',      border: 'border-red-100',     active: 'ring-2 ring-red-300' },
+    { key: 'archived',  label: 'ארכיון',  value: archived,  icon: Archive,   color: 'text-gray-500',    bg: 'bg-gray-50',     border: 'border-gray-200',    active: 'ring-2 ring-gray-300' },
   ] as const
 
   return (
@@ -96,7 +102,7 @@ export default function OrgsPageClient({ orgs, raisedByOrg = {}, stats: platform
       )}
 
       {/* ─── Stat cards (clickable filters) ─── */}
-      <div className="grid grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
         {stats.map(s => {
           const Icon = s.icon
           const isActive = filter === s.key
@@ -134,7 +140,8 @@ export default function OrgsPageClient({ orgs, raisedByOrg = {}, stats: platform
             <p className="text-sm text-gray-400">אין ארגונים להציג</p>
           </div>
         ) : (
-          <table className="w-full text-sm">
+          <div className="overflow-x-auto">
+          <table className="w-full text-sm min-w-[760px]">
             <thead>
               <tr className="border-b border-gray-50">
                 <th className="px-5 py-3 text-right text-xs font-semibold text-gray-400">ארגון</th>
@@ -197,13 +204,14 @@ export default function OrgsPageClient({ orgs, raisedByOrg = {}, stats: platform
 
                     {/* Actions */}
                     <td className="px-5 py-4">
-                      <OrgActions orgId={org.id} orgName={org.name} status={org.status} slug={org.slug} hasFundraising={org.has_fundraising !== false} />
+                      <OrgActions orgId={org.id} orgName={org.name} status={org.status} slug={org.slug} hasFundraising={org.has_fundraising !== false} archived={!!org.archived_at} />
                     </td>
                   </tr>
                 )
               })}
             </tbody>
           </table>
+          </div>
         )}
       </div>
 

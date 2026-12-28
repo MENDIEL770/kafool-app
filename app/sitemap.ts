@@ -34,6 +34,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .from('campaigns')
       .select('slug, created_at')
       .eq('status', 'active')
+      .is('archived_at', null)
       .not('slug', 'is', null)
       .order('created_at', { ascending: false })
       .limit(5000)

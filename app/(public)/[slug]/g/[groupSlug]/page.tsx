@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const supabase = adminClient()
 
   const { data: campaign } = await supabase
-    .from('campaigns').select('id, title, settings, org_id').eq('slug', slug).maybeSingle()
+    .from('campaigns').select('id, title, settings, org_id').eq('slug', slug).is('archived_at', null).maybeSingle()
   if (!campaign) return { title: 'Kafool' }
 
   const [{ data: org }, { data: group }] = await Promise.all([
@@ -72,7 +72,7 @@ export default async function GroupPage({ params, searchParams }: { params: Prom
   const { data: campaign } = await supabase
     .from('campaigns')
     .select('*')
-    .eq('slug', slug)
+    .eq('slug', slug).is('archived_at', null)
     .eq('status', 'active')
     .single()
 

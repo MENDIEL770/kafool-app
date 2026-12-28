@@ -70,7 +70,7 @@ export default function CampaignsPage() {
       // sticky org context (super admin: the entered org; else own org)
       const ctxOrgId = getClientOrgId(profile)
 
-      const query = supabase.from('campaigns').select('id, title, slug, status, raised_amount, goal_amount, settings').order('created_at', { ascending: false })
+      const query = supabase.from('campaigns').select('id, title, slug, status, raised_amount, goal_amount, settings').is('archived_at', null).order('created_at', { ascending: false })
       if (ctxOrgId) {
         query.eq('org_id', ctxOrgId)
         if (isSuper) {

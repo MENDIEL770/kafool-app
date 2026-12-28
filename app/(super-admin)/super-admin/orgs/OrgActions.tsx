@@ -3,15 +3,16 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { LogIn, Send, ChevronDown, KeyRound, Target, Megaphone, SlidersHorizontal, X, Check, Snowflake, Lock, Trash2 } from 'lucide-react'
+import { LogIn, Send, ChevronDown, KeyRound, Target, Megaphone, SlidersHorizontal, X, Check, Snowflake, Lock, Archive } from 'lucide-react'
 
-export default function OrgActions({ orgId, orgName = '', status, slug, ownerEmail, hasFundraising = true }: {
+export default function OrgActions({ orgId, orgName = '', status, slug, ownerEmail, hasFundraising = true, archived = false }: {
   orgId: string
   orgName?: string
   status: string
   slug: string
   ownerEmail?: string
   hasFundraising?: boolean
+  archived?: boolean
 }) {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
@@ -94,27 +95,24 @@ export default function OrgActions({ orgId, orgName = '', status, slug, ownerEma
     }
   }
 
-  // Permanently delete the org + all its data (cascade). Double-guarded: the
-  // super-admin must type the org's exact name, and the server re-verifies it.
-  async function deleteOrg() {
-    const typed = window.prompt(
-      `⚠️ פעולה בלתי הפיכה!\n\nמחיקת הארגון "${orgName}" תמחק לצמיתות את כל הקמפיינים, התרומות, הקבוצות והנתונים שלו.\n\nכדי לאשר — הקלד את שם הארגון בדיוק:`
-    )
-    if (typed == null) return
-    if (typed.trim() !== orgName.trim()) { alert('השם שהוקלד אינו תואם. המחיקה בוטלה.'); return }
+  // Archive (or restore) the org. Nothing is deleted: the org and its live
+  // campaigns are hidden from the lists and the public site, and can be restored.
+  async function setArchived(action: 'archive' | 'restore') {
+    if (action === 'archive' && !window.confirm(
+      `להעביר את "${orgName}" לארכיון?\n\nהארגון והקמפיינים שלו יוסתרו מהרשימות ומהאתר הציבורי. שום נתון לא נמחק, ואפשר לשחזר בכל רגע.`
+    )) return
     setDeleting(true)
-    const res = await fetch('/api/super-admin/orgs/delete', {
+    const res = await fetch('/api/super-admin/orgs/archive', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ orgId, confirmName: typed.trim() }),
+      body: JSON.stringify({ orgId, action }),
     })
     const data = await res.json().catch(() => ({}))
     setDeleting(false)
     if (res.ok) {
       setSettingsOpen(false)
-      alert(`הארגון "${data.name || orgName}" נמחק לצמיתות.`)
       router.refresh()
     } else {
-      alert(data.error || 'המחיקה נכשלה')
+      alert(data.error || 'הפעולה נכשלה')
     }
   }
 
@@ -303,13 +301,17 @@ export default function OrgActions({ orgId, orgName = '', status, slug, ownerEma
                 <p className="text-[11px] text-gray-400">פיצ׳רים מתקדמים (יתווספו בהמשך) ינוהלו מכאן — הפעלה/כיבוי וחיוב לכל מנהל.</p>
               </div>
 
-              {/* Danger zone — permanent delete */}
-              <div className="rounded-xl border border-red-200 bg-red-50/60 p-3.5">
-                <p className="text-xs font-bold text-red-600 mb-1">אזור מסוכן</p>
-                <p className="text-[11px] text-gray-500 mb-2.5">מחיקת החשבון תמחק לצמיתות את הארגון וכל הקמפיינים, התרומות והנתונים שלו. לא ניתן לשחזר.</p>
-                <button onClick={deleteOrg} disabled={busy}
-                  className="flex items-center gap-1.5 text-sm px-3.5 py-2 rounded-xl bg-red-600 text-white hover:bg-red-700 font-semibold disabled:opacity-40">
-                  <Trash2 className="w-4 h-4" /> {deleting ? 'מוחק…' : 'מחק חשבון לצמיתות'}
+              {/* Archive — never a hard delete */}
+              <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-3.5">
+                <p className="text-xs font-bold text-amber-700 mb-1">ארכיון</p>
+                <p className="text-[11px] text-gray-500 mb-2.5">
+                  {archived
+                    ? 'הארגון בארכיון. שחזור יחזיר אותו ואת הקמפיינים שהיו פעילים לפני ההעברה.'
+                    : 'העברה לארכיון מסתירה את הארגון והקמפיינים שלו מהרשימות ומהאתר. שום נתון לא נמחק.'}
+                </p>
+                <button onClick={() => setArchived(archived ? 'restore' : 'archive')} disabled={busy}
+                  className="flex items-center gap-1.5 text-sm px-3.5 py-2 rounded-xl bg-amber-600 text-white hover:bg-amber-700 font-semibold disabled:opacity-40">
+                  <Archive className="w-4 h-4" /> {deleting ? 'רגע…' : archived ? 'שחזר מהארכיון' : 'העבר לארכיון'}
                 </button>
               </div>
             </div>
