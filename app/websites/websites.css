@@ -1,0 +1,22 @@
+/* Page-specific additions for /websites (כפול בניית אתרים ומערכות). Reuses the
+   .kp system from services.css and the .svc card grid from marketing.css (both
+   imported on this route); only the portfolio grid lives here. Loaded only on
+   /websites. */
+
+.kp .wp { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px,2.2vw,28px); margin: clamp(40px,6vw,72px) 0 0; }
+@media (max-width: 860px) { .kp .wp { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .kp .wp { grid-template-columns: minmax(0, 1fr); } }
+
+.kp a.wp-card { display: block; overflow: hidden; border-radius: clamp(18px,2.4vw,26px); background: #14204A; color: #FFFFFF; text-decoration: none; box-shadow: 0 20px 48px -28px rgba(14,20,48,.5); transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+.kp .wp-im { display: block; aspect-ratio: 4 / 3; overflow: hidden; background: #1b2a5e; position: relative; }
+.kp .wp-im img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .7s cubic-bezier(.2,.8,.2,1); }
+/* Branded placeholder for cards with no screenshot yet */
+.kp .wp-ph { position: absolute; inset: 0; display: grid; place-items: center; background: radial-gradient(120% 120% at 70% 20%, #27387a, #14204A); }
+.kp .wp-ph svg { width: 44%; opacity: .5; }
+.kp .wp-cap { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 18px 18px; text-align: start; }
+.kp .wp-cap b { display: block; font-size: 17px; font-weight: 500; line-height: 1.3; }
+.kp .wp-cap small { display: block; font-size: 13px; opacity: .72; margin-top: 2px; }
+.kp .wp-go { width: 36px; height: 36px; border-radius: 999px; background: #FFFFFF; color: #14204A; display: grid; place-items: center; flex: none; transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+.kp .wp-go svg { width: 14px; height: 14px; transform: scaleX(-1); }
+@media (hover: hover) { .kp a.wp-card:hover { transform: translateY(-6px); } .kp a.wp-card:hover .wp-im img { transform: scale(1.04); } .kp a.wp-card:hover .wp-go { transform: rotate(-45deg); } }
+.kp a.wp-card:active { transform: scale(.985); transition: transform .1s ease-out; }
