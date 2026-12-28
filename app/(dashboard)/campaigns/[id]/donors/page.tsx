@@ -26,16 +26,27 @@ export default async function CampaignDonorsPage({ params }: { params: Promise<{
   // receipt_url is a dedicated column (added by migration); the receipt also lives
   // in kesher_raw.receiptLink, so fall back gracefully if the column isn't there yet.
   const donBase = 'id, amount, donor_name, donor_phone, donor_email, dedication, payment_status, created_at, kesher_transaction_id, group_id, payment_type, installments, monthly_amount, custom_data, kesher_raw'
+  // Paged: PostgREST returns at most 1000 rows per request, and a busy campaign
+  // has more. Archived (soft-deleted) donations are left out of the list.
+  async function loadAll(cols: string) {
+    const rows: unknown[] = []
+    for (let from = 0; ; from += 1000) {
+      const r = await supabase.from('donations').select(cols)
+        .eq('campaign_id', id).neq('payment_status', 'archived')
+        .order('created_at', { ascending: false }).order('id')
+        .range(from, from + 999)
+      if (r.error) return { rows: null, error: r.error }
+      rows.push(...(r.data ?? []))
+      if (!r.data || r.data.length < 1000) return { rows, error: null }
+    }
+  }
   let donations: unknown[] | null = null
   {
-    const r = await supabase.from('donations').select(donBase + ', receipt_url')
-      .eq('campaign_id', id).order('created_at', { ascending: false })
+    const r = await loadAll(donBase + ', receipt_url')
     if (r.error && /receipt_url/i.test(r.error.message)) {
-      const r2 = await supabase.from('donations').select(donBase)
-        .eq('campaign_id', id).order('created_at', { ascending: false })
-      donations = r2.data
+      donations = (await loadAll(donBase)).rows
     } else {
-      donations = r.data
+      donations = r.rows
     }
   }
 

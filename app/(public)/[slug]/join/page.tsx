@@ -12,7 +12,7 @@ function dec(s: string): string { try { return decodeURIComponent(s) } catch { r
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const slug = dec((await params).slug)
-  const { data } = await adminClient().from('campaigns').select('title').eq('slug', slug).maybeSingle()
+  const { data } = await adminClient().from('campaigns').select('title').eq('slug', slug).is('archived_at', null).maybeSingle()
   return { title: data?.title ? `פתחו קבוצת גיוס — ${data.title}` : 'פתחו קבוצת גיוס' }
 }
 
@@ -27,7 +27,7 @@ export default async function JoinPage({ params }: { params: Promise<{ slug: str
   const { data: campaign } = await supabase
     .from('campaigns')
     .select('id, title, slug, settings, cover_image_url, logo_url, org_id')
-    .eq('slug', slug)
+    .eq('slug', slug).is('archived_at', null)
     .maybeSingle()
   if (!campaign) notFound()
 

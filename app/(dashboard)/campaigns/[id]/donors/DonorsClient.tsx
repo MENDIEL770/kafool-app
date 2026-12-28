@@ -6,7 +6,7 @@ import { createClient } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Pencil, Trash2, X, Check, Plus, Search, FileSpreadsheet, Upload, Download, ChevronDown, Copy, ClipboardList, FileText, MessageCircle, RotateCcw } from 'lucide-react'
+import { Pencil, Archive, X, Check, Plus, Search, FileSpreadsheet, Upload, Download, ChevronDown, Copy, ClipboardList, FileText, MessageCircle, RotateCcw } from 'lucide-react'
 
 // One parsed row from the uploaded spreadsheet
 interface ImportRow {
@@ -375,14 +375,12 @@ export default function DonorsClient({ campaign, donations: initial, groups, pla
 
   // ── מחיקה ──
   async function deleteDonation(id: string, groupId: string | null) {
-    if (!confirm('למחוק תרומה זו?')) return
-    // .select() מחזיר את השורות שנמחקו בפועל — כדי לזהות חסימת RLS (0 שורות)
-    const { data, error } = await supabase.from('donations').delete().eq('id', id).select('id')
-    if (error) { alert('מחיקה נכשלה: ' + error.message); return }
-    if (!data || data.length === 0) {
-      alert('המחיקה לא בוצעה (הרשאה חסרה). יש להריץ את add_donations_delete_policy.sql ב-Supabase.')
-      return
-    }
+    if (!confirm('להעביר את התרומה לארכיון? היא תוסר מהרשימה ומהסכום, ולא תימחק.')) return
+    // Archive, never delete: the row stays in the database with status 'archived'.
+    // .select() returns the rows actually changed — 0 rows means RLS blocked it.
+    const { data, error } = await supabase.from('donations').update({ payment_status: 'archived' }).eq('id', id).select('id')
+    if (error) { alert('הפעולה נכשלה: ' + error.message); return }
+    if (!data || data.length === 0) { alert('הפעולה לא בוצעה (אין הרשאה).'); return }
     const next = donations.filter(d => d.id !== id)
     setDonations(next)
     await syncTotals(next, groupId ? [groupId] : [])
@@ -421,15 +419,12 @@ export default function DonorsClient({ campaign, donations: initial, groups, pla
   async function bulkDelete() {
     const ids = [...selected]
     if (ids.length === 0) return
-    if (!confirm(`למחוק ${ids.length} תרומות?`)) return
+    if (!confirm(`להעביר ${ids.length} תרומות לארכיון? הן יוסרו מהרשימה ומהסכום, ולא יימחקו.`)) return
     setBulkBusy(true)
     const rows = donations.filter(d => selected.has(d.id))
-    const { data, error } = await supabase.from('donations').delete().in('id', ids).select('id')
-    if (error) { alert('מחיקה נכשלה: ' + error.message); setBulkBusy(false); return }
-    if (!data || data.length === 0) {
-      alert('המחיקה לא בוצעה (הרשאה חסרה). יש להריץ את add_donations_delete_policy.sql ב-Supabase.')
-      setBulkBusy(false); return
-    }
+    const { data, error } = await supabase.from('donations').update({ payment_status: 'archived' }).in('id', ids).select('id')
+    if (error) { alert('הפעולה נכשלה: ' + error.message); setBulkBusy(false); return }
+    if (!data || data.length === 0) { alert('הפעולה לא בוצעה (אין הרשאה).'); setBulkBusy(false); return }
     const deletedIds = new Set(data.map(r => r.id))
     const affected = rows.filter(r => deletedIds.has(r.id)).map(r => r.group_id).filter(Boolean) as string[]
     const next = donations.filter(d => !deletedIds.has(d.id))
@@ -965,7 +960,7 @@ export default function DonorsClient({ campaign, donations: initial, groups, pla
           )}
           <button onClick={bulkDelete} disabled={bulkBusy}
             className="h-8 px-3 rounded-lg bg-red-500 hover:bg-red-600 text-sm font-semibold inline-flex items-center gap-1.5 disabled:opacity-50">
-            <Trash2 className="w-4 h-4" /> מחק
+            <Archive className="w-4 h-4" /> לארכיון
           </button>
           <button onClick={clearSelection} disabled={bulkBusy}
             className="h-8 px-3 rounded-lg hover:bg-white/20 text-sm font-medium">
@@ -1185,7 +1180,7 @@ export default function DonorsClient({ campaign, donations: initial, groups, pla
                             <button onClick={() => refundDonation(d.id, d.group_id, d.amount)} title="זיכוי / החזר לתורם (קשר) — מלא או חלקי" className="p-1.5 rounded hover:bg-orange-50 text-orange-400 transition-colors"><RotateCcw className="w-3.5 h-3.5" /></button>
                           )}
                           <button onClick={() => startEdit(d)} className="p-1.5 rounded hover:bg-blue-50 text-blue-400 transition-colors"><Pencil className="w-3.5 h-3.5" /></button>
-                          <button onClick={() => deleteDonation(d.id, d.group_id)} className="p-1.5 rounded hover:bg-red-50 text-red-400 transition-colors"><Trash2 className="w-3.5 h-3.5" /></button>
+                          <button onClick={() => deleteDonation(d.id, d.group_id)} aria-label="העבר לארכיון" title="העבר לארכיון" className="p-1.5 rounded hover:bg-amber-50 text-amber-500 transition-colors"><Archive className="w-3.5 h-3.5" /></button>
                         </div>
                       </td>
                     </>

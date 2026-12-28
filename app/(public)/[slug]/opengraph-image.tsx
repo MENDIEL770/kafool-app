@@ -34,7 +34,7 @@ async function renderOgImage({ slug }: { slug: string }) {
   const { data: campaign } = await supabase
     .from('campaigns')
     .select('title, goal_amount, raised_amount, settings, org_id')
-    .eq('slug', slug)
+    .eq('slug', slug).is('archived_at', null)
     .maybeSingle()
 
   const { data: org } = campaign

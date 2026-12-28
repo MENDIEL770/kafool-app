@@ -19,7 +19,7 @@ export default async function DonatePage({
   const { data: campaign } = await supabase
     .from('campaigns')
     .select('id, title, slug, settings, goal_amount, raised_amount, org_id')
-    .eq('slug', slug)
+    .eq('slug', slug).is('archived_at', null)
     .eq('status', 'active')
     .single()
 
