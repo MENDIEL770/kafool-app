@@ -1,42 +1,7 @@
 import Link from 'next/link'
+import { SITE_LINK_COLUMNS, LEGAL_LINKS } from '@/lib/site-links'
 
-const FOOTER_NAV = [
-  {
-    title: 'הפתרונות שלנו',
-    links: [
-      { label: 'דפי גיוס תרומות', href: '/contact' },
-      { label: 'מכירת כרטיסים ומוצרים', href: '/contact' },
-      { label: 'פדיון כפרות אונליין', href: '/contact' },
-      { label: 'קמפיין שגרירים ומתרימים', href: '/contact' },
-      { label: 'ניהול קמפיין ואסטרטגיה', href: '/contact' },
-    ],
-  },
-  {
-    title: 'פלטפורמה',
-    links: [
-      { label: 'אודות כפול', href: '/about' },
-      { label: 'שאלות ותשובות', href: '/faq' },
-      { label: 'העיצובים שלנו', href: '/design' },
-      { label: 'צור קשר', href: '/contact' },
-    ],
-  },
-  {
-    title: 'למנהלי קמפיין',
-    links: [
-      { label: 'כניסה למערכת', href: '/login' },
-      { label: 'פתיחת חשבון', href: '/register' },
-      { label: 'דשבורד', href: '/dashboard' },
-    ],
-  },
-  {
-    title: 'משפטי',
-    links: [
-      { label: 'הצהרת נגישות', href: '/accessibility' },
-      { label: 'תנאי שימוש', href: '/terms' },
-      { label: 'מדיניות פרטיות', href: '/privacy' },
-    ],
-  },
-]
+const FOOTER_NAV = SITE_LINK_COLUMNS
 
 // Kafool infinity symbol SVG (static, no animation for footer)
 function KafoolFooterLogo() {
@@ -111,7 +76,9 @@ export default function Footer() {
       <div className="border-t border-gray-800">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-500">
           <span>© {year} Kafool — כל הזכויות שמורות</span>
-          <span className="text-gray-600">גיוס תרומות · מכירות · כפרות · שגרירים — הכל במקום אחד</span>
+          <nav aria-label="משפטי" className="flex flex-wrap gap-x-5">
+            {LEGAL_LINKS.map(l => <Link key={l.href} href={l.href} className="inline-flex items-center min-h-9 text-gray-400 hover:text-white transition-colors">{l.label}</Link>)}
+          </nav>
         </div>
       </div>
     </footer>

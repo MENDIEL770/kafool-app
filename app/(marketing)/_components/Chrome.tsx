@@ -1,4 +1,5 @@
 import { Wordmark } from './ui'
+import { SITE_LINK_COLUMNS, LEGAL_LINKS } from '@/lib/site-links'
 
 const XIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
@@ -93,12 +94,11 @@ export function Footer() {
           <p className="f-blurb">פלטפורמת גיוס תרומות לבתי חב״ד, עמותות ומוסדות. כפול בהשפעה. כפול בתוצאה.</p>
           <address className="f-addr"><a href="mailto:admin@kafool.com">admin@kafool.com</a><a href="/contact">טופס יצירת קשר</a></address>
         </div>
-        <nav aria-label="פתרונות"><p className="f-h">פתרונות</p><div className="f-l"><a href="/contact">דפי גיוס</a><a href="/contact">מכירת כרטיסים ומוצרים</a><a href="/contact">פדיון כפרות</a><a href="/contact">שגרירים</a></div></nav>
-        <nav aria-label="כפול לעסקים"><p className="f-h">כפול לעסקים</p><div className="f-l"><a href="/marketing">כפול מרקטינג</a><a href="/websites">בניית אתרים ומערכות</a><a href="/design">העיצובים שלנו</a><a href="/services">שירות קמפיין מלא</a></div></nav>
-        <nav aria-label="פלטפורמה"><p className="f-h">פלטפורמה</p><div className="f-l"><a href="/about">אודות</a><a href="/faq">שאלות ותשובות</a><a href="/contact">צור קשר</a></div></nav>
-        <nav aria-label="מנהלי קמפיין"><p className="f-h">למנהלי קמפיין</p><div className="f-l"><a href="/login">כניסה למערכת</a><a href="/register">פתיחת חשבון</a><a href="/dashboard">דשבורד</a></div></nav>
+        {SITE_LINK_COLUMNS.map(col => (
+          <nav key={col.title} aria-label={col.title}><p className="f-h">{col.title}</p><div className="f-l">{col.links.map(l => <a key={l.label} href={l.href}>{l.label}</a>)}</div></nav>
+        ))}
       </div>
-      <div className="f-bot"><span>© 2026 כפול. כל הזכויות שמורות.</span><nav><a href="/privacy">פרטיות</a><a href="/terms">תנאי שימוש</a><a href="/accessibility">נגישות</a></nav></div>
+      <div className="f-bot"><span>© 2026 כפול. כל הזכויות שמורות.</span><nav>{LEGAL_LINKS.map(l => <a key={l.href} href={l.href}>{l.label}</a>)}</nav></div>
     </footer>
   )
 }

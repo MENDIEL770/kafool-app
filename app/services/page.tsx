@@ -6,6 +6,7 @@ import { Mark, NavLogo, WaIcon } from './_svg'
 import Quiz from './Quiz'
 import ContactForm from './ContactForm'
 import ServicesRuntime from './ServicesRuntime'
+import SiteFooterLinks from '@/components/site/SiteFooterLinks'
 
 const noto = Noto_Sans_Hebrew({ subsets: ['hebrew', 'latin'], weight: ['400', '500', '600', '700', '800'], display: 'swap', variable: '--font-services' })
 
@@ -273,6 +274,7 @@ export default function ServicesPage() {
             <div>כפול בהשפעה. כפול בתוצאה.</div>
             <a href="mailto:admin@kafool.com" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44 }}>admin@kafool.com</a>
           </footer>
+          <SiteFooterLinks />
         </div>
       </section>
     </div>
