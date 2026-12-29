@@ -2,8 +2,10 @@
 // always on. Shared by the settings screen, the public page and the checkout API.
 export const CARDCOM_METHODS = ['hok', 'bit', 'apple_pay', 'google_pay'] as const
 export type CardcomMethod = typeof CARDCOM_METHODS[number]
-/** future_date isn't a payment method: it lets the donor postpone the (first) charge. */
-export type CardcomMethods = Record<CardcomMethod | 'future_date', boolean>
+/** Not payment methods: future_date lets the donor postpone the (first) charge;
+ *  receipt has CardCom issue a receipt with every payment. */
+export type CardcomOption = 'future_date' | 'receipt'
+export type CardcomMethods = Record<CardcomMethod | CardcomOption, boolean>
 
 const ilDay = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(d)
 /** Allowed future charge dates (yyyy-mm-dd, Israel time): tomorrow up to six months ahead. */
@@ -18,5 +20,5 @@ export function validChargeDate(v: unknown): v is string {
 
 export function cardcomMethods(raw: unknown): CardcomMethods {
   const m = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
-  return { hok: m.hok === true, bit: m.bit === true, apple_pay: m.apple_pay === true, google_pay: m.google_pay === true, future_date: m.future_date === true }
+  return { hok: m.hok === true, bit: m.bit === true, apple_pay: m.apple_pay === true, google_pay: m.google_pay === true, future_date: m.future_date === true, receipt: m.receipt === true }
 }

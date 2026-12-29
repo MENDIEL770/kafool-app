@@ -49,6 +49,12 @@ export async function POST(req: NextRequest) {
       operation: chargeDate ? 'CreateTokenOnly' : months ? 'ChargeAndCreateToken' : 'ChargeOnly',
       amount,
       authorizeOnly: !!chargeDate,
+      // No receipt for a postponed charge: nothing was paid yet.
+      receipt: methods.receipt && !chargeDate ? {
+        description: `תרומה - ${(campaign as { title?: string }).title || ''}`.trim(),
+        name: b.anonymous ? 'תורם אנונימי' : String(b.name || '').trim() || 'תורם',
+        email: String(b.email || '').trim() || undefined, phone: String(b.phone || '').trim() || undefined,
+      } : undefined,
       coinId: 1,
       language: b.lang === 'en' ? 'en' : 'he',
       productName: months ? `הוראת קבע ₪${amount} × ${months} חודשים` : (campaign as { title?: string }).title || 'תרומה',

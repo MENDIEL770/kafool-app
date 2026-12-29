@@ -1,9 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServiceClient } from '@/lib/supabase/server'
 import { webhookAuthorized } from '@/lib/webhook-auth'
-import { noteCardcomCharge, recordCardcomDonation } from '@/lib/cardcom/record'
+import { noteCardcomCharge, noteCardcomReceipt, recordCardcomDonation } from '@/lib/cardcom/record'
 
 export const runtime = 'nodejs'
+
+// CardCom's numeric document codes → the names its v11 API takes (receipts only).
+const DOC_TYPES: Record<string, string> = { '1': 'TaxInvoiceAndReceipt', '3': 'Receipt', '400': 'ReceiptForTaxInvoice', '405': 'DonationReceipt' }
 
 // CardCom posts here (server→server) after a transaction. We treat it only as a
 // trigger and verify via GetLpResult (lib/cardcom/record). Always return 200 fast
@@ -42,6 +45,14 @@ export async function POST(req: NextRequest) {
   if (body.RecordType === 'DetailRecurring' && body.RecurringId && rowId) {
     try { note = await noteCardcomCharge(supabase, { recurringId: String(body.RecurringId), rowId }) }
     catch (e) { note = `cardcom charge report error: ${e instanceof Error ? e.message : String(e)}` }
+  }
+  // Document report ("Reporting document creation to an external system").
+  const docNumber = Number(body.DocNumber) || 0
+  const docType = DOC_TYPES[String(body.DocType)]
+  const accountId = String(body.ExtReadInvoiceHead_CustomerNumber || '')
+  if (docNumber && docType && accountId) {
+    try { note = await noteCardcomReceipt(supabase, { accountId, docType, docNumber }) }
+    catch (e) { note = `cardcom receipt error: ${e instanceof Error ? e.message : String(e)}` }
   }
   if (lowProfileId && campaignId) {
     try { note = await recordCardcomDonation(supabase, { lowProfileId, campaignId }) }
