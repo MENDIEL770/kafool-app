@@ -6,7 +6,7 @@ alter table public.organizations
   add column if not exists cardcom_api_name     text,   -- encrypted
   add column if not exists cardcom_api_password text,   -- encrypted
   add column if not exists cardcom_active       boolean default false,
-  add column if not exists cardcom_methods      jsonb not null default '{}'::jsonb;  -- { hok, bit, apple_pay, google_pay, future_date }
+  add column if not exists cardcom_methods      jsonb not null default '{}'::jsonb;  -- { hok, bit, apple_pay, google_pay, future_date, receipt }
 
 -- The public donation page needs to know which payment buttons to show.
 grant select (cardcom_active, cardcom_methods) on public.organizations to anon;

@@ -26,6 +26,7 @@ export interface LowProfileParams {
   name?: string
   email?: string
   phone?: string
+  receipt?: { description: string; name: string; email?: string; phone?: string }   // issue a receipt with the charge
   authorizeOnly?: boolean    // CreateTokenOnly: have the issuer approve Amount now (J5), without charging
   maxPayments?: number       // number-of-payments dropdown (installments)
   customFields?: { Id: number; Value: string }[]
@@ -52,6 +53,7 @@ export interface LpResult {
     CardOwnerName?: string; CardOwnerEmail?: string; CardOwnerPhone?: string; IsRefund?: boolean
   } | null
   UIValues?: { CardOwnerName?: string; CardOwnerEmail?: string; CardOwnerPhone?: string } | null
+  DocumentInfo?: { ResponseCode?: number; DocumentUrl?: string | null; DocumentNumber?: number } | null
   ExternalPaymentVector?: string | null   // Bit / ApplePay / GooglePay…, empty for a card
   TokenInfo?: { Token?: string; TokenExDate?: string; CardYear?: number; CardMonth?: number } | null
 }
@@ -87,6 +89,14 @@ export async function createLowProfile(creds: CardcomCreds, p: LowProfileParams)
       ...(p.phone ? { CardOwnerPhoneValue: p.phone } : {}),
       ...(p.customFields?.length ? { CustomFields: p.customFields } : {}),
     },
+    // Document type is left to the terminal's own setting (Auto): the kind of receipt
+    // an organization may issue is its accountant's call, not ours.
+    ...(p.receipt ? { Document: {
+      DocumentTypeToCreate: 'Auto', Name: p.receipt.name.slice(0, 50), IsVatFree: true,
+      ...(p.receipt.email ? { Email: p.receipt.email, IsSendByEmail: true } : {}),
+      ...(p.receipt.phone ? { Mobile: p.receipt.phone } : {}),
+      Products: [{ Description: p.receipt.description.slice(0, 250), Quantity: 1, UnitCost: p.amount, IsVatFree: true }],
+    } } : {}),
     ...(p.authorizeOnly ? { AdvancedDefinition: { JValidateType: 5 } } : {}),
     ...(p.maxPayments && p.maxPayments > 1 ? { AdvancedDefinition: { MaxNumOfPayments: p.maxPayments } } : {}),
   })
@@ -125,7 +135,7 @@ export function nextMonthlyDate(from: Date): string {
 /** Open a standing order at CardCom (its "Name to Value" interface; v11 can only
  *  read them). CardCom then charges the card every month by itself. NOT idempotent:
  *  every call opens another standing order, so callers must run it once per payment. */
-export async function createRecurring(creds: CardcomCreds, p: RecurringParams): Promise<{ ok: boolean; recurringId?: string; error?: string }> {
+export async function createRecurring(creds: CardcomCreds, p: RecurringParams): Promise<{ ok: boolean; recurringId?: string; accountId?: string; error?: string }> {
   const form = new URLSearchParams({
     TerminalNumber: String(creds.terminal),
     UserName: creds.apiName,
@@ -150,7 +160,7 @@ export async function createRecurring(creds: CardcomCreds, p: RecurringParams): 
   const res = await fetch('https://secure.cardcom.solutions/interface/RecurringPayment.aspx', { method: 'POST', body: form, signal: AbortSignal.timeout(20_000) })
   const out = new URLSearchParams(await res.text())
   if (out.get('ResponseCode') !== '0') return { ok: false, error: out.get('Description') || `code ${out.get('ResponseCode')}` }
-  return { ok: true, recurringId: out.get('Recurring0.RecurringId') || undefined }
+  return { ok: true, recurringId: out.get('Recurring0.RecurringId') || undefined, accountId: out.get('AccountId') || undefined }
 }
 
 export interface RecurringCharge { RowID?: number; RecurringId?: number; PaymentNum?: number; Status?: string; SumToBill?: number }
@@ -175,4 +185,12 @@ export function getRecurringCharge(creds: CardcomCreds, rowId: number): Promise<
     req.on('timeout', () => req.destroy(new Error('timeout'))).on('error', reject)
     req.end(body)
   })
+}
+
+/** Link to an issued document (receipt). Needs the API password. */
+export async function getDocumentUrl(creds: CardcomCreds, docType: string, docNumber: number): Promise<string | null> {
+  const r = await post<{ ResponseCode?: number; DocUrl?: string | null }>('Documents/CreateDocumentUrl', {
+    ApiName: creds.apiName, ApiPassword: creds.apiPassword, DocumentType: docType, DocumentNumber: docNumber,
+  })
+  return r.ResponseCode === 0 ? r.DocUrl || null : null
 }

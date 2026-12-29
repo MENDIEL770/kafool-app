@@ -1,7 +1,9 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { getOrgCardcom } from './org'
-import { createRecurring, getLpResult, getRecurringCharge, nextMonthlyDate } from './client'
+import { createRecurring, getDocumentUrl, getLpResult, getRecurringCharge, nextMonthlyDate } from './client'
 import { attachCustomData, recomputeCampaignRaised } from '../donations'
+
+const httpsUrl = (u: unknown) => (typeof u === 'string' && u.startsWith('https://') ? u : null)
 
 /** Record a CardCom donation from its LowProfileId — the source of truth is
  *  GetLpResult (never the webhook/redirect payload). Idempotent on the CardCom
@@ -38,9 +40,13 @@ export async function recordCardcomDonation(
   if (future && (!r.TokenInfo?.Token || (t?.ResponseCode != null && ![0, 700, 701].includes(t.ResponseCode)))) return `cardcom lp ${args.lowProfileId}: card not approved for a future charge`
 
   const txn = `cc:${future ? args.lowProfileId : r.TranzactionId || args.lowProfileId}`
-  const { data: existing } = await supabase.from('donations').select('id, payment_status').eq('kesher_transaction_id', txn).maybeSingle()
+  const receiptUrl = httpsUrl(r.DocumentInfo?.DocumentUrl)
+  const { data: existing } = await supabase.from('donations').select('id, payment_status, receipt_url').eq('kesher_transaction_id', txn).maybeSingle()
   if (existing) {
-    const st = (existing as { payment_status?: string }).payment_status
+    const e = existing as { id: string; payment_status?: string; receipt_url?: string | null }
+    // The receipt can be ready a moment after the charge — pick it up on the next call.
+    if (!e.receipt_url && receiptUrl) await supabase.from('donations').update({ receipt_url: receiptUrl }).eq('id', e.id)
+    const st = e.payment_status
     return st === 'pending' || st === 'failed' ? `cardcom: ${txn} is ${st}` : `cardcom: duplicate ${txn}`
   }
 
@@ -71,7 +77,7 @@ export async function recordCardcomDonation(
     group_id: groupId, payment_status: future ? 'pending' : 'completed',   // future: until the charge is really scheduled
     payment_type: isHok ? 'hok' : 'one_time',
     ...(isHok ? { monthly_amount: paid, installments: 1 } : {}),
-    kesher_transaction_id: txn, kesher_raw: raw,
+    kesher_transaction_id: txn, kesher_raw: raw, receipt_url: receiptUrl,
   }).select('id').single()
   // The webhook and the thank-you page race; the unique transaction id lets one win.
   if (error) return error.code === '23505' ? `cardcom: ${future ? `${txn} is being handled` : `duplicate ${txn}`}` : `cardcom insert error: ${error.message}`
@@ -88,12 +94,13 @@ export async function recordCardcomDonation(
       lowProfileId: args.lowProfileId, monthly: paid, charges: future ? total : months - 1, firstCharge,
       description: `תרומה - ${(campaign as { title?: string }).title || ''}`.trim(),
       returnValue: donationId, name: name || 'תורם', email, phone,
-    }).catch((e: unknown) => ({ ok: false as const, recurringId: undefined, error: e instanceof Error ? e.message : String(e) }))
+    }).catch((e: unknown) => ({ ok: false as const, recurringId: undefined, accountId: undefined, error: e instanceof Error ? e.message : String(e) }))
     if (res.ok) {
       // Approved for the whole commitment → it counts now, even before the money moves.
       await supabase.from('donations').update({
         payment_status: 'completed', amount: paid * total, ...(isHok ? { installments: months } : {}),
         kesher_obligation_ref: res.recurringId || null,
+        kesher_raw: { ...raw, cardcomAccountId: res.accountId },   // links later monthly receipts to this donation
       }).eq('id', donationId)
       if (future) hokData = { __starts_at: firstCharge }
       hokNote = `, standing order ${res.recurringId || '?'} opened, next charge ${firstCharge}`
@@ -143,4 +150,26 @@ export async function noteCardcomCharge(supabase: SupabaseClient, args: { recurr
     return `cardcom standing order ${args.recurringId}: charge ${num} ${row.Status}`
   }
   return `cardcom standing order ${args.recurringId}: charge ${args.rowId} not matched (logged only)`
+}
+
+/** CardCom reports every document it issues. Monthly receipts of a standing order (and
+ *  the receipt of a postponed charge) only arrive this way, after the charge itself.
+ *  The link is fetched from CardCom, never taken from the unsigned report. */
+export async function noteCardcomReceipt(supabase: SupabaseClient, args: { accountId: string; docType: string; docNumber: number }): Promise<string> {
+  const label = `cardcom receipt ${args.docNumber}`
+  const { data } = await supabase.from('donations').select('id, org_id, custom_data')
+    .eq('kesher_raw->>cardcomAccountId', args.accountId).like('kesher_transaction_id', 'cc:%').limit(5)
+  for (const d of (data || []) as { id: string; org_id: string; custom_data: Record<string, unknown> | null }[]) {
+    const creds = await getOrgCardcom(supabase, d.org_id)
+    if (!creds?.apiPassword) continue
+    const url = httpsUrl(await getDocumentUrl(creds, args.docType, args.docNumber))
+    if (!url) continue
+    const kept = Array.isArray(d.custom_data?.__receipts) ? d.custom_data.__receipts as string[] : []
+    // receipt_url always shows the latest one; every link is kept.
+    await supabase.from('donations').update({
+      receipt_url: url, custom_data: { ...(d.custom_data || {}), __receipts: kept.includes(url) ? kept : [...kept, url] },
+    }).eq('id', d.id)
+    return `${label} saved`
+  }
+  return `${label}: no matching standing order (logged only)`
 }

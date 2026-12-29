@@ -19,9 +19,12 @@ export async function POST(req: NextRequest) {
   const confirmed = /recorded|duplicate/.test(note)
   // Postponed charge: tell the donor when the card will actually be charged.
   let startsAt: string | null = null
+  let receiptUrl: string | null = null
   if (confirmed) {
-    const { data } = await supabase.from('donations').select('custom_data').eq('kesher_transaction_id', `cc:${lowProfileId}`).maybeSingle()
-    startsAt = String((data as { custom_data?: Record<string, unknown> | null } | null)?.custom_data?.__starts_at || '') || null
+    const { data } = await supabase.from('donations').select('custom_data, receipt_url').eq('campaign_id', campaignId).eq('kesher_raw->>lowProfileId', lowProfileId).maybeSingle()
+    const d = data as { custom_data?: Record<string, unknown> | null; receipt_url?: string | null } | null
+    startsAt = String(d?.custom_data?.__starts_at || '') || null
+    receiptUrl = d?.receipt_url || null
   }
-  return NextResponse.json({ confirmed, startsAt })
+  return NextResponse.json({ confirmed, startsAt, receiptUrl })
 }

@@ -1,16 +1,17 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { CalendarClock, Check, Copy, RefreshCw } from 'lucide-react'
+import { CalendarClock, Check, Copy, ReceiptText, RefreshCw } from 'lucide-react'
 import { ApplePayLogo, BitLogo, GoogleG } from '@/components/ui/PayLogos'
-import type { CardcomMethod, CardcomMethods } from '@/lib/cardcom/methods'
+import type { CardcomMethods } from '@/lib/cardcom/methods'
 
-const METHODS: { key: CardcomMethod | 'future_date'; label: string; note: string; icon: React.ReactNode }[] = [
+const METHODS: { key: keyof CardcomMethods; label: string; note: string; icon: React.ReactNode }[] = [
   { key: 'hok', label: 'הוראת קבע', note: 'דורש במסוף: אסימונים + הוראות קבע', icon: <RefreshCw className="w-5 h-5 text-blue-600" /> },
   { key: 'bit', label: 'ביט', note: 'דורש ביט פעיל במסוף', icon: <BitLogo className="w-6 h-6" /> },
   { key: 'apple_pay', label: 'Apple Pay', note: 'מוצג רק במכשירי אפל', icon: <ApplePayLogo className="w-8 text-black" /> },
   { key: 'google_pay', label: 'Google Pay', note: 'דורש Google Pay פעיל במסוף', icon: <GoogleG className="w-5 h-5" /> },
   { key: 'future_date', label: 'בחירת תאריך חיוב', note: 'דורש במסוף: אסימונים + הוראות קבע', icon: <CalendarClock className="w-5 h-5 text-blue-600" /> },
+  { key: 'receipt', label: 'קבלה אוטומטית', note: 'דורש מודול מסמכים; סוג הקבלה נקבע בקארדקום', icon: <ReceiptText className="w-5 h-5 text-blue-600" /> },
 ]
 
 // Per-org CardCom connection. Terminal is a plain identifier; API name + password
@@ -22,7 +23,7 @@ export default function CardcomConnectCard() {
   const [hasApiName, setHasApiName] = useState(false)
   const [hasApiPassword, setHasApiPassword] = useState(false)
   const [active, setActive] = useState(false)
-  const [methods, setMethods] = useState<CardcomMethods>({ hok: false, bit: false, apple_pay: false, google_pay: false, future_date: false })
+  const [methods, setMethods] = useState<CardcomMethods>({ hok: false, bit: false, apple_pay: false, google_pay: false, future_date: false, receipt: false })
   const [webhookUrl, setWebhookUrl] = useState('')
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)

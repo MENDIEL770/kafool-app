@@ -47,7 +47,7 @@ export default function ThanksClient({
   const [seconds, setSeconds] = useState(10)
   const [startsAt, setStartsAt] = useState<string | null>(null)   // CardCom postponed charge
   const [donorName, setDonorName] = useState<string | null>(null)
-  const [receipt] = useState<string | null>(receiptUrl)
+  const [receipt, setReceipt] = useState<string | null>(receiptUrl)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   // CardCom: the modal stashed the LowProfileId in localStorage. Verify + record it
@@ -67,7 +67,7 @@ export default function ThanksClient({
             method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ lowProfileId: cc.lp, campaignId: cc.campaignId, groupSlug: cc.groupSlug || '' }),
           }).then(x => x.json()).catch(() => ({}))
-          if (r?.confirmed) { if (r.startsAt && !stop) setStartsAt(String(r.startsAt)); try { localStorage.removeItem('kafool_cardcom') } catch {}; if (!stop) setPhase('confirmed'); return }
+          if (r?.confirmed) { if (r.startsAt && !stop) setStartsAt(String(r.startsAt)); if (String(r.receiptUrl || '').startsWith('https://') && !stop) setReceipt(r.receiptUrl); try { localStorage.removeItem('kafool_cardcom') } catch {}; if (!stop) setPhase('confirmed'); return }
           await new Promise(res => setTimeout(res, 2500))
         }
         if (!stop) setPhase(p => p === 'confirmed' ? p : 'pending')
@@ -145,12 +145,12 @@ export default function ThanksClient({
   // Auto-return countdown runs only on the confirmed screen — and only with the
   // default CTA (a custom link should not be overridden by an auto-redirect).
   useEffect(() => {
-    if (phase !== 'confirmed' || customCta) return
+    if (phase !== 'confirmed' || customCta || receipt) return   // leave time to open the receipt
     const t = setInterval(() => {
       setSeconds(s => { if (s <= 1) { clearInterval(t); goToCampaign(); return 0 } return s - 1 })
     }, 1000)
     return () => clearInterval(t)
-  }, [phase, slug, customCta])
+  }, [phase, slug, customCta, receipt])
 
   // ── Verifying: spinning "confirming your payment" screen ──
   if (phase === 'verifying') {
@@ -264,7 +264,7 @@ export default function ThanksClient({
           >
             {buttonLabel?.trim() || 'חזרה לדף הקמפיין'}
           </button>
-          {!customCta && <p className="text-gray-400 text-xs">חוזר אוטומטית בעוד {seconds} שניות...</p>}
+          {!customCta && !receipt && <p className="text-gray-400 text-xs">חוזר אוטומטית בעוד {seconds} שניות...</p>}
         </div>
       </div>
     </div>
