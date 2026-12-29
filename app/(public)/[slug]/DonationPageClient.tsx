@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/client'
 import { sanitizeHtml } from '@/lib/sanitize'
 import { track, trackOnce } from '@/lib/track'
 import type { Campaign, Group } from '@/types'
+import type { CardcomMethods } from '@/lib/cardcom/methods'
 import { Search, Share2, Heart, Menu, X, ChevronDown, ChevronLeft, ChevronRight, Globe, ArrowLeft } from 'lucide-react'
 import { resolveBuilderConfig, activeBlockMap, radiusToButtonClass } from '@/lib/builder-config'
 
@@ -200,7 +201,7 @@ type GroupSettings = {
   primary_color?: string | null
 }
 interface ActiveGroup { id: string; name: string; slug: string; goal_amount: number; raised_amount: number; manager_name: string | null; image_url?: string | null; donorCount?: number; settings?: GroupSettings | null }
-interface PaymentUrls { one_time: string; hok: string; bit: string; bank: string; one_time_en?: string; hok_en?: string }
+interface PaymentUrls { one_time: string; hok: string; bit: string; bank: string; one_time_en?: string; hok_en?: string; cardcom?: CardcomMethods }
 interface NedarimConfig { mosad: string; apiValid: string; active: boolean }
 interface Props { org: Org; campaign: Campaign; donations: Donation[]; groups: Group[]; gallery: GalleryItem[]; activeGroup?: ActiveGroup; donationUrl?: string; paymentUrls?: PaymentUrls; paymentProvider?: string; nedarim?: NedarimConfig | null; initialLang?: Lang }
 

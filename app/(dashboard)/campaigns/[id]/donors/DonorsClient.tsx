@@ -85,7 +85,7 @@ const PAYMENT_METHODS = [
   { value: 'transfer', label: 'העברה' },
   { value: 'cash', label: 'מזומן' },
 ] as const
-const METHOD_LABEL: Record<string, string> = { credit: 'אשראי', bit: 'ביט', transfer: 'העברה', cash: 'מזומן' }
+const METHOD_LABEL: Record<string, string> = { credit: 'אשראי', bit: 'ביט', hok: 'הוראת קבע', apple_pay: 'Apple Pay', google_pay: 'Google Pay', transfer: 'העברה', cash: 'מזומן' }
 function donationMethod(d: { custom_data?: Record<string, string> | null; kesher_transaction_id?: string | null }): string | null {
   const m = d.custom_data?.payment_method
   if (m && METHOD_LABEL[m]) return METHOD_LABEL[m]
@@ -102,6 +102,7 @@ function donationSource(
 ): { label: string; cls: string } {
   if (d.custom_data?.payment_method === 'stripe') return { label: 'סטרייפ', cls: 'bg-indigo-50 text-indigo-700' }
   if (!d.kesher_transaction_id) return { label: 'ידני', cls: 'bg-blue-50 text-blue-700' }
+  if (d.kesher_transaction_id.startsWith('cc:')) return { label: 'קארדקום', cls: 'bg-green-50 text-green-700' }
   return provider === 'nedarim'
     ? { label: 'נדרים', cls: 'bg-green-50 text-green-700' }
     : { label: 'קשר', cls: 'bg-green-50 text-green-700' }
@@ -1078,6 +1079,7 @@ export default function DonorsClient({ campaign, donations: initial, groups, pla
             ['טלפון', d.donor_phone], ['אימייל', d.donor_email], ['קבוצה', groupName(d.group_id)],
             ['הקדשה', d.dedication], ['הערה פנימית', d.custom_data?.manager_note],
             ['יום חיוב', d.custom_data?.__charge_day], ['תחילת חיוב', d.custom_data?.__starts_at],
+            ['חיובים שעברו', d.custom_data?.__charges_done], ['בעיה בחיוב', d.custom_data?.__charge_problem],
             // answers from the campaign's own form; the system's keys are Latin or start with __
             ...customEntries(d).filter(([k]) => /[\u0590-\u05FF]/.test(k)),
           ]
@@ -1309,7 +1311,12 @@ export default function DonorsClient({ campaign, donations: initial, groups, pla
                           const partial = d.payment_status === 'completed' && Number((d.custom_data as Record<string, string> | null)?.refunded_amount) > 0
                           const cls = d.payment_status === 'completed' ? (partial ? 'bg-orange-50 text-orange-700' : 'bg-green-100 text-green-700') : d.payment_status === 'refunded' ? 'bg-orange-100 text-orange-700' : 'bg-gray-100 text-gray-500'
                           const label = d.payment_status === 'refunded' ? 'הוחזר' : partial ? `הוחזר חלקית (₪${(d.custom_data as Record<string, string>).refunded_amount})` : d.payment_status === 'completed' ? 'הושלם' : d.payment_status
-                          return <span className={`text-xs px-2 py-0.5 rounded-full ${cls}`}>{label}</span>
+                          const cd = d.custom_data as Record<string, string> | null
+                          return <>
+                            <span className={`text-xs px-2 py-0.5 rounded-full ${cls}`}>{label}</span>
+                            {d.kesher_transaction_id?.startsWith('cc:') && cd?.__starts_at && !cd.__charges_done && <span className="block text-[11px] text-gray-500 mt-1">חיוב מ־{cd.__starts_at}</span>}
+                            {cd?.__charge_problem && <span className="block text-[11px] text-red-600 mt-1">{cd.__charge_problem}</span>}
+                          </>
                         })()}
                       </td>
                       <td className="px-4 py-3">

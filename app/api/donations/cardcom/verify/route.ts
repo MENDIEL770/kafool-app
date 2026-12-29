@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServiceClient } from '@/lib/supabase/server'
 import { recordCardcomDonation } from '@/lib/cardcom/record'
+import { rateLimit, clientIp } from '@/lib/rate-limit'
 
 export const runtime = 'nodejs'
 
@@ -11,11 +12,16 @@ export async function POST(req: NextRequest) {
   const b = await req.json().catch(() => ({}))
   const lowProfileId = String(b.lowProfileId || '').trim()
   const campaignId = String(b.campaignId || '').trim()
-  const groupSlug = String(b.groupSlug || '').trim()
-  if (!lowProfileId || !campaignId) return NextResponse.json({ confirmed: false })
+  if (!lowProfileId || !campaignId || !rateLimit(`cc-verify:${clientIp(req)}`, 60, 60_000)) return NextResponse.json({ confirmed: false })
 
   const supabase = await createServiceClient()
-  const note = await recordCardcomDonation(supabase, { lowProfileId, campaignId, groupSlug }).catch(() => 'error')
+  const note = await recordCardcomDonation(supabase, { lowProfileId, campaignId }).catch(() => 'error')
   const confirmed = /recorded|duplicate/.test(note)
-  return NextResponse.json({ confirmed, note })
+  // Postponed charge: tell the donor when the card will actually be charged.
+  let startsAt: string | null = null
+  if (confirmed) {
+    const { data } = await supabase.from('donations').select('custom_data').eq('kesher_transaction_id', `cc:${lowProfileId}`).maybeSingle()
+    startsAt = String((data as { custom_data?: Record<string, unknown> | null } | null)?.custom_data?.__starts_at || '') || null
+  }
+  return NextResponse.json({ confirmed, startsAt })
 }

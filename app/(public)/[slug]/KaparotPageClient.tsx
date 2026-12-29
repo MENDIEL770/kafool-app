@@ -24,7 +24,7 @@ interface Org { id: string; name: string; logo_url?: string | null }
 
 interface Props {
   org: Org; campaign: Campaign; initialLang?: 'he' | 'en'; donationUrl: string
-  paymentUrls: { one_time: string; hok: string; bit: string; bank: string; one_time_en?: string; hok_en?: string }
+  paymentUrls: { one_time: string; hok: string; bit: string; bank: string; one_time_en?: string; hok_en?: string; cardcom?: import('@/lib/cardcom/methods').CardcomMethods }
   paymentProvider: string; nedarim: { mosad: string; apiValid: string; active: boolean } | null
   // When set, donations record into another campaign + group (money & totals go
   // there) instead of this kaparot campaign. Same org → same payment pages.
