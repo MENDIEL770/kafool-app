@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { notFound } from 'next/navigation'
 import CampaignNav from './CampaignNav'
+import { canManageCampaign } from '@/lib/campaign-access'
 
 export default async function CampaignLayout({
   children,
@@ -18,7 +19,8 @@ export default async function CampaignLayout({
     .eq('id', id)
     .single()
 
-  if (!campaign) notFound()
+  // RLS lets anyone read an active campaign; managing it needs real ownership.
+  if (!campaign || !(await canManageCampaign(supabase, id, campaign.org_id))) notFound()
 
   const pt = (campaign.settings as { page_type?: string })?.page_type
   const pageType = pt === 'products' ? 'products' : pt === 'kaparot' ? 'kaparot' : 'donation'
