@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Rubik } from 'next/font/google'
+import { Noto_Sans_Hebrew } from 'next/font/google'
 import { notFound } from 'next/navigation'
 import { createClient as createAdmin } from '@supabase/supabase-js'
 import '../../services/services.css'
@@ -7,7 +7,7 @@ import { Mark } from '../../services/_svg'
 import Report from '../../services/Report'
 import type { ReportSnapshot } from '@/lib/services/report'
 
-const rubik = Rubik({ subsets: ['hebrew', 'latin'], weight: ['400', '500'], display: 'swap', variable: '--font-services-rubik' })
+const rubik = Noto_Sans_Hebrew({ subsets: ['hebrew', 'latin'], weight: ['400', '500', '600', '700'], display: 'swap', variable: '--font-services' })
 
 // Personal report — never indexed, never listed. Each page loads ONLY the row
 // for its token, server-side with the service role (the leads table has RLS on
