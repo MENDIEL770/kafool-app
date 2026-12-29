@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { createServiceClient } from '@/lib/supabase/server'
 import { notFound } from 'next/navigation'
 import DonateClient from './DonateClient'
 
@@ -13,7 +13,7 @@ export default async function DonatePage({
   try { slug = decodeURIComponent(slug) } catch {}
   const { amount, group, caller, error } = await searchParams
 
-  const supabase = await createClient()
+  const supabase = await createServiceClient()
 
   // Fetch campaign by slug
   const { data: campaign } = await supabase

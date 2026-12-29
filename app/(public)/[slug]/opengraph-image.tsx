@@ -1,5 +1,5 @@
 import { ImageResponse } from 'next/og'
-import { createClient } from '@/lib/supabase/server'
+import { createServiceClient } from '@/lib/supabase/server'
 
 export const runtime = 'nodejs'
 export const revalidate = 3600 // re-generate every hour
@@ -29,12 +29,13 @@ export default async function OgImage({ params }: { params: Promise<{ slug: stri
 }
 
 async function renderOgImage({ slug }: { slug: string }) {
-  const supabase = await createClient()
+  const supabase = await createServiceClient()
 
   const { data: campaign } = await supabase
     .from('campaigns')
     .select('title, goal_amount, raised_amount, settings, org_id')
     .eq('slug', slug).is('archived_at', null)
+    .eq('status', 'active')
     .maybeSingle()
 
   const { data: org } = campaign
