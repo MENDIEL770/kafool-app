@@ -738,12 +738,14 @@ export default function GroupsPage() {
     if (!(Number(form.goal_amount) > 0)) { alert('יש להגדיר יעד גיוס לקבוצה'); return }
     setLoading(true)
     const supabase = createClient()
-    const { data: { user } } = await supabase.auth.getUser()
-    const { data: profile } = await supabase.from('profiles').select('org_id').eq('id', user!.id).single()
+    // The group belongs to the campaign's org — not the signed-in user's own org
+    // (a super admin working inside another org has a different/empty org_id).
+    const { data: camp } = await supabase.from('campaigns').select('org_id').eq('id', campaignId).single()
+    if (!camp?.org_id) { setLoading(false); alert('לא נמצא הארגון של הקמפיין. נסו לרענן את הדף.'); return }
 
     const row = {
       campaign_id: campaignId,
-      org_id: profile!.org_id,
+      org_id: camp.org_id,
       name: form.name,
       slug: cleanSlug(form.slug) || randomSlug(),
       goal_amount: Number(form.goal_amount) || 0,
@@ -752,9 +754,14 @@ export default function GroupsPage() {
     }
     // Per-group default language; retry without it if the column isn't present yet.
     const lang = form.default_lang === 'en' ? 'en' : 'he'
-    const { error } = await supabase.from('groups').insert({ ...row, default_lang: lang })
+    let { error } = await supabase.from('groups').insert({ ...row, default_lang: lang })
     if (error && /default_lang/i.test(error.message)) {
-      await supabase.from('groups').insert(row)
+      ({ error } = await supabase.from('groups').insert(row))
+    }
+    if (error) {
+      setLoading(false)
+      alert(/duplicate|unique/i.test(error.message) ? 'כתובת הקבוצה כבר תפוסה. בחרו כתובת אחרת.' : 'יצירת הקבוצה נכשלה: ' + error.message)
+      return
     }
 
     setForm({ name: '', slug: randomSlug(), goal_amount: '', manager_name: '', manager_phone: '', default_lang: 'he' })

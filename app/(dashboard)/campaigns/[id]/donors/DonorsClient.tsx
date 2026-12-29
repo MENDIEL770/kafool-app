@@ -214,13 +214,17 @@ export default function DonorsClient({ campaign, donations: initial, groups, pla
     }
   })
 
-  const total = donations.reduce((s, d) => s + (d.amount || 0), 0)
-  // Online = paid through the site (has a Kesher transaction); manual = entered by hand
-  const onlineTotal = donations.reduce((s, d) => s + (d.kesher_transaction_id ? (d.amount || 0) : 0), 0)
+  // Only completed donations count toward totals — pending/failed/refunded rows
+  // are shown in the list but never added to the money figures.
+  const completedRows = donations.filter(d => d.payment_status === 'completed')
+  const total = completedRows.reduce((s, d) => s + (d.amount || 0), 0)
+  // Online = paid through the site (Kesher / Nedarim transaction id, or Stripe); manual = entered by hand
+  const isOnline = (d: Donation) => !!d.kesher_transaction_id || (d.custom_data as Record<string, string> | null)?.payment_method === 'stripe'
+  const onlineTotal = completedRows.reduce((s, d) => s + (isOnline(d) ? (d.amount || 0) : 0), 0)
   const manualTotal = total - onlineTotal
 
   // Does the campaign's stored raised_amount drift from the real donations sum?
-  const realRaised = donations.reduce((s, d) => s + (d.payment_status === 'completed' ? (d.amount || 0) : 0), 0)
+  const realRaised = total
   const totalsMismatch = !totalsFixed && Math.round(realRaised) !== Math.round(campaign.raised_amount || 0)
 
   // ── Export all donors to an Excel file ──
@@ -266,7 +270,7 @@ export default function DonorsClient({ campaign, donations: initial, groups, pla
         { header: 'הקדשה', get: d => d.dedication || '' },
         { header: 'אמצעי', get: d => donationMethod(d) || '' },
         { header: 'מקור', get: d => donationSource(d, paymentProvider).label },
-        { header: 'סטטוס', get: d => d.payment_status === 'completed' ? 'הושלם' : d.payment_status },
+        { header: 'סטטוס', get: d => d.payment_status === 'completed' ? 'הושלם' : ({ pending: 'ממתין לתשלום', failed: 'נכשל', archived: 'בארכיון' } as Record<string, string>)[d.payment_status] || d.payment_status },
         { header: 'קבלה', get: d => receiptOf(d) || '', align: 'left', width: 30 },
         { header: 'תאריך', get: d => new Date(d.created_at).toLocaleDateString('he-IL', { timeZone: 'Asia/Jerusalem' }) },
       ],
@@ -678,7 +682,7 @@ export default function DonorsClient({ campaign, donations: initial, groups, pla
           { label: 'סה"כ גויס', val: `₪${total.toLocaleString()}`, accent: 'text-gray-900' },
           { label: 'נכנס באתר', val: `₪${onlineTotal.toLocaleString()}`, accent: 'text-green-600' },
           { label: 'נכנס ידני', val: `₪${manualTotal.toLocaleString()}`, accent: 'text-blue-600' },
-          { label: 'סה"כ תורמים', val: donations.length, accent: 'text-gray-900' },
+          { label: 'תרומות שהושלמו', val: completedRows.length, accent: 'text-gray-900' },
         ].map(s => (
           <div key={s.label} className="bg-white rounded-xl p-4 border border-gray-100 shadow-sm text-center">
             <div className={`text-2xl font-black ${s.accent}`}>{s.val}</div>

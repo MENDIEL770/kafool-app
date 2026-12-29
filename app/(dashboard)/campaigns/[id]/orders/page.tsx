@@ -38,24 +38,23 @@ export default async function CampaignOrdersPage({ params }: { params: Promise<{
   // is a dedicated column (added by migration); the receipt also lives in
   // kesher_raw.receiptLink, so fall back gracefully if the column isn't there yet.
   const base = 'id, amount, donor_name, donor_phone, donor_email, payment_status, created_at, custom_data, kesher_transaction_id, kesher_raw'
+  // Paged — PostgREST returns at most 1000 rows per request.
+  async function loadAll(cols: string) {
+    const rows: unknown[] = []
+    for (let from = 0; ; from += 1000) {
+      let b = supabase.from('donations').select(cols)
+        .eq('campaign_id', readCampaignId).eq('payment_status', 'completed')
+      if (readGroupId) b = b.eq('group_id', readGroupId)
+      const r = await b.order('created_at', { ascending: false }).order('id').range(from, from + 999)
+      if (r.error) return { rows: null, error: r.error }
+      rows.push(...(r.data ?? []))
+      if (!r.data || r.data.length < 1000) return { rows, error: null }
+    }
+  }
   let orders: unknown[] | null = null
   {
-    const q = () => {
-      let b = supabase.from('donations').select(base + ', receipt_url')
-        .eq('campaign_id', readCampaignId).eq('payment_status', 'completed')
-      if (readGroupId) b = b.eq('group_id', readGroupId)
-      return b.order('created_at', { ascending: false })
-    }
-    const r = await q()
-    if (r.error && /receipt_url/i.test(r.error.message)) {
-      let b = supabase.from('donations').select(base)
-        .eq('campaign_id', readCampaignId).eq('payment_status', 'completed')
-      if (readGroupId) b = b.eq('group_id', readGroupId)
-      const r2 = await b.order('created_at', { ascending: false })
-      orders = r2.data
-    } else {
-      orders = r.data
-    }
+    const r = await loadAll(base + ', receipt_url')
+    orders = r.error && /receipt_url/i.test(r.error.message) ? (await loadAll(base)).rows : r.rows
   }
 
   return <OrdersClient campaign={campaign} orders={(orders || []) as Parameters<typeof OrdersClient>[0]['orders']} />

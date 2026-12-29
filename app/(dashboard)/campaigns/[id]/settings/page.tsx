@@ -211,7 +211,7 @@ export default function CampaignSettingsPage() {
       note: form.bank_note.trim() || null,
     } : null
 
-    await supabase.from('campaigns').update({
+    const { data: savedRows, error: saveError } = await supabase.from('campaigns').update({
       title: form.title,
       goal_amount: Number(form.goal_amount) || 0,
       bonus_goal_amount: form.bonus_goal_amount ? Number(form.bonus_goal_amount) : null,
@@ -252,8 +252,13 @@ export default function CampaignSettingsPage() {
         payment: paymentOverride,
         bank_details: bankDetails,
       },
-    }).eq('id', id)
+    }).eq('id', id).select('id')
     setLoading(false)
+    // An update blocked by permissions returns no error but changes 0 rows.
+    if (saveError || !savedRows?.length) {
+      alert('השמירה נכשלה' + (saveError ? ': ' + saveError.message : ' (אין הרשאה לעדכן את הקמפיין)') + '. השינויים לא נשמרו.')
+      return
+    }
     setSaved(true)
     setTimeout(() => setSaved(false), 2000)
     router.refresh()
