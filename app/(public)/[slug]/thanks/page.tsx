@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { createServiceClient } from '@/lib/supabase/server'
 import { notFound } from 'next/navigation'
 import ThanksClient from './ThanksClient'
 
@@ -11,7 +11,7 @@ export default async function ThanksPage({
 }) {
   const { slug } = await params
   const sp = await searchParams
-  const supabase = await createClient()
+  const supabase = await createServiceClient()
 
   const { data: campaign } = await supabase
     .from('campaigns')
@@ -50,7 +50,6 @@ export default async function ThanksPage({
   const isSuccess = totalAgorot > 0 && !sp.errorCode && !!transactionNumber
 
   if (isSuccess) {
-    const { createServiceClient } = await import('@/lib/supabase/server')
     const { recomputeCampaignRaised } = await import('@/lib/donations')
     const supabaseService = await createServiceClient()
 
@@ -205,7 +204,6 @@ export default async function ThanksPage({
   } else if (sp.errorCode && (sp.dp || '').trim()) {
     // Explicit payment failure returned to /thanks — let the donor know (WhatsApp)
     // with a retry link, if the org's WhatsApp add-on is active.
-    const { createServiceClient } = await import('@/lib/supabase/server')
     const { notifyDonationFailedWhatsApp } = await import('@/lib/donations')
     const svc = await createServiceClient()
     await notifyDonationFailedWhatsApp(svc, {
@@ -221,7 +219,6 @@ export default async function ThanksPage({
   // client can congratulate immediately; otherwise it polls (shows a spinner).
   let initiallyConfirmed = false
   if (pendingTx) {
-    const { createServiceClient } = await import('@/lib/supabase/server')
     const svc = await createServiceClient()
     const { data: existingDon } = await svc
       .from('donations')
