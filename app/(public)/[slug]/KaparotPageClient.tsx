@@ -142,11 +142,11 @@ export default function KaparotPageClient({ org, campaign, initialLang, donation
   const cardStyle = { background: '#ffffff', border: '1px solid rgba(15,23,42,.06)', boxShadow: `0 1px 2px rgba(15,23,42,.04), 0 26px 64px -32px ${accent}4d, 0 10px 30px -24px rgba(15,23,42,.35)` }
 
   return (
-    <div dir={initialLang === 'en' ? 'ltr' : 'rtl'} style={{ color: C.text, minHeight: '100vh', fontFamily: "'Assistant', system-ui, sans-serif", background: `radial-gradient(1100px 520px at 50% -8%, ${accent}14, transparent 60%), linear-gradient(180deg, #fbfcff, ${C.bg} 40%)` }}>
-      <style>{`@import url('https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Assistant:wght@400;500;600;700&family=Frank+Ruhl+Libre:wght@500;700&display=swap');
-        .kap-h{font-family:'Rubik','Assistant',sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+    <div dir={initialLang === 'en' ? 'ltr' : 'rtl'} style={{ color: C.text, minHeight: '100vh', fontFamily: "'Noto Sans Hebrew', system-ui, sans-serif", background: `radial-gradient(1100px 520px at 50% -8%, ${accent}14, transparent 60%), linear-gradient(180deg, #fbfcff, ${C.bg} 40%)` }}>
+      <style>{`@import url('https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&display=swap');
+        .kap-h{font-family:'Noto Sans Hebrew',sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.1}
         .kap-serif{font-family:'Frank Ruhl Libre',Georgia,serif}
-        .kap-eyebrow{font-family:'Rubik',sans-serif;font-weight:700;letter-spacing:.14em}
+        .kap-eyebrow{font-family:'Noto Sans Hebrew',sans-serif;font-weight:700;letter-spacing:.14em}
         .kap-input:focus{border-color:${accent};box-shadow:0 0 0 3px ${accent}22}
         @keyframes kapIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
         .kap-step{animation:kapIn .35s ease both}
