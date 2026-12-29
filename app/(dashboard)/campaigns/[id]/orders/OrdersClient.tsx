@@ -184,6 +184,7 @@ const statusMeta = (k: string) => STATUSES.find(s => s.key === k) || STATUSES[0]
 // Friendly Hebrew labels for the stored method keys (auto + manual flows).
 const METHOD_LABELS: Record<string, string> = {
   one_time: 'אשראי', credit: 'אשראי', card: 'אשראי',
+  apple_pay: 'Apple Pay', google_pay: 'Google Pay',
   bit: 'ביט', hok: 'הוראת קבע', bank: 'העברה בנקאית', transfer: 'העברה בנקאית',
   cash: 'מזומן', stripe: 'כרטיס אשראי (חו״ל)', other: 'אחר',
 }

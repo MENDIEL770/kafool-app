@@ -5,9 +5,11 @@ import { X, CreditCard, RefreshCw, Smartphone, Landmark, Loader2, ArrowLeft } fr
 import { loadStripe, type Stripe } from '@stripe/stripe-js'
 import { EmbeddedCheckoutProvider, EmbeddedCheckout } from '@stripe/react-stripe-js'
 import { track } from '@/lib/track'
+import { ApplePayLogo, BitLogo, GoogleG } from '@/components/ui/PayLogos'
+import { chargeDateRange, validChargeDate, type CardcomMethods } from '@/lib/cardcom/methods'
 
 interface Group { id: string; name: string; slug: string }
-interface PaymentUrls { one_time: string; hok: string; bit: string; bank: string; one_time_en?: string; hok_en?: string }
+interface PaymentUrls { one_time: string; hok: string; bit: string; bank: string; one_time_en?: string; hok_en?: string; cardcom?: CardcomMethods }
 interface NedarimConfig { mosad: string; apiValid: string; active: boolean }
 interface CustomFieldDef { id: string; label: string; type: string; required: boolean; options?: string[]; unitPrice?: number; tiers?: { minQty: number; discountPercent: number }[] }
 
@@ -30,6 +32,8 @@ const PAYMENT_METHODS = [
   { key: 'one_time', Icon: CreditCard  },
   { key: 'hok',      Icon: RefreshCw   },
   { key: 'bit',      Icon: Smartphone  },
+  { key: 'apple_pay',  Icon: Smartphone },
+  { key: 'google_pay', Icon: Smartphone },
   { key: 'bank',     Icon: Landmark    },
 ] as const
 
@@ -42,6 +46,8 @@ const METHOD_LABEL: Record<PaymentMethod, [string, string]> = {
   one_time: ['חיוב חד-פעמי', 'One-time'],
   hok:      ['הוראת קבע', 'Monthly'],
   bit:      ['ביט', 'Bit'],
+  apple_pay:  ['Apple Pay', 'Apple Pay'],
+  google_pay: ['Google Pay', 'Google Pay'],
   bank:     ['העברה בנקאית', 'Bank transfer'],
 }
 
@@ -191,6 +197,11 @@ export default function DonationModal({
   const [cardcomUrl, setCardcomUrl] = useState<string | null>(null)
   const [cardcomError, setCardcomError] = useState<string | null>(null)
   const [bitBusy, setBitBusy] = useState(false)
+  // CardCom: the donor may postpone the (first) charge. '' = charge today.
+  const [chargeDate, setChargeDate] = useState('')
+  // Apple Pay only exists on Apple devices — never offer it elsewhere.
+  const [hasApplePay, setHasApplePay] = useState(false)
+  useEffect(() => { setHasApplePay('ApplePaySession' in window) }, [])
   const fetchClientSecret = useCallback(() => Promise.resolve(clientSecret || ''), [clientSecret])
 
   // The donor can always choose one-time vs monthly (הו"ק); a plan's configured
@@ -201,20 +212,25 @@ export default function DonationModal({
   const availableMethods = (isForeign
     ? PAYMENT_METHODS.filter(m => m.key === 'one_time' || m.key === 'hok')
     : PAYMENT_METHODS.filter(m =>
-        // CardCom creates the page server-side (one-time; true הו"ק via token is a follow-up).
-        m.key === 'one_time' ? (!!donationUrl || isCardcom)
+        // CardCom creates its pages server-side; the org picks the extra methods in settings.
+        isCardcom ? (m.key === 'one_time' || (m.key !== 'bank' && !!paymentUrls?.cardcom?.[m.key] && (m.key !== 'apple_pay' || hasApplePay)))
+          : m.key === 'apple_pay' || m.key === 'google_pay' ? false
+          : m.key === 'one_time' ? !!donationUrl
           : m.key === 'hok' ? !!(paymentUrls?.hok || donationUrl)
           : m.key === 'bank' ? !!(paymentUrls?.bank || hasBankDetails)
           : !!(paymentUrls?.[m.key])
       )
   ).filter(m => !disabledMethods.includes(m.key))   // per-campaign hidden methods
   const bitUrl = paymentUrls?.bit || ''
+  const canPostpone = isCardcom && !!paymentUrls?.cardcom?.future_date && (paymentMethod === 'one_time' || paymentMethod === 'hok')
+  const postponed = canPostpone && !!chargeDate
   const hasMultipleMethods = availableMethods.length > 1
 
   function getActiveUrl(): string {
     // In English, use the English Kesher page for חד"פ / הו"ק when configured.
     if (paymentMethod === 'one_time') return (en && paymentUrls?.one_time_en) || donationUrl
     if (paymentMethod === 'hok') return (en && paymentUrls?.hok_en) || paymentUrls?.hok || donationUrl
+    if (paymentMethod === 'apple_pay' || paymentMethod === 'google_pay') return donationUrl   // CardCom only
     return paymentUrls?.[paymentMethod] || donationUrl
   }
   const [form, setForm] = useState({
@@ -246,6 +262,7 @@ export default function DonationModal({
       setChoice('')
       setConsented(false)
       setCurrency(defaultCurrency || 'ils')
+      setChargeDate('')
       setClientSecret(null); setStripePromise(null); setStripeError(null)
       const mode = resolveMode()
       if (mode === 'choice' && hasPreStep) {
@@ -258,7 +275,7 @@ export default function DonationModal({
 
   // Bit / bank aren't available in a foreign currency (Stripe) — fall back to one-time.
   useEffect(() => {
-    if (isForeign && (paymentMethod === 'bit' || paymentMethod === 'bank')) setPaymentMethod('one_time')
+    if (isForeign && paymentMethod !== 'one_time' && paymentMethod !== 'hok') setPaymentMethod('one_time')
   }, [isForeign, paymentMethod])
 
   // If the selected method was hidden for this campaign, fall back to an available one.
@@ -330,7 +347,7 @@ export default function DonationModal({
   const detailsValid = form.anonymous || (!!form.firstName.trim() && !!form.phone.trim() && !!form.email.trim())
   // required custom-form fields must be filled (regardless of anonymous)
   const customValid = !activeForm || activeForm.fields.filter(f => f.required && f.type !== 'quantity').every(f => (customValues[f.id] || '').trim())
-  const canProceed = finalAmount > 0 && detailsValid && customValid
+  const canProceed = finalAmount > 0 && detailsValid && customValid && (!postponed || validChargeDate(chargeDate))
 
   function setField(key: string, value: string | boolean) {
     setForm(p => ({ ...p, [key]: value }))
@@ -447,6 +464,9 @@ export default function DonationModal({
   // the thanks page to verify, then load the returned URL in the payment iframe.
   async function startCardcom() {
     setCardcomError(null); setCardcomUrl(null)
+    // Bit and the wallets need the real browser window: the Bit app can't be opened
+    // from an iframe, and Apple Pay is tied to CardCom's own domain.
+    const fullPage = paymentMethod === 'bit' || paymentMethod === 'apple_pay' || paymentMethod === 'google_pay'
     setStep('payment')
     try {
       const res = await fetch('/api/donations/cardcom/checkout', {
@@ -457,14 +477,18 @@ export default function DonationModal({
           amount: finalAmount,
           name: [form.firstName, form.lastName].filter(Boolean).join(' '),
           phone: form.phone, email: form.email,
+          method: paymentMethod,
           months: paymentMethod === 'hok' ? months : 0,
+          anonymous: form.anonymous,
+          chargeDate: postponed ? chargeDate : undefined,
           lang,
         }),
       })
       const d = await res.json().catch(() => ({}))
       if (d?.url) {
         try { localStorage.setItem('kafool_cardcom', JSON.stringify({ lp: d.lowProfileId, campaignId: campaign.id, groupSlug: selectedGroupSlug || '' })) } catch { /* ignore */ }
-        setCardcomUrl(d.url)
+        if (fullPage) window.location.href = d.url
+        else setCardcomUrl(d.url)
       } else {
         setCardcomError(d?.error || (en ? 'Something went wrong, please try again' : 'אירעה שגיאה, נסו שוב'))
       }
@@ -743,8 +767,12 @@ export default function DonationModal({
                         }`}
                         style={paymentMethod === m.key ? { borderColor: primaryColor, color: primaryColor, backgroundColor: `${primaryColor}10` } : {}}
                       >
-                        {m.key === 'bit' ? <BitLogo className="w-5 h-5 rounded shrink-0" /> : <m.Icon className="w-4 h-4 shrink-0" />}
-                        {METHOD_LABEL[m.key][en ? 1 : 0]}
+                        {m.key === 'apple_pay' ? <><ApplePayLogo className="h-6 w-auto shrink-0 text-black" /><span className="sr-only">Apple Pay</span></>
+                          : m.key === 'google_pay' ? <span dir="ltr" className="inline-flex items-center gap-1 text-[15px] text-[#3c4043]"><GoogleG className="w-[18px] h-[18px] shrink-0" /><span className="sr-only">Google </span>Pay</span>
+                          : <>
+                            {m.key === 'bit' ? <BitLogo className="w-5 h-5 rounded shrink-0" /> : <m.Icon className="w-4 h-4 shrink-0" />}
+                            {METHOD_LABEL[m.key][en ? 1 : 0]}
+                          </>}
                       </button>
                     ))}
                   </div>
@@ -816,6 +844,32 @@ export default function DonationModal({
                     <p className="text-xs text-gray-600 bg-gray-50 border border-gray-100 rounded-lg px-3 py-2 text-center">
                       {sym}{finalAmount.toLocaleString()} {T.perMonth} × {months} {T.months} = <strong className="text-gray-900">{sym}{(finalAmount * months).toLocaleString()}</strong> {T.total}
                     </p>
+                  )}
+                </div>
+              )}
+
+              {canPostpone && (
+                <div className="space-y-1.5">
+                  <label htmlFor="kf-charge-date" className="text-xs font-medium text-gray-500">{en ? 'When to charge' : 'מתי לחייב?'}</label>
+                  <div className="grid grid-cols-2 gap-2">
+                    {([[false, en ? 'Today' : 'היום'], [true, en ? 'Another date' : 'בתאריך אחר']] as const).map(([later, label]) => (
+                      <button key={label} type="button" aria-pressed={postponed === later}
+                        onClick={() => setChargeDate(later ? chargeDate || chargeDateRange().min : '')}
+                        className={`px-3 py-2.5 rounded-xl border-2 text-sm font-medium transition-all ${postponed === later ? '' : 'border-gray-200 text-gray-500 hover:border-gray-300'}`}
+                        style={postponed === later ? { borderColor: primaryColor, color: primaryColor, backgroundColor: `${primaryColor}10` } : {}}
+                      >{label}</button>
+                    ))}
+                  </div>
+                  {postponed && (
+                    <>
+                      <input id="kf-charge-date" type="date" value={chargeDate} min={chargeDateRange().min} max={chargeDateRange().max} required
+                        onChange={e => setChargeDate(e.target.value || chargeDateRange().min)}
+                        className="block w-full min-w-0 border border-gray-200 rounded-xl px-3 py-2.5 text-base font-bold outline-none focus:ring-2 focus:ring-blue-400 bg-white" />
+                      <p className={`text-xs ${validChargeDate(chargeDate) ? 'text-gray-600' : 'text-red-600'}`}>
+                        {!validChargeDate(chargeDate) ? (en ? 'Choose a date from tomorrow up to six months ahead' : 'אפשר לבחור תאריך ממחר ועד חצי שנה קדימה')
+                          : en ? 'The card is checked now. The charge is made on the date you chose.' : 'הכרטיס נבדק עכשיו, והחיוב יתבצע בתאריך שבחרתם.'}
+                      </p>
+                    </>
                   )}
                 </div>
               )}
@@ -999,7 +1053,7 @@ export default function DonationModal({
               )}
 
               <p className="text-center text-xs text-gray-400 flex items-center justify-center gap-1">
-                <span></span> {T.securePay} — {isForeign ? 'Stripe' : paymentProvider === 'nedarim' ? 'נדרים פלוס' : 'קשר'}
+                <span></span> {T.securePay} — {isForeign ? 'Stripe' : isCardcom ? (en ? 'CardCom' : 'קארדקום') : paymentProvider === 'nedarim' ? 'נדרים פלוס' : 'קשר'}
               </p>
             </div>
           )}
@@ -1105,15 +1159,5 @@ export default function DonationModal({
         </div>
       </div>
     </div>
-  )
-}
-
-// Bit wordmark (Bank Hapoalim) — dark teal tile + cyan "bit".
-function BitLogo({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 64 64" className={className} xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <rect width="64" height="64" rx="15" fill="#0A2E36" />
-      <text x="32" y="44" textAnchor="middle" fontFamily="Arial, Helvetica, sans-serif" fontSize="34" fontWeight="700" fill="#37E5E0">bit</text>
-    </svg>
   )
 }

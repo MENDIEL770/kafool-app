@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServiceClient } from '@/lib/supabase/server'
 import { webhookAuthorized } from '@/lib/webhook-auth'
-import { recordCardcomDonation } from '@/lib/cardcom/record'
+import { noteCardcomCharge, recordCardcomDonation } from '@/lib/cardcom/record'
 
 export const runtime = 'nodejs'
 
@@ -21,19 +21,30 @@ export async function POST(req: NextRequest) {
 
   const lowProfileId = String(body.LowProfileId || body.LowProfileCode || body.lowprofilecode || '').trim()
   const returnValue = String(body.ReturnValue || body.returnvalue || '')
-  const [campaignId, groupSlug] = returnValue.split('|')
+  const [campaignId] = returnValue.split('|')
+
+  // Never keep the reusable card token or the ID number in the log.
+  const logged = JSON.parse(JSON.stringify(body, (k, v) => /token|identitynumber/i.test(k) && v ? '[removed]' : v))
 
   const supabase = await createServiceClient()
   // Log the raw call so we can see exactly what CardCom sends.
   let logId: string | null = null
   try {
-    const { data } = await supabase.from('webhook_logs').insert({ source: 'cardcom', ip: req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown', body }).select('id').single()
+    const { data } = await supabase.from('webhook_logs').insert({ source: 'cardcom', ip: req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown', body: logged }).select('id').single()
     logId = (data as { id?: string })?.id ?? null
   } catch { /* logging is best-effort */ }
 
   let note = 'cardcom: no lowProfileId'
+  // Monthly standing-order reports (if the merchant turned them on). The full
+  // commitment was already counted at signup, so these never add to the total.
+  const rowId = Number(body.RowID ?? body.RowId) || 0
+  if (body.RecordType) note = `cardcom standing order ${body.RecurringId}: ${body.RecordType} (logged only)`
+  if (body.RecordType === 'DetailRecurring' && body.RecurringId && rowId) {
+    try { note = await noteCardcomCharge(supabase, { recurringId: String(body.RecurringId), rowId }) }
+    catch (e) { note = `cardcom charge report error: ${e instanceof Error ? e.message : String(e)}` }
+  }
   if (lowProfileId && campaignId) {
-    try { note = await recordCardcomDonation(supabase, { lowProfileId, campaignId, groupSlug }) }
+    try { note = await recordCardcomDonation(supabase, { lowProfileId, campaignId }) }
     catch (e) { note = `cardcom error: ${e instanceof Error ? e.message : String(e)}` }
   }
   console.log('CardCom webhook:', note)

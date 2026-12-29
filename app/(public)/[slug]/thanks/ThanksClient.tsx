@@ -45,6 +45,7 @@ export default function ThanksClient({
     initiallyConfirmed ? 'confirmed' : pendingTx ? 'verifying' : 'pending'
   )
   const [seconds, setSeconds] = useState(10)
+  const [startsAt, setStartsAt] = useState<string | null>(null)   // CardCom postponed charge
   const [donorName, setDonorName] = useState<string | null>(null)
   const [receipt] = useState<string | null>(receiptUrl)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -66,7 +67,7 @@ export default function ThanksClient({
             method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ lowProfileId: cc.lp, campaignId: cc.campaignId, groupSlug: cc.groupSlug || '' }),
           }).then(x => x.json()).catch(() => ({}))
-          if (r?.confirmed) { try { localStorage.removeItem('kafool_cardcom') } catch {}; if (!stop) setPhase('confirmed'); return }
+          if (r?.confirmed) { if (r.startsAt && !stop) setStartsAt(String(r.startsAt)); try { localStorage.removeItem('kafool_cardcom') } catch {}; if (!stop) setPhase('confirmed'); return }
           await new Promise(res => setTimeout(res, 2500))
         }
         if (!stop) setPhase(p => p === 'confirmed' ? p : 'pending')
@@ -231,6 +232,7 @@ export default function ThanksClient({
         <div>
           <h1 className="text-3xl font-black text-gray-900 mb-2">{thanksTitle || 'תודה רבה!'}</h1>
           <p className="text-gray-500 text-lg whitespace-pre-line">{thanksMessage || (isOrder ? 'הזמנתך התקבלה בהצלחה' : 'תרומתך התקבלה בהצלחה')}</p>
+          {startsAt && <p className="text-gray-700 font-bold mt-2">הכרטיס אושר. החיוב יתבצע ב־<span dir="ltr">{startsAt}</span></p>}
           {donorName && <p className="text-gray-700 font-bold mt-1">{donorName}</p>}
           {orgName && <p className="text-gray-400 text-sm mt-1">{orgName}</p>}
         </div>

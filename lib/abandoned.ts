@@ -21,6 +21,7 @@ function abandonMinutesFor(method: string): number {
 }
 
 const METHOD_LABEL: Record<string, string> = {
+  apple_pay: 'Apple Pay', google_pay: 'Google Pay',
   bit: 'ביט', credit: 'אשראי', hok: 'הוראת קבע',
   transfer: 'העברה בנקאית', bank: 'העברה בנקאית', one_time: 'אשראי',
 }

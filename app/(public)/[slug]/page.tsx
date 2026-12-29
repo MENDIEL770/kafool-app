@@ -5,6 +5,7 @@ import DonationPageClient from './DonationPageClient'
 import ProductSalesClient from './ProductSalesClient'
 import KaparotPageClient from './KaparotPageClient'
 import { applyCampaignPaymentOverride } from '@/lib/payment'
+import { cardcomMethods, type CardcomMethods } from '@/lib/cardcom/methods'
 
 // Service-role client for public reads that bypass RLS
 function adminClient() {
@@ -133,7 +134,7 @@ export default async function PublicDonationPage({ params, searchParams }: { par
   const gallery  = galleryRes.data
 
   const o = org as Record<string, string>
-  const paymentUrls = {
+  const paymentUrls: { one_time: string; hok: string; bit: string; bank: string; one_time_en?: string; hok_en?: string; cardcom?: CardcomMethods } = {
     one_time: o.kesher_page_url || '',
     hok:      o.kesher_url_hok  || '',
     bit:      o.kesher_url_bit  || '',
@@ -184,6 +185,13 @@ export default async function PublicDonationPage({ params, searchParams }: { par
     if (patch.urls) Object.assign(paymentUrls, patch.urls)
     if (patch.nedarim) nedarim = { mosad: patch.nedarim.mosad || nedarim?.mosad || '', apiValid: patch.nedarim.apiValid || nedarim?.apiValid || '', active: true }
   }, paymentProvider)
+
+  // CardCom builds its payment pages server-side, so there are no links: only
+  // which payment buttons this org's terminal offers.
+  if (paymentProvider === 'cardcom') {
+    const { data: cc } = await supabase.from('organizations').select('cardcom_methods').eq('id', campaign.org_id).maybeSingle()
+    Object.assign(paymentUrls, { one_time: '', hok: '', bit: '', bank: '', cardcom: cardcomMethods((cc as { cardcom_methods?: unknown } | null)?.cardcom_methods) })
+  }
 
   // Product sales page — a distinct public layout (banner + products + cart +
   // checkout) instead of the donation page. Everything else (payment resolution

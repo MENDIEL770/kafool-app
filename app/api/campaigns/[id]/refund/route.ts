@@ -25,6 +25,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   const txn = don.kesher_transaction_id as string | null
   if (!txn) return NextResponse.json({ error: 'לזיכוי אוטומטי נדרש שזו עסקת אשראי של קשר. בצעו את ההחזר בממשק הסליקה.' }, { status: 400 })
 
+  if (txn.startsWith('cc:')) return NextResponse.json({ error: 'תרומה דרך קארדקום: את הזיכוי מבצעים במערכת של קארדקום.' }, { status: 400 })
+
   const cur = (don.custom_data as Record<string, unknown>) || {}
   const remaining = Number(don.amount) || 0                        // still-refundable on this row
   const priorRefunded = Number(cur.refunded_amount) || 0
