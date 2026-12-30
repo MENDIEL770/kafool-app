@@ -28,6 +28,7 @@ export default function WhatsAppFab({ phone, message, raised = false }: { phone?
 
   const node = (
     <a
+      data-float
       href={href}
       target="_blank"
       rel="noopener noreferrer"

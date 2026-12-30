@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import Footer from '../_components/Footer'
+import { usePaymentFrame } from '@/lib/use-payment-frame'
 import WhatsAppFab from '@/components/WhatsAppFab'
 
 // ── Types (mirror the products editor) ───────────────────────────────────────
@@ -303,6 +304,7 @@ function CheckoutModal({ en, primary, fields, lines, subtotal, shipCost, grandTo
   const [vals, setVals] = useState<Record<string, string>>({})
   const [step, setStep] = useState<'details' | 'method' | 'payment'>('details')
   const [payUrl, setPayUrl] = useState('')
+  usePaymentFrame(step === 'payment' && !!payUrl)
   const [payMethod, setPayMethod] = useState('')
   const [bankView, setBankView] = useState(false)
   const [copied, setCopied] = useState<string | null>(null)

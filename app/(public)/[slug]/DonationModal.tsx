@@ -1,5 +1,6 @@
 'use client'
 
+import { usePaymentFrame } from '@/lib/use-payment-frame'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { X, CreditCard, RefreshCw, Smartphone, Landmark, Loader2, ArrowLeft } from 'lucide-react'
 import { loadStripe, type Stripe } from '@stripe/stripe-js'
@@ -332,6 +333,8 @@ export default function DonationModal({
     }
   }, [isOpen, step, presetAmount])
 
+  usePaymentFrame(isOpen && step === 'payment')
+
   // Usage funnel: the donor reached the payment step.
   useEffect(() => { if (isOpen && step === 'payment' && campaign?.id) track(campaign.id, 'donate_payment') }, [isOpen, step, campaign?.id])
 
@@ -595,6 +598,9 @@ export default function DonationModal({
 
   if (!isOpen) return null
 
+  // The provider's page gets the whole phone screen, with one scroll: its own.
+  const framed = step === 'payment' && !isForeign && (isCardcom ? !!cardcomUrl : /^https?:/.test(buildPaymentUrl()))
+
   return (
     <div
       className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center"
@@ -607,10 +613,10 @@ export default function DonationModal({
       />
 
       {/* Panel */}
-      <div className="relative w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl z-10 max-h-[92vh] flex flex-col">
+      <div className={`relative w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl z-10 flex flex-col ${framed ? 'max-sm:h-[100dvh] max-sm:rounded-none sm:h-[92vh] sm:max-h-[820px]' : 'max-h-[92vh]'}`}>
 
         {/* Header */}
-        <div className="flex items-center justify-between px-5 pt-5 pb-4 border-b border-gray-100 shrink-0">
+        <div className={`flex items-center justify-between px-5 border-b border-gray-100 shrink-0 ${framed ? 'pt-[calc(0.75rem+env(safe-area-inset-top,0px))] pb-3' : 'pt-5 pb-4'}`}>
           <div>
             <h2 className="font-black text-gray-900 text-lg">
               {step === 'payment'
@@ -641,7 +647,7 @@ export default function DonationModal({
         </div>
 
         {/* Content */}
-        <div className="overflow-y-auto flex-1" onKeyDown={advanceOnEnter}>
+        <div className="overflow-y-auto flex-1 min-h-0" onKeyDown={advanceOnEnter}>
 
           {/* Step: Choice (before the form) */}
           {step === 'choice' && preStep && preStepType === 'choice' && (
@@ -1096,12 +1102,10 @@ export default function DonationModal({
                 <button onClick={() => setStep('details')} className="text-sm text-blue-500 hover:underline">{T.back}</button>
               </div>
             ) : cardcomUrl ? (
-              <div className="flex flex-col">
-                <div className="w-full overflow-y-auto" style={{ WebkitOverflowScrolling: 'touch' }}>
-                  <iframe src={cardcomUrl} className="w-full" style={{ height: 'min(680px, 74vh)', border: 'none' }} title={T.securePay} allow="payment" />
-                </div>
-                <div className="px-5 pb-4 pt-2 text-center">
-                  <button onClick={() => setStep('details')} className="text-xs text-gray-400 hover:text-gray-600">{T.backToDetails}</button>
+              <div className="flex h-full flex-col">
+                <iframe src={cardcomUrl} className="block w-full min-h-0 flex-1 border-0" title={T.securePay} allow="payment" />
+                <div className="shrink-0 border-t border-gray-100 px-5 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] text-center">
+                  <button onClick={() => setStep('details')} className="min-h-10 text-sm text-gray-500 hover:text-gray-700">{T.backToDetails}</button>
                 </div>
               </div>
             ) : (
@@ -1126,7 +1130,7 @@ export default function DonationModal({
               )
             }
             return (
-              <div className="flex flex-col">
+              <div className="flex h-full flex-col">
                 {paymentMethod === 'bit' && (
                   <div className="mx-4 mt-2 mb-2 rounded-xl px-3 py-2.5 flex items-center gap-2.5 shadow-sm" style={{ backgroundColor: '#0A2E36', color: '#fff' }}>
                     <div className="bg-white rounded-lg p-1 shrink-0">
@@ -1139,18 +1143,8 @@ export default function DonationModal({
                     </p>
                   </div>
                 )}
-                {/* taller + scrollable so the provider's buttons are always reachable on mobile */}
-                <div className="w-full overflow-y-auto" style={{ WebkitOverflowScrolling: 'touch' }}>
-                  <iframe
-                    src={payUrl}
-                    className="w-full"
-                    style={{ height: 'min(680px, 74vh)', border: 'none' }}
-                    title={T.securePay}
-                    allow="payment"
-                    scrolling="yes"
-                  />
-                </div>
-                <div className="px-5 pb-4 pt-2 text-center">
+                <iframe src={payUrl} className="block w-full min-h-0 flex-1 border-0" title={T.securePay} allow="payment" scrolling="yes" />
+                <div className="shrink-0 border-t border-gray-100 px-5 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] text-center">
                   <button onClick={() => setStep('details')} className="text-xs text-gray-400 hover:text-gray-600">
                     {T.backToDetails}
                   </button>

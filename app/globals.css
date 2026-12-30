@@ -309,3 +309,8 @@ input::-webkit-caps-lock-indicator {
   margin: 0;
 }
 
+
+/* A payment page fills the phone: nothing floats over its fields. */
+@media (max-width: 40rem) {
+  html[data-paying] [data-float] { display: none !important; }
+}
