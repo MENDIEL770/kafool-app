@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getHiddenNavPages } from '@/lib/nav'
-import MarketingShell from '../../(marketing)/_components/MarketingShell'
-import { Loop } from '../../(marketing)/_components/ui'
+import SitePage from '@/components/site/SitePage'
 import InnerRuntime from '../../(marketing)/_components/InnerRuntime'
 
 export const metadata: Metadata = {
@@ -13,8 +13,6 @@ export const metadata: Metadata = {
 export const revalidate = 60
 
 type Item = { id: string; image_url: string; label: string | null; title: string | null; slug: string | null; project_images: string[] | null }
-
-const Lp = () => <svg className="lp-svg" viewBox="0 0 1400 840" aria-hidden="true"><use href="#kf-loop" /></svg>
 
 export default async function DesignsPage() {
   const supabase = await createClient()
@@ -36,15 +34,9 @@ export default async function DesignsPage() {
   const filters: [string, number][] = [['הכל', items.length], ...order.map(l => [l, counts[l]] as [string, number])]
 
   return (
-    <MarketingShell>
-      <main className="pg" data-page="designs">
-        <header className="pg-hero">
-          <div className="loopbg" aria-hidden="true"><Lp /></div>
-          <span className="eyebrow rv">העיצובים שלנו</span>
-          <h1 className="pg-t rv" style={{ '--d': '80ms' }}>תיק העבודות<span>שלנו.</span></h1>
-          <p className="pg-sub rv" style={{ '--d': '160ms' }}>עיצובים, מודעות וקמפיינים שיצרנו ללקוחות שלנו. לחצו על עבודה כדי לראות את כל המודעות של הפרויקט.</p>
-        </header>
-        <section className="pg-sec"><div className="pg-in">
+    <SitePage current="/design" eyebrow="העיצובים שלנו" title="תיק העבודות" accent="שלנו."
+      sub="עיצובים, מודעות וקמפיינים שיצרנו ללקוחות שלנו. לחצו על עבודה כדי לראות את כל המודעות של הפרויקט.">
+      <section className="band band-tint"><div className="sp-in tight">
           <div className="ds-f" role="group" aria-label="סינון">
             {filters.map(([f, n], i) => <button type="button" data-f={f} aria-pressed={i === 0} key={f}>{f}<b>{n}</b></button>)}
           </div>
@@ -53,19 +45,18 @@ export default async function DesignsPage() {
               const imgs = [it.image_url, ...((it.project_images ?? []).filter(u => u && u !== it.image_url))]
               const title = it.title || 'עבודת עיצוב'
               return (
-                <button type="button" className="ds-c rv" data-cat={it.label || ''} data-i={i} data-link={it.slug ? `/design/${it.slug}` : `/design/${it.id}`} data-images={JSON.stringify(imgs)} style={{ '--d': `${(i % 6) * 50}ms` }} key={it.id}>
+                <button type="button" className="ds-c" aria-label={title} data-cat={it.label || ''} data-i={i} data-link={it.slug ? `/design/${it.slug}` : `/design/${it.id}`} data-images={JSON.stringify(imgs)} key={it.id}>
                   <span className="ds-im">
-                    <img loading="lazy" decoding="async" alt={title} data-src={it.image_url} />
-                    <span className={`ds-ph c${i % 4}`} style={{ '--ar': '4/5' }}><Lp /><b>{title}</b><small>{it.label || ''}</small></span>
+                    {/* Real proportions are unknown until it loads; height:auto then takes over */}
+                    <Image src={it.image_url} alt={title} width={600} height={750} loading={i < 4 ? 'eager' : 'lazy'} sizes="(max-width: 760px) 50vw, 340px" />
                     {imgs.length > 1 && <span className="ds-count" aria-hidden="true">{imgs.length}</span>}
                   </span>
-                  <span className="ds-cap"><b>{title}</b><span className="ds-tag">{it.label || ''}</span></span>
+                  {(it.title || it.label) && <span className="ds-cap">{it.title && <b>{it.title}</b>}{it.label && <span>{it.label}</span>}</span>}
                 </button>
               )
             })}
           </div>
-        </div></section>
-      </main>
+      </div></section>
 
       <div className="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="תצוגת עבודה">
         <div className="lb-bg" data-lbx />
@@ -75,10 +66,10 @@ export default async function DesignsPage() {
         <div className="lb-p">
           <div className="lb-im" id="lb-im" />
           <div className="lb-thumbs" id="lb-thumbs" />
-          <div className="lb-cap"><b id="lb-t" /><span className="ds-tag" id="lb-c" /></div>
+          <div className="lb-cap"><b id="lb-t" /><span id="lb-c" /></div>
         </div>
       </div>
       <InnerRuntime />
-    </MarketingShell>
+    </SitePage>
   )
 }
