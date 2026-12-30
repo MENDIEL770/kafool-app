@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState, useRef } from 'react'
+import Link from 'next/link'
 import { useRouter, useParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { uploadImage } from '@/lib/image-client'
@@ -66,7 +67,8 @@ export default function CampaignSettingsPage() {
     logo_url: '',
     nedarim_category: '',
     // Per-campaign payment override (empty = inherit the org's connection)
-    pay_provider: '' as '' | 'kesher' | 'nedarim',
+    pay_provider: '' as '' | 'kesher' | 'nedarim' | 'cardcom' | 'jaffa',
+    jaffa_hok: false, jaffa_bit: false, jaffa_google_pay: false,
     pay_one_time: '',
     pay_hok: '',
     pay_bit: '',
@@ -92,6 +94,7 @@ export default function CampaignSettingsPage() {
       const { data } = await supabase.from('campaigns').select('*').eq('id', id).single()
       if (data) {
         setStatus(data.status || 'draft')
+        setIsProducts(data.settings?.page_type === 'products')
         setBricks(data.settings?.bricks?.total > 0 ? data.settings.bricks : null)
         setForm({
           title: data.title || '',
@@ -132,7 +135,10 @@ export default function CampaignSettingsPage() {
           thanks_button_url: data.settings?.thanks?.button_url || '',
           logo_url: data.logo_url || '',
           nedarim_category: data.settings?.nedarim_category || '',
-          pay_provider: data.settings?.payment?.provider === 'kesher' || data.settings?.payment?.provider === 'nedarim' ? data.settings.payment.provider : '',
+          pay_provider: ['kesher', 'nedarim', 'cardcom', 'jaffa'].includes(data.settings?.payment?.provider) ? data.settings.payment.provider : '',
+          jaffa_hok: data.settings?.payment?.jaffa?.hok === true,
+          jaffa_bit: data.settings?.payment?.jaffa?.bit === true,
+          jaffa_google_pay: data.settings?.payment?.jaffa?.google_pay === true,
           pay_one_time: data.settings?.payment?.urls?.one_time || '',
           pay_hok: data.settings?.payment?.urls?.hok || '',
           pay_bit: data.settings?.payment?.urls?.bit || '',
@@ -158,6 +164,21 @@ export default function CampaignSettingsPage() {
     setForm((prev) => ({ ...prev, [key]: value }))
   }
 
+  // Is the org's CardCom terminal connected? Credentials themselves never reach the browser.
+  const [isProducts, setIsProducts] = useState(false)
+  const [cardcom, setCardcom] = useState({ active: false, ready: false })
+  useEffect(() => {
+    fetch('/api/org/cardcom').then(r => (r.ok ? r.json() : null)).then(d => { if (d) setCardcom({ active: !!d.active, ready: !!(d.terminal && d.hasApiName) }) }).catch(() => {})
+  }, [])
+  // JAFFA page code: write-only, kept apart from the campaign's public settings.
+  const [jaffaGuid, setJaffaGuid] = useState('')
+  const [jaffaConnected, setJaffaConnected] = useState(false)
+  const usesJaffa = form.pay_provider === 'jaffa'
+  useEffect(() => {
+    if (usesJaffa) fetch(`/api/org/jaffa?campaignId=${id}`).then(r => (r.ok ? r.json() : null)).then(d => { if (d) setJaffaConnected(!!d.connected) }).catch(() => {})
+  }, [usesJaffa, id])
+  const usesCardcom = form.pay_provider === 'cardcom' || (form.pay_provider === '' && cardcom.active)
+
   const aboutImgRef = useRef<HTMLInputElement>(null)
   const [uploadingAbout, setUploadingAbout] = useState(false)
   async function onAboutImage(file: File | undefined) {
@@ -173,6 +194,12 @@ export default function CampaignSettingsPage() {
     e.preventDefault()
     setLoading(true)
     const supabase = createClient()
+
+    if (usesJaffa && jaffaGuid.trim()) {
+      const r = await fetch('/api/org/jaffa', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ campaignId: id, guid: jaffaGuid.trim() }) }).catch(() => null)
+      if (!r?.ok) { alert((await r?.json().catch(() => null))?.error || 'שמירת הקוד של ג׳אפה נכשלה'); setLoading(false); return }
+      setJaffaGuid(''); setJaffaConnected(true)
+    }
 
     // Preserve existing settings fields we don't edit here (videos live in מדיה)
     const { data: existing } = await supabase.from('campaigns').select('settings').eq('id', id).single()
@@ -198,6 +225,7 @@ export default function CampaignSettingsPage() {
         mosad: form.pay_nedarim_mosad.trim() || null,
         api_valid: form.pay_nedarim_api.trim() || null,
       },
+      ...(form.pay_provider === 'jaffa' ? { jaffa: { hok: form.jaffa_hok, bit: form.jaffa_bit, google_pay: form.jaffa_google_pay } } : {}),
       disabled: disabledMethods,
     } : null
 
@@ -498,9 +526,47 @@ export default function CampaignSettingsPage() {
                 <option value="">כמו הארגון (ברירת מחדל)</option>
                 <option value="kesher">קשר</option>
                 <option value="nedarim">נדרים</option>
+                {/* Product-sales pages have no CardCom checkout */}
+                {(!isProducts || form.pay_provider === 'cardcom') && <option value="cardcom">קארדקום</option>}
+                {(!isProducts || form.pay_provider === 'jaffa') && <option value="jaffa">ג׳אפה (JAFFA, דרך קארדקום)</option>}
               </select>
             </div>
 
+            {usesJaffa && (
+              <div className="space-y-3 rounded-xl bg-blue-50/50 border border-blue-100 p-3">
+                <p className="text-sm font-bold text-gray-800">{jaffaConnected ? '✓ דף התשלום של ג׳אפה מחובר' : 'דף התשלום של ג׳אפה עוד לא מחובר'}</p>
+                <div className="space-y-1">
+                  <Label htmlFor="jaffa-guid">קוד הדף (THE_PAGE_GUID)</Label>
+                  <Input id="jaffa-guid" type="password" autoComplete="off" value={jaffaGuid} onChange={(e) => setJaffaGuid(e.target.value)} dir="ltr" placeholder={jaffaConnected ? '•••••••• (שמור, מזינים רק כדי להחליף)' : 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx'} />
+                  <p className="text-xs text-gray-600">את הקוד מקבלים מהמוסד או מג׳אפה. הוא נשמר מוצפן ולא יוצג שוב. עד שיישמר, תורמים לא יוכלו לשלם בקמפיין הזה.</p>
+                </div>
+                <fieldset className="space-y-1">
+                  <legend className="text-sm font-medium text-gray-700">מה להציג לתורם חוץ מאשראי? מסמנים רק מה שפעיל בג׳אפה</legend>
+                  <div className="flex flex-wrap gap-x-6">
+                    {([['jaffa_hok', 'הוראת קבע'], ['jaffa_bit', 'ביט'], ['jaffa_google_pay', 'Google Pay']] as const).map(([key, label]) => (
+                      <label key={key} className="flex min-h-11 items-center gap-2 text-sm text-gray-700 cursor-pointer">
+                        <input type="checkbox" checked={form[key]} onChange={(e) => setForm(prev => ({ ...prev, [key]: e.target.checked }))} className="w-5 h-5 accent-blue-600" />
+                        {label}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              </div>
+            )}
+            {/* CardCom has no payment links: the terminal is connected once, on the org */}
+            {usesCardcom && (
+              <div className="space-y-2 rounded-xl bg-blue-50/50 border border-blue-100 p-3">
+                <p className="text-sm font-bold text-gray-800">{cardcom.ready ? '✓ מסוף קארדקום מחובר לארגון' : 'עוד לא הוזנו פרטי מסוף קארדקום'}</p>
+                <p className="text-xs text-gray-600">
+                  {cardcom.ready
+                    ? 'אין צורך בקישורים: דף התשלום נפתח אוטומטית, והתרומות נרשמות באתר לבד.'
+                    : 'בקארדקום אין קישורים להדביק. מזינים פעם אחת מספר מסוף ושם API, ומסמנים מה פעיל: הוראת קבע, ביט ועוד. עד אז תורמים לא יוכלו לשלם בקמפיין הזה.'}
+                </p>
+                <Link href="/settings/kesher" className="inline-flex min-h-11 items-center rounded-full bg-blue-600 px-5 text-sm font-bold text-white">{cardcom.ready ? 'לפרטי המסוף' : 'להזנת פרטי המסוף'}</Link>
+              </div>
+            )}
+
+            {!usesCardcom && !usesJaffa && (<>
             {/* Webhook URL to embed in the clearing page so donations (incl. future
                 standing orders) report back to Kafool. */}
             <div className="space-y-1 rounded-xl bg-blue-50/50 border border-blue-100 p-3">
@@ -514,6 +580,7 @@ export default function CampaignSettingsPage() {
                 }}>{copiedWebhook ? '✓ הועתק' : 'העתק'}</Button>
               </div>
             </div>
+            </>)}
 
             {/* Hide specific payment methods on this campaign */}
             <div className="space-y-1.5 rounded-xl bg-gray-50 border border-gray-100 p-3">
@@ -534,6 +601,7 @@ export default function CampaignSettingsPage() {
               </div>
             </div>
 
+            {!usesCardcom && !usesJaffa && (<>
             <div className="space-y-1">
               <Label>קישור דף סליקה — תשלום חד-פעמי</Label>
               <Input value={form.pay_one_time} onChange={(e) => set('pay_one_time', e.target.value)} dir="ltr" placeholder="https://…" />
@@ -564,6 +632,7 @@ export default function CampaignSettingsPage() {
                 </div>
               </div>
             )}
+            </>)}
           </CardContent>
         </Card>
 

@@ -7,7 +7,7 @@
 // no `settings.payment` at all (every existing campaign) is completely unaffected.
 
 export interface CampaignPaymentPatch {
-  provider?: 'kesher' | 'nedarim'
+  provider?: 'kesher' | 'nedarim' | 'cardcom' | 'jaffa'
   urls?: Record<string, string>
   nedarim?: { mosad: string; apiValid: string }
 }
@@ -35,7 +35,7 @@ export function applyCampaignPaymentOverride(
   if (!pm) return
 
   const patch: CampaignPaymentPatch = {}
-  if (pm.provider === 'kesher' || pm.provider === 'nedarim') patch.provider = pm.provider
+  if (pm.provider === 'kesher' || pm.provider === 'nedarim' || pm.provider === 'cardcom' || pm.provider === 'jaffa') patch.provider = pm.provider
 
   const u = pm.urls || {}
   const urls: Record<string, string> = {}

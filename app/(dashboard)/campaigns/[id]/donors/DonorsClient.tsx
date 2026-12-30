@@ -102,6 +102,7 @@ function donationSource(
 ): { label: string; cls: string } {
   if (d.custom_data?.payment_method === 'stripe') return { label: 'סטרייפ', cls: 'bg-indigo-50 text-indigo-700' }
   if (!d.kesher_transaction_id) return { label: 'ידני', cls: 'bg-blue-50 text-blue-700' }
+  if (d.kesher_transaction_id.startsWith('jf:')) return { label: 'ג׳אפה', cls: 'bg-green-50 text-green-700' }
   if (d.kesher_transaction_id.startsWith('cc:')) return { label: 'קארדקום', cls: 'bg-green-50 text-green-700' }
   return provider === 'nedarim'
     ? { label: 'נדרים', cls: 'bg-green-50 text-green-700' }

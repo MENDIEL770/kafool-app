@@ -193,7 +193,9 @@ export default function DonationModal({
   const [stripePromise, setStripePromise] = useState<Promise<Stripe | null> | null>(null)
   const [stripeError, setStripeError] = useState<string | null>(null)
   // CardCom hosted page — server-created URL loaded in an iframe (₪ only).
-  const isCardcom = paymentProvider === 'cardcom' && !isForeign
+  // JAFFA opens CardCom pages too, so it shares this flow through its own endpoints.
+  const isJaffa = paymentProvider === 'jaffa'
+  const isCardcom = (paymentProvider === 'cardcom' || isJaffa) && !isForeign
   const [cardcomUrl, setCardcomUrl] = useState<string | null>(null)
   const [cardcomError, setCardcomError] = useState<string | null>(null)
   const [bitBusy, setBitBusy] = useState(false)
@@ -469,7 +471,7 @@ export default function DonationModal({
     const fullPage = paymentMethod === 'bit' || paymentMethod === 'apple_pay' || paymentMethod === 'google_pay'
     setStep('payment')
     try {
-      const res = await fetch('/api/donations/cardcom/checkout', {
+      const res = await fetch(`/api/donations/${isJaffa ? 'jaffa' : 'cardcom'}/checkout`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           campaignId: campaign.id,
@@ -486,7 +488,7 @@ export default function DonationModal({
       })
       const d = await res.json().catch(() => ({}))
       if (d?.url) {
-        try { localStorage.setItem('kafool_cardcom', JSON.stringify({ lp: d.lowProfileId, campaignId: campaign.id, groupSlug: selectedGroupSlug || '' })) } catch { /* ignore */ }
+        try { localStorage.setItem('kafool_cardcom', JSON.stringify({ via: isJaffa ? 'jaffa' : 'cardcom', lp: d.lowProfileId, campaignId: campaign.id, groupSlug: selectedGroupSlug || '' })) } catch { /* ignore */ }
         if (fullPage) window.location.href = d.url
         else setCardcomUrl(d.url)
       } else {

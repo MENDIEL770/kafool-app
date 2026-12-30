@@ -63,7 +63,7 @@ export default function ThanksClient({
         if (!cc?.lp || !cc?.campaignId) return
         setPhase(p => p === 'confirmed' ? p : 'verifying')
         for (let i = 0; i < 12 && !stop; i++) {
-          const r = await fetch('/api/donations/cardcom/verify', {
+          const r = await fetch(`/api/donations/${cc.via === 'jaffa' ? 'jaffa' : 'cardcom'}/verify`, {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ lowProfileId: cc.lp, campaignId: cc.campaignId, groupSlug: cc.groupSlug || '' }),
           }).then(x => x.json()).catch(() => ({}))

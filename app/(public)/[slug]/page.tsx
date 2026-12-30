@@ -5,6 +5,7 @@ import DonationPageClient from './DonationPageClient'
 import ProductSalesClient from './ProductSalesClient'
 import KaparotPageClient from './KaparotPageClient'
 import { applyCampaignPaymentOverride } from '@/lib/payment'
+import { jaffaMethods } from '@/lib/jaffa/methods'
 import { cardcomMethods, type CardcomMethods } from '@/lib/cardcom/methods'
 
 // Service-role client for public reads that bypass RLS
@@ -192,6 +193,8 @@ export default async function PublicDonationPage({ params, searchParams }: { par
     const { data: cc } = await supabase.from('organizations').select('cardcom_methods').eq('id', campaign.org_id).maybeSingle()
     Object.assign(paymentUrls, { one_time: '', hok: '', bit: '', bank: '', cardcom: cardcomMethods((cc as { cardcom_methods?: unknown } | null)?.cardcom_methods) })
   }
+  // JAFFA works the same way, with a page code per campaign.
+  if (paymentProvider === 'jaffa') Object.assign(paymentUrls, { one_time: '', hok: '', bit: '', bank: '', cardcom: jaffaMethods(campaign.settings) })
 
   // Product sales page — a distinct public layout (banner + products + cart +
   // checkout) instead of the donation page. Everything else (payment resolution
