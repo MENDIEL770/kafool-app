@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { type Metadata } from 'next'
 import DonationPageClient from '../../DonationPageClient'
 import { applyCampaignPaymentOverride } from '@/lib/payment'
+import { jaffaMethods } from '@/lib/jaffa/methods'
 import { cardcomMethods, type CardcomMethods } from '@/lib/cardcom/methods'
 
 // Cookie-less service-role client so the page can be cached (ISR) under load
@@ -189,6 +190,8 @@ export default async function GroupPage({ params, searchParams }: { params: Prom
     const { data: cc } = await supabase.from('organizations').select('cardcom_methods').eq('id', campaign.org_id).maybeSingle()
     Object.assign(paymentUrls, { one_time: '', hok: '', bit: '', bank: '', cardcom: cardcomMethods((cc as { cardcom_methods?: unknown } | null)?.cardcom_methods) })
   }
+  // JAFFA works the same way, with a page code per campaign.
+  if (paymentProvider === 'jaffa') Object.assign(paymentUrls, { one_time: '', hok: '', bit: '', bank: '', cardcom: jaffaMethods(campaign.settings) })
 
   return (
     <DonationPageClient
