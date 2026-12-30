@@ -1,3 +1,4 @@
+-- Applied to production on 2026-12-30.
 -- JAFFA (amax) payment pages: a CRM layer over CardCom. Server-only tables.
 create table if not exists public.jaffa_pages (
   campaign_id uuid primary key references public.campaigns(id) on delete cascade,
