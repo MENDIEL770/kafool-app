@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
+import { createClient, getAuthUser, getMyProfile } from '@/lib/supabase/server'
 import { getContext } from '@/lib/tenancy'
 import AdminShell, { adminMetadata, adminViewport } from '@/components/layout/AdminShell'
 import { getWhatsappSettings } from '@/lib/whatsapp-settings'
@@ -9,15 +9,11 @@ export const viewport = adminViewport
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getAuthUser()
 
   if (!user) redirect('/login')
 
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('*, organizations(*)')
-    .eq('id', user.id)
-    .single()
+  const profile = await getMyProfile()
 
   if (!profile) redirect('/login')
 
@@ -29,13 +25,19 @@ export default async function DashboardLayout({ children }: { children: React.Re
   // Resolve the org currently in scope (own org, or the one a super admin entered)
   let contextOrgName: string | null = (profile as { organizations?: { name: string } }).organizations?.name ?? null
   let contextOrgStatus: string | undefined = (profile as { organizations?: { status: string } }).organizations?.status
+  // The scoped org (super admin inside another org) and the WhatsApp switch
+  // don't depend on each other — fetch them together.
+  const [scopedOrg, wa] = await Promise.all([
+    ctx.isSuperAdmin && ctx.orgId
+      ? supabase.from('organizations').select('name, status').eq('id', ctx.orgId).single().then(r => r.data)
+      : Promise.resolve(null),
+    getWhatsappSettings(supabase),
+  ])
   if (ctx.isSuperAdmin && ctx.orgId) {
-    const { data: o } = await supabase.from('organizations').select('name, status').eq('id', ctx.orgId).single()
-    contextOrgName = o?.name ?? null
-    contextOrgStatus = o?.status
+    contextOrgName = scopedOrg?.name ?? null
+    contextOrgStatus = scopedOrg?.status
   }
-  // Show the WhatsApp messages link only while the global switch is on.
-  const { featureEnabled: showWhatsapp } = await getWhatsappSettings(supabase)
+  const showWhatsapp = wa.featureEnabled
 
   // Org must be active (super-admins exempt)
   if (!ctx.isSuperAdmin && contextOrgStatus !== 'active') {

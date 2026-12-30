@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
+import { createClient, getAuthUser, getMyProfile } from '@/lib/supabase/server'
 import { getContext } from '@/lib/tenancy'
 import AdminShell, { adminMetadata, adminViewport } from '@/components/layout/AdminShell'
 
@@ -8,14 +8,10 @@ export const viewport = adminViewport
 
 export default async function SuperAdminLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getAuthUser()
   if (!user) redirect('/login')
 
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('*, organizations(*)')
-    .eq('id', user.id)
-    .single()
+  const profile = await getMyProfile()
 
   if (!profile || profile.role !== 'super_admin') redirect('/dashboard')
 

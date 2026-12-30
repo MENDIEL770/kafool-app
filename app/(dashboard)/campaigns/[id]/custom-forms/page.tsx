@@ -126,9 +126,15 @@ export default function CustomFormsPage() {
       consentLabel: preStep.consentLabel?.trim() || 'אני מאשר/ת',
       options: cleanOptions,
     }
-    await supabase.from('campaigns').update({
+    const { data: savedRows, error: saveError } = await supabase.from('campaigns').update({
       settings: { ...(existing?.settings as object), custom_forms: cleanForms, default_custom_form_id: validDefault || null, pre_donation_step: cleanPreStep, payment_note: paymentNote.trim() || null },
-    }).eq('id', id)
+    }).eq('id', id).select('id')
+    // An update blocked by permissions returns no error but changes 0 rows.
+    if (saveError || !savedRows?.length) {
+      setSaving(false)
+      alert('השמירה נכשלה' + (saveError ? ': ' + saveError.message : ' (אין הרשאה לעדכן את הקמפיין)') + '. השינויים לא נשמרו.')
+      return
+    }
     setForms(cleanForms)
     setDefaultFormId(validDefault)
     setPreStep(prev => ({ ...cleanPreStep, options: cleanOptions.length ? cleanOptions : prev.options }))

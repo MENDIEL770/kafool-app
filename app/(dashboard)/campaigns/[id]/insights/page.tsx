@@ -1,5 +1,6 @@
 import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
+import { canManageCampaign } from '@/lib/campaign-access'
 import { Eye, PlayCircle, MousePointerClick, CreditCard, CheckCircle2, Users } from 'lucide-react'
 
 export const dynamic = 'force-dynamic'
@@ -7,7 +8,8 @@ export const dynamic = 'force-dynamic'
 export default async function InsightsPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const supabase = await createClient()
-  // access gate — the manager can only read their own campaign (RLS)
+  // access gate — real ownership (a plain read succeeds for any active campaign)
+  if (!(await canManageCampaign(supabase, id))) redirect('/campaigns')
   const { data: campaign } = await supabase.from('campaigns').select('id, title').eq('id', id).single()
   if (!campaign) redirect('/campaigns')
 

@@ -1,6 +1,7 @@
 import { createServerClient } from '@supabase/ssr'
 import { createClient as createSupabaseClient } from '@supabase/supabase-js'
 import { cookies } from 'next/headers'
+import { cache } from 'react'
 
 export async function createClient() {
   const cookieStore = await cookies()
@@ -38,3 +39,21 @@ export async function createServiceClient() {
     { auth: { persistSession: false, autoRefreshToken: false } }
   )
 }
+
+// One auth lookup per request. A dashboard navigation used to verify the session
+// 3–4 times (proxy, layout, getContext, page); each is a network round trip to
+// Supabase Auth. React's cache() shares the result within a single server render.
+export const getAuthUser = cache(async () => {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  return user
+})
+
+// The signed-in user's profile with their organization, also once per request.
+export const getMyProfile = cache(async () => {
+  const user = await getAuthUser()
+  if (!user) return null
+  const supabase = await createClient()
+  const { data } = await supabase.from('profiles').select('*, organizations(*)').eq('id', user.id).single()
+  return data
+})

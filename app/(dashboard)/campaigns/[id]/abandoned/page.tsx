@@ -5,6 +5,7 @@ import { intentCompleted } from '@/lib/abandoned'
 import SendPaymentLink from './SendPaymentLink'
 import DeleteLeadButton from './DeleteLeadButton'
 import AbandonedEmailEditor from './AbandonedEmailEditor'
+import { canManageCampaign } from '@/lib/campaign-access'
 
 export const dynamic = 'force-dynamic'
 
@@ -31,7 +32,8 @@ function timeAgo(iso: string): string {
 export default async function AbandonedPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const supabase = await createClient()
-  // access gate — the manager can only read their own campaign (RLS)
+  // access gate — real ownership (a plain read succeeds for any active campaign)
+  if (!(await canManageCampaign(supabase, id))) redirect('/campaigns')
   const { data: campaign } = await supabase.from('campaigns').select('id, title, slug, settings').eq('id', id).single()
   if (!campaign) redirect('/campaigns')
   const abandonedCopy = (campaign.settings as { abandoned_email?: import('@/lib/abandoned').AbandonedEmailCopy } | null)?.abandoned_email || null

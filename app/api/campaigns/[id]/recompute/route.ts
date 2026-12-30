@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { canManageCampaign } from '@/lib/campaign-access'
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { recomputeCampaignRaised } from '@/lib/donations'
@@ -11,6 +12,8 @@ export async function POST(_req: NextRequest, { params }: { params: Promise<{ id
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  // RLS lets any user read an active campaign — require real ownership.
+  if (!(await canManageCampaign(supabase, campaignId))) return NextResponse.json({ error: 'אין הרשאה' }, { status: 403 })
 
   const { data: campaign } = await supabase
     .from('campaigns').select('id, slug').eq('id', campaignId).maybeSingle()

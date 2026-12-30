@@ -428,7 +428,7 @@ const PrintableGuide = forwardRef<HTMLDivElement>(function PrintableGuide(_props
     <div
       ref={ref}
       dir="rtl"
-      style={{ display: 'none', width: '760px', padding: '32px', background: '#fff', fontFamily: 'Rubik, Arial, sans-serif', color: '#1F2937' }}
+      style={{ display: 'none', width: '760px', padding: '32px', background: '#fff', fontFamily: "'Noto Sans Hebrew', Arial, sans-serif", color: '#1F2937' }}
     >
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '20px', paddingBottom: '16px', borderBottom: `3px solid ${BRAND_FLAME}` }}>

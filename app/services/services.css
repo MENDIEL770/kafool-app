@@ -2,7 +2,7 @@
    approved prototype (Main.dc.html). Scoped under .kp so they never leak to the
    rest of the app; loaded only on this route via the component import. */
 
-.kp { width: 100%; box-sizing: border-box; overflow-x: clip; font-family: var(--font-services-rubik), 'Rubik', system-ui, sans-serif; color: #14204A; background: #F3F4F8; line-height: 1.55; }
+.kp { width: 100%; box-sizing: border-box; overflow-x: clip; font-family: var(--font-services), 'Noto Sans Hebrew', system-ui, sans-serif; color: #14204A; background: #F3F4F8; line-height: 1.55; }
 .kp a { color: inherit; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .kp h1 { letter-spacing: -.012em; }
 .kp h2 { letter-spacing: -.008em; }
@@ -186,3 +186,37 @@ a.card:active { transform: scale(.985); transition: transform .1s ease-out; }
   .kp .rv { opacity: 1 !important; transform: none !important; }
 }
 @media print { .kp .rv { opacity: 1 !important; transform: none !important; } }
+
+/* ── 2026-12 refresh: Noto Sans Hebrew, arrow buttons, tinted bands, photos ── */
+.pill .ar { flex: none; transition: transform .25s cubic-bezier(.3,.7,.4,1); }
+@media (hover: hover) { .pill:hover .ar { transform: translateX(-6px); } }
+
+/* Alternating backgrounds so the page isn't one long white sheet */
+.band { width: 100%; }
+.band-white { background: #FFFFFF; }
+.band-tint { background: linear-gradient(180deg, #E9EDF7 0%, #F3F4F8 100%); }
+.band-blue { background: radial-gradient(1200px 600px at 85% 0%, #DCE4FA 0%, rgba(220,228,250,0) 60%), #EEF1FA; }
+
+/* Full-bleed photo band */
+.photo-band { position: relative; overflow: hidden; min-height: clamp(520px, 62vw, 760px); display: flex; align-items: center; color: #FFFFFF; background: #14204A; }
+.photo-shade { position: absolute; inset: 0; background: linear-gradient(270deg, rgba(14,20,48,.94) 0%, rgba(14,20,48,.82) 34%, rgba(14,20,48,.2) 64%, rgba(14,20,48,0) 100%); }
+.photo-copy { position: relative; box-sizing: border-box; width: min(1080px, 100%); margin: 0 auto; padding: clamp(64px,9vw,120px) 24px; }
+.photo-copy > * { max-width: 470px; }
+.photo-stats { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+.photo-stats > div { display: flex; flex-direction: column; min-width: 120px; padding: 14px 18px; border-radius: 18px; background: rgba(255,255,255,.1); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: inset 0 1px 0 rgba(255,255,255,.14); }
+.photo-stats b { font-size: clamp(24px,2.6vw,32px); font-weight: 700; line-height: 1.1; }
+.photo-stats span { font-size: 14px; color: rgba(255,255,255,.8); }
+@media (max-width: 760px) {
+  .photo-band { flex-direction: column; align-items: stretch; min-height: 0; }
+  .photo-band > img { position: relative !important; height: 300px !important; inset: auto !important; }
+  .photo-shade { top: 160px; bottom: auto; height: 140px; background: linear-gradient(180deg, rgba(20,32,74,0) 0%, #14204A 100%); }
+  .photo-copy { padding: 8px 24px 64px; }
+  .photo-stats { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
+  .photo-stats > div { min-width: 0; padding: 12px; }
+  .photo-stats span { font-size: 12px; }
+}
+
+/* "Together" photo beside the steps */
+.steps-photo { position: relative; margin-top: clamp(28px,4vw,40px); aspect-ratio: 4 / 3; border-radius: 28px; overflow: hidden; box-shadow: 0 24px 60px rgba(20,32,74,.16); }
+@media (max-width: 899px) { .steps-photo { aspect-ratio: 16 / 9; } }
+@media (prefers-reduced-motion: reduce) { .pill .ar { transition: none; } }

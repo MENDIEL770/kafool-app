@@ -120,14 +120,20 @@ export default function CampaignEmailPage() {
       }
       return out
     }
-    await supabase.from('campaigns').update({
+    const { data: savedRows, error: saveError } = await supabase.from('campaigns').update({
       settings: {
         ...(existing?.settings as object),
         thank_you_email: { enabled: def.enabled, subject: def.subject.trim(), body: def.body.trim(), image: def.image || '' },
         form_emails: clean(formEmails),
         button_emails: cleanButtons(buttonEmails),
       },
-    }).eq('id', id)
+    }).eq('id', id).select('id')
+    // An update blocked by permissions returns no error but changes 0 rows.
+    if (saveError || !savedRows?.length) {
+      setSaving(false)
+      alert('השמירה נכשלה' + (saveError ? ': ' + saveError.message : ' (אין הרשאה לעדכן את הקמפיין)') + '. השינויים לא נשמרו.')
+      return
+    }
     setSaving(false); setSaved(true)
     setTimeout(() => setSaved(false), 2500)
   }

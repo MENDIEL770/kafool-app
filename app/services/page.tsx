@@ -1,13 +1,14 @@
 import type { Metadata } from 'next'
-import { Rubik } from 'next/font/google'
+import { Noto_Sans_Hebrew } from 'next/font/google'
 import Image from 'next/image'
 import './services.css'
 import { Mark, NavLogo, WaIcon } from './_svg'
 import Quiz from './Quiz'
 import ContactForm from './ContactForm'
 import ServicesRuntime from './ServicesRuntime'
+import SiteFooterLinks from '@/components/site/SiteFooterLinks'
 
-const rubik = Rubik({ subsets: ['hebrew', 'latin'], weight: ['400', '500'], display: 'swap', variable: '--font-services-rubik' })
+const noto = Noto_Sans_Hebrew({ subsets: ['hebrew', 'latin'], weight: ['400', '500', '600', '700', '800'], display: 'swap', variable: '--font-services' })
 
 const WA = 'https://wa.me/972535035770?text=' + encodeURIComponent('שלום, אני רוצה לשמוע על שירות הקמפיין המלא של כפול.')
 
@@ -18,7 +19,12 @@ export const metadata: Metadata = {
 
 const navH: React.CSSProperties = { boxSizing: 'border-box', width: 'min(1040px, calc(100% - 32px))', margin: '16px auto 0', padding: '7px 20px 7px 7px', borderRadius: 1000, color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }
 
-const pillBase: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', minHeight: 54, padding: '0 30px', borderRadius: 1000, fontSize: 17, fontWeight: 500, textDecoration: 'none' }
+const pillBase: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', gap: 10, minHeight: 54, padding: '0 30px', borderRadius: 1000, fontSize: 17, fontWeight: 600, textDecoration: 'none' }
+
+// The chosen primary button: an arrow that slides forward (to the left, RTL) on hover.
+function Arrow() {
+  return <svg className="ar" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+}
 
 // Mid-page jump buttons between sections, so a reader never has to scroll back
 // up to find the next step.
@@ -31,7 +37,7 @@ function Cta({ links, dark = false, pad = '0 24px' }: { links: { href: string; l
           ...(i === 0
             ? (dark ? { background: '#FFFFFF', color: '#14204A' } : { background: '#14204A', color: '#FFFFFF' })
             : (dark ? { background: 'rgba(255,255,255,.12)', color: '#FFFFFF' } : { background: 'transparent', color: '#14204A', boxShadow: 'inset 0 0 0 1.5px #C4CAD8' })),
-        }}>{l.label}</a>
+        }}>{l.label}{i === 0 && <Arrow />}</a>
       ))}
     </div>
   )
@@ -39,7 +45,7 @@ function Cta({ links, dark = false, pad = '0 24px' }: { links: { href: string; l
 
 export default function ServicesPage() {
   return (
-    <div className={'kp ' + rubik.variable} dir="rtl" id="top" style={{ position: 'relative' }}>
+    <div className={'kp ' + noto.variable} dir="rtl" id="top" style={{ position: 'relative' }}>
       <ServicesRuntime />
 
       {/* Top nav — sits over the hero and scrolls away with it */}
@@ -53,7 +59,7 @@ export default function ServicesPage() {
             <a className="nav-link" href="#check">בדיקת מוכנות</a>
             <a className="nav-link" href="#prices">מחירים</a>
           </div>
-          <a className="pill" href="#contact" style={{ flex: 'none', display: 'inline-flex', alignItems: 'center', minHeight: 44, padding: '0 20px', borderRadius: 1000, background: '#FFFFFF', color: '#14204A', fontSize: 15, fontWeight: 500, textDecoration: 'none' }}>דברו איתנו</a>
+          <a className="pill" href="#contact" style={{ flex: 'none', display: 'inline-flex', alignItems: 'center', minHeight: 44, padding: '0 20px', borderRadius: 1000, background: '#FFFFFF', color: '#14204A', fontSize: 15, fontWeight: 600, textDecoration: 'none' }}>דברו איתנו</a>
         </nav>
       </div>
 
@@ -72,22 +78,23 @@ export default function ServicesPage() {
         </svg>
         <div style={{ position: 'relative', maxWidth: 880, boxSizing: 'border-box', padding: 'clamp(112px,14vw,140px) 24px clamp(64px,9vw,96px)' }}>
           <p className="fade-in" style={{ margin: '0 0 20px', fontSize: 'clamp(16px,1.6vw,19px)', color: '#FF7A63' }}>שירות קמפיין מלא למוסדות ועמותות</p>
-          <h1 style={{ margin: 0, fontSize: 'clamp(44px,8vw,96px)', lineHeight: 1.08, fontWeight: 500 }}>
+          <h1 style={{ margin: 0, fontSize: 'clamp(44px,8vw,96px)', lineHeight: 1.08, fontWeight: 700 }}>
             <span className="hl"><span>כל הקמפיין.</span></span>
             <span className="hl second"><span style={{ color: '#FF7A63' }}>מול בן אדם אחד.</span></span>
           </h1>
           <p className="fade-in" style={{ margin: '24px auto 0', maxWidth: 600, fontSize: 'clamp(18px,2vw,22px)', lineHeight: 1.5, color: 'rgba(255,255,255,.88)' }}>עיצוב, כתיבה, אסטרטגיה, דף גיוס וליווי צמוד. אנחנו לוקחים איתכם את הקמפיין צעד אחר צעד עד הסוף.</p>
           <div className="fade-in later" style={{ marginTop: 36, display: 'flex', flexWrap: 'wrap', gap: 12, justifyContent: 'center' }}>
-            <a className="pill" href="#prices" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 54, padding: '0 30px', borderRadius: 1000, background: '#FFFFFF', color: '#14204A', fontSize: 17, fontWeight: 500, textDecoration: 'none' }}>לשירותים ולמחירים</a>
-            <a className="pill" href={WA} style={{ display: 'inline-flex', alignItems: 'center', minHeight: 54, padding: '0 30px', borderRadius: 1000, background: 'rgba(255,255,255,.12)', color: '#FFFFFF', fontSize: 17, fontWeight: 500, textDecoration: 'none' }}>שלחו לנו וואטסאפ</a>
+            <a className="pill" href="#prices" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 54, padding: '0 30px', borderRadius: 1000, gap: 10, background: '#FFFFFF', color: '#14204A', fontSize: 17, fontWeight: 600, textDecoration: 'none' }}>לשירותים ולמחירים<Arrow /></a>
+            <a className="pill" href={WA} style={{ display: 'inline-flex', alignItems: 'center', minHeight: 54, padding: '0 30px', borderRadius: 1000, background: 'rgba(255,255,255,.12)', color: '#FFFFFF', fontSize: 17, fontWeight: 600, textDecoration: 'none' }}>שלחו לנו וואטסאפ</a>
           </div>
         </div>
       </section>
 
       {/* Campaigns */}
-      <section id="campaigns" aria-label="קמפיינים שליווינו" style={{ maxWidth: 1080, margin: '0 auto', boxSizing: 'border-box', padding: 'clamp(80px,12vw,152px) 24px clamp(40px,6vw,72px)', textAlign: 'center' }}>
+      <div className="band band-tint">
+      <section id="campaigns" aria-label="קמפיינים שליווינו" style={{ maxWidth: 1080, margin: '0 auto', boxSizing: 'border-box', padding: 'clamp(80px,12vw,152px) 24px clamp(72px,10vw,120px)', textAlign: 'center' }}>
         <Mark center />
-        <h2 className="rv" style={{ margin: '0 0 clamp(40px,6vw,72px)', fontSize: 'clamp(32px,5vw,60px)', lineHeight: 1.12, fontWeight: 500 }}>קמפיינים שעשינו ביחד</h2>
+        <h2 className="rv" style={{ margin: '0 0 clamp(40px,6vw,72px)', fontSize: 'clamp(32px,5vw,60px)', lineHeight: 1.12, fontWeight: 700 }}>קמפיינים שעשינו ביחד</h2>
         <div className="camps">
           {[
             { href: 'https://www.kafool.com/einav', img: '/marketing/einav.jpg', w: 1600, h: 900, title: 'לבנה שבונה בית', sub: 'משכן קבע לבית חב״ד ענב', bg: '#14204A', cls: 'rv' },
@@ -109,13 +116,34 @@ export default function ServicesPage() {
         </div>
         <Cta pad="clamp(48px,7vw,72px) 0 0" links={[{ href: '#check', label: 'כמה הקמפיין שלכם מוכן? לבדיקה' }, { href: '#prices', label: 'לשירותים ולמחירים' }]} />
       </section>
+      </div>
+
+      {/* Photo band — what the donor actually sees */}
+      <section className="photo-band" aria-label="דף הגיוס בטלפון של התורם">
+        <Image src="/marketing/hero-1.jpg" alt="יד מחזיקה טלפון עם דף הגיוס של הקמפיין קובעים עוגן בשירגאו" fill sizes="100vw" style={{ objectFit: 'cover', objectPosition: '30% center' }} />
+        <div className="photo-shade" aria-hidden="true" />
+        <div className="photo-copy rv">
+          <p style={{ margin: '0 0 14px', fontSize: 'clamp(15px,1.5vw,18px)', color: '#FF7A63', fontWeight: 600 }}>ככה זה נראה אצל התורם</p>
+          <h2 style={{ margin: 0, fontSize: 'clamp(30px,4.4vw,54px)', lineHeight: 1.12, fontWeight: 700 }}>דף אחד ברור.<br />תרומה בשלוש לחיצות.</h2>
+          <p style={{ margin: '18px 0 0', maxWidth: 440, fontSize: 'clamp(17px,1.7vw,20px)', lineHeight: 1.55, color: 'rgba(255,255,255,.9)' }}>התורם בוחר סכום, משלם בביט או באשראי, ומקבל אישור מיד. אתם רואים כל תרומה בזמן אמת.</p>
+          <div className="photo-stats">
+            <div><b>3</b><span>לחיצות לתרומה</span></div>
+            <div><b>0%</b><span>עמלה למערכת</span></div>
+            <div><b>24/7</b><span>מעקב חי</span></div>
+          </div>
+        </div>
+      </section>
 
       {/* Steps */}
+      <div className="band band-white">
       <section id="steps" style={{ maxWidth: 1080, margin: '0 auto', boxSizing: 'border-box', padding: 'clamp(72px,11vw,136px) 24px clamp(88px,13vw,168px)' }}>
         <div className="split">
           <div className="split-head">
             <Mark />
-            <h2 className="rv" style={{ margin: 0, fontSize: 'clamp(32px,5vw,60px)', lineHeight: 1.12, fontWeight: 500 }}>צעד אחר צעד,<br />ביחד</h2>
+            <h2 className="rv" style={{ margin: 0, fontSize: 'clamp(32px,5vw,60px)', lineHeight: 1.12, fontWeight: 700 }}>צעד אחר צעד,<br />ביחד</h2>
+            <div className="rv d1 steps-photo">
+              <Image src="/marketing/hero-3.jpg" alt="ידיים של צוות נפגשות מעל שולחן עבודה" fill sizes="(max-width: 900px) 100vw, 400px" style={{ objectFit: 'cover', objectPosition: '45% 40%' }} />
+            </div>
           </div>
           <div className="split-body tl-wrap">
             <div className="tl-track" aria-hidden="true"><div className="tl-fill" /></div>
@@ -137,13 +165,14 @@ export default function ServicesPage() {
         </div>
         <Cta pad="clamp(40px,6vw,64px) 0 0" links={[{ href: '#contact', label: 'בואו נתחיל בשיחת היכרות' }, { href: WA, label: 'שלחו לנו וואטסאפ' }]} />
       </section>
+      </div>
 
       {/* System */}
       <section id="system" style={{ background: '#14204A', color: '#FFFFFF' }}>
         <div style={{ maxWidth: 1080, margin: '0 auto', boxSizing: 'border-box', padding: 'clamp(88px,13vw,168px) 24px' }}>
           <div style={{ textAlign: 'center' }}>
             <Mark center tone="onDark" />
-            <h2 className="rv" style={{ margin: 0, fontSize: 'clamp(32px,5vw,60px)', lineHeight: 1.12, fontWeight: 500 }}>כל קמפיין רץ<br />על פלטפורמת כפול</h2>
+            <h2 className="rv" style={{ margin: 0, fontSize: 'clamp(32px,5vw,60px)', lineHeight: 1.12, fontWeight: 700 }}>כל קמפיין רץ<br />על פלטפורמת כפול</h2>
           </div>
           <ul className="feat">
             <li className="rv late wide">
@@ -172,19 +201,22 @@ export default function ServicesPage() {
       </section>
 
       {/* Readiness check */}
-      <section id="check" style={{ maxWidth: 1080, margin: '0 auto', boxSizing: 'border-box', padding: 'clamp(88px,13vw,168px) 24px 0', textAlign: 'center' }}>
+      <div className="band band-blue">
+      <section id="check" style={{ maxWidth: 1080, margin: '0 auto', boxSizing: 'border-box', padding: 'clamp(88px,13vw,168px) 24px clamp(88px,13vw,152px)', textAlign: 'center' }}>
         <Mark center />
-        <h2 className="rv" style={{ margin: 0, fontSize: 'clamp(32px,5vw,60px)', lineHeight: 1.12, fontWeight: 500 }}>כמה הקמפיין שלכם<br />באמת מוכן?</h2>
+        <h2 className="rv" style={{ margin: 0, fontSize: 'clamp(32px,5vw,60px)', lineHeight: 1.12, fontWeight: 700 }}>כמה הקמפיין שלכם<br />באמת מוכן?</h2>
         <p className="rv" style={{ margin: '16px auto 0', maxWidth: 560, fontSize: 'clamp(17px,1.7vw,20px)' }}>ענו על כמה שאלות קצרות וקבלו תמונת מצב לפני שאתם יוצאים לדרך.</p>
         <Quiz />
       </section>
+      </div>
 
       {/* Prices */}
+      <div className="band band-white">
       <section id="prices" style={{ maxWidth: 1080, margin: '0 auto', boxSizing: 'border-box', padding: 'clamp(88px,13vw,168px) 24px clamp(48px,7vw,88px)' }}>
         <div className="split">
           <div className="split-head">
             <Mark />
-            <h2 className="rv" style={{ margin: 0, fontSize: 'clamp(32px,5vw,60px)', lineHeight: 1.12, fontWeight: 500 }}>מה כלול<br />וכמה זה עולה</h2>
+            <h2 className="rv" style={{ margin: 0, fontSize: 'clamp(32px,5vw,60px)', lineHeight: 1.12, fontWeight: 700 }}>מה כלול<br />וכמה זה עולה</h2>
             <p className="rv" style={{ margin: '16px 0 0', fontSize: 'clamp(17px,1.7vw,20px)' }}>בוחרים רק את מה שחסר לכם, או לוקחים הכל במחיר אחד.</p>
           </div>
           <div className="split-body">
@@ -216,9 +248,10 @@ export default function ServicesPage() {
             <del className="strike">11,500 ₪</del>
             <strong style={{ padding: '4px 14px', borderRadius: 1000, background: '#FF7A63', color: '#14204A', fontWeight: 500 }}>חוסכים 1,501 ₪</strong>
           </p>
-          <a className="pill" href="#contact" style={{ marginTop: 32, display: 'inline-flex', alignItems: 'center', minHeight: 54, padding: '0 32px', borderRadius: 1000, background: '#FFFFFF', color: '#14204A', fontSize: 17, fontWeight: 500, textDecoration: 'none' }}>אני רוצה את כל החבילה</a>
+          <a className="pill" href="#contact" style={{ marginTop: 32, display: 'inline-flex', alignItems: 'center', minHeight: 54, padding: '0 32px', borderRadius: 1000, gap: 10, background: '#FFFFFF', color: '#14204A', fontSize: 17, fontWeight: 600, textDecoration: 'none' }}>אני רוצה את כל החבילה<Arrow /></a>
         </div>
       </section>
+      </div>
 
       {/* Contact */}
       <section id="contact" style={{ position: 'relative', overflow: 'hidden', background: '#14204A', color: '#FFFFFF' }}>
@@ -231,7 +264,7 @@ export default function ServicesPage() {
           <div className="split">
             <div className="split-head rv">
               <Mark tone="onDark" />
-              <h2 style={{ margin: 0, fontSize: 'clamp(32px,5vw,60px)', lineHeight: 1.12, fontWeight: 500 }}>נדבר על<br /><span style={{ color: '#FF7A63' }}>הקמפיין שלכם?</span></h2>
+              <h2 style={{ margin: 0, fontSize: 'clamp(32px,5vw,60px)', lineHeight: 1.12, fontWeight: 700 }}>נדבר על<br /><span style={{ color: '#FF7A63' }}>הקמפיין שלכם?</span></h2>
               <p style={{ margin: '16px 0 28px', fontSize: 'clamp(17px,1.7vw,20px)', color: 'rgba(255,255,255,.88)' }}>ספרו לנו מה אתם מתכננים, ונחזור אליכם.</p>
               <a className="pill" href={WA} aria-label="וואטסאפ 053-5035770" style={{ display: 'inline-flex', alignItems: 'center', gap: 10, minHeight: 54, padding: '0 26px', borderRadius: 1000, background: '#0F7F43', color: '#FFFFFF', fontSize: 18, fontWeight: 500, textDecoration: 'none' }}><WaIcon /><span dir="ltr">053-5035770</span></a>
             </div>
@@ -241,6 +274,7 @@ export default function ServicesPage() {
             <div>כפול בהשפעה. כפול בתוצאה.</div>
             <a href="mailto:admin@kafool.com" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44 }}>admin@kafool.com</a>
           </footer>
+          <SiteFooterLinks />
         </div>
       </section>
     </div>

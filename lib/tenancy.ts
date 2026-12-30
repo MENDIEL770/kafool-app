@@ -21,14 +21,12 @@ export interface Context {
  * - super admin  → the kf_org cookie value, or null (global overview)
  */
 export async function getContext(supabase: SupabaseClient): Promise<Context> {
-  const { data: { user } } = await supabase.auth.getUser()
+  void supabase // kept for callers; the lookups below are shared per request
+  const { getAuthUser, getMyProfile } = await import('@/lib/supabase/server')
+  const user = await getAuthUser()
   if (!user) return { orgId: null, isSuperAdmin: false, isGlobal: false, role: null, ownOrgId: null }
 
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('role, org_id')
-    .eq('id', user.id)
-    .single()
+  const profile = await getMyProfile()
 
   const role = profile?.role ?? null
   const ownOrgId = profile?.org_id ?? null

@@ -4,5 +4,6 @@
     "deploymentEnabled": {
       "main-wnek8m": false
     }
-  }
+  },
+  "regions": ["sin1"]
 }

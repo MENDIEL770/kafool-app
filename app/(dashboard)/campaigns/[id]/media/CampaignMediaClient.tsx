@@ -430,6 +430,14 @@ function CustomLinkBuilder({ slug }: { slug: string }) {
   )
 }
 
+// A save the database refused: an error, or (blocked by permissions) 0 rows changed.
+// Tells the user instead of showing a false "saved".
+function saveFailed(r: { error: { message: string } | null; data: unknown[] | null }): boolean {
+  if (!r.error && r.data && r.data.length) return false
+  alert('השמירה נכשלה' + (r.error ? ': ' + r.error.message : ' (אין הרשאה לעדכן את הקמפיין)') + '. השינויים לא נשמרו.')
+  return true
+}
+
 export default function CampaignMediaClient({
   campaignId, campaignTitle, campaignSlug, orgId, orgName, orgLogoUrl,
   initialCoverUrl, initialLogoUrl, initialVideoUrl, initialGallery, initialSettings,
@@ -619,10 +627,11 @@ export default function CampaignMediaClient({
       : clean
     // re-fetch current settings so we never clobber edits made on another tab
     const { data: existing } = await supabase.from('campaigns').select('settings').eq('id', campaignId).single()
-    await supabase.from('campaigns').update({
+    const res = await supabase.from('campaigns').update({
       video_url: ordered[0]?.url || null,
       settings: { ...(existing?.settings as object), videos: ordered, banner_video_button: bannerVideoButton, show_videos: showVideos },
-    }).eq('id', campaignId)
+    }).eq('id', campaignId).select('id')
+    if (saveFailed(res)) { setSavingVideos(false); return }
     setSavingVideos(false); setSavedVideos(true)
     setTimeout(() => setSavedVideos(false), 2000)
     router.refresh()
@@ -718,7 +727,10 @@ export default function CampaignMediaClient({
     }
     setUploadingLogo(true)
     const url = await uploadFile(file, `${orgId}/${campaignId}/logo`)
-    if (url) { await supabase.from('campaigns').update({ logo_url: url }).eq('id', campaignId); setLogoUrl(url) }
+    if (url) {
+      const res = await supabase.from('campaigns').update({ logo_url: url }).eq('id', campaignId).select('id')
+      if (!saveFailed(res)) setLogoUrl(url)
+    }
     setUploadingLogo(false)
   }
 
@@ -758,7 +770,8 @@ export default function CampaignMediaClient({
       primary_color: primaryColor,
     }
     // keep cover_image_url in sync (first banner) for fallback + previews
-    await supabase.from('campaigns').update({ settings, cover_image_url: banners[0] || null }).eq('id', campaignId)
+    const res = await supabase.from('campaigns').update({ settings, cover_image_url: banners[0] || null }).eq('id', campaignId).select('id')
+    if (saveFailed(res)) { setSavingBanner(false); return }
     setSavingBanner(false); setSavedBanner(true)
     setTimeout(() => setSavedBanner(false), 2000)
     router.refresh()
@@ -774,13 +787,16 @@ export default function CampaignMediaClient({
           campaign_id: campaignId, org_id: orgId, image_url: url, caption: null, sort_order: gallery.length + i,
         }).select().single()
         if (data) setGallery(p => [...p, data])
+        else alert('העלאת תמונה לגלריה נכשלה')
       }
     }
     setUploadingGallery(false)
   }
 
   async function deleteGalleryItem(id: string) {
-    await supabase.from('campaign_gallery').delete().eq('id', id)
+    if (!confirm('להסיר את התמונה מהגלריה?')) return
+    const { error } = await supabase.from('campaign_gallery').delete().eq('id', id)
+    if (error) { alert('ההסרה נכשלה: ' + error.message); return }
     setGallery(p => p.filter(g => g.id !== id))
   }
 
@@ -860,7 +876,8 @@ export default function CampaignMediaClient({
       donate_cta: donateCta.trim() || null,
       primary_color: primaryColor,
     }
-    await supabase.from('campaigns').update({ settings }).eq('id', campaignId)
+    const res = await supabase.from('campaigns').update({ settings }).eq('id', campaignId).select('id')
+    if (saveFailed(res)) { setSavingAmounts(false); return }
     setSavingAmounts(false); setSavedAmounts(true)
     setTimeout(() => setSavedAmounts(false), 2000)
     router.refresh()

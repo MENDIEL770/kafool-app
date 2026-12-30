@@ -7,6 +7,7 @@ import './websites.css'
 import { Mark, NavLogo, WaIcon } from '../services/_svg'
 import ServicesRuntime from '../services/ServicesRuntime'
 import BizContact from '../marketing/BizContact'
+import SiteFooterLinks from '@/components/site/SiteFooterLinks'
 
 const rubik = Rubik({ subsets: ['hebrew', 'latin'], weight: ['400', '500'], display: 'swap', variable: '--font-services-rubik' })
 
@@ -194,6 +195,7 @@ export default function WebsitesPage() {
             <div>כפול בהשפעה. כפול בתוצאה.</div>
             <a href="mailto:admin@kafool.com" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44 }}>admin@kafool.com</a>
           </footer>
+          <SiteFooterLinks />
         </div>
       </section>
     </div>

@@ -44,7 +44,7 @@ export default function LeadsClient({ initial }: { initial: Lead[] }) {
         <BarChart3 className="w-6 h-6 text-blue-600" />
         <h1 className="text-2xl font-semibold text-gray-900">בדיקות מוכנות</h1>
       </div>
-      <p className="text-gray-500 mb-5">לידים מהשאלון בדף <span dir="ltr">/services</span>. כל מילוי נשמר, גם אם לא נשלח SMS.</p>
+      <p className="text-gray-500 mb-5">לידים מהשאלון בדף הבית. כל מילוי נשמר, גם אם לא נשלח SMS.</p>
 
       <div className="relative mb-4">
         <Search className="w-4 h-4 text-gray-400 absolute right-3 top-1/2 -translate-y-1/2" />

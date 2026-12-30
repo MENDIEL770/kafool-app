@@ -22,7 +22,7 @@ const CSS = `
     radial-gradient(900px 600px at 50% 120%, rgba(241,94,77,.08), transparent 55%),
     linear-gradient(180deg,var(--bg-0),var(--bg-1));
   color:var(--ink);
-  font-family:"Rubik",system-ui,sans-serif;
+  font-family:"Noto Sans Hebrew",system-ui,sans-serif;
   min-height:100dvh;
   overflow:hidden;
   display:flex;flex-direction:column;align-items:center;justify-content:center;
