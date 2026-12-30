@@ -120,7 +120,7 @@ export default function ServicesPage() {
 
       {/* Photo band — what the donor actually sees */}
       <section className="photo-band" aria-label="דף הגיוס בטלפון של התורם">
-        <Image src="/marketing/hero-1.jpg" alt="יד מחזיקה טלפון עם דף הגיוס של הקמפיין קובעים עוגן בשירגאו" fill sizes="100vw" style={{ objectFit: 'cover', objectPosition: '30% center' }} />
+        <Image src="/marketing/phone-ogen-office.jpg" alt="יד מחזיקה טלפון עם דף הגיוס של הקמפיין קובעים עוגן בשירגאו" fill sizes="(max-width: 899px) 180vw, 100vw" style={{ objectFit: 'cover', objectPosition: '9% center' }} />
         <div className="photo-shade" aria-hidden="true" />
         <div className="photo-copy rv">
           <p style={{ margin: '0 0 14px', fontSize: 'clamp(15px,1.5vw,18px)', color: '#FF7A63', fontWeight: 600 }}>ככה זה נראה אצל התורם</p>

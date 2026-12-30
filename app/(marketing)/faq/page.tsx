@@ -53,7 +53,7 @@ export default function FaqPage() {
               <a className="pill btn line" href="/contact">טופס יצירת קשר</a>
             </div>
             <div className="rv d1 sp-photo fq-photo">
-              <Image src="/marketing/hero-1.jpg" alt="יד מחזיקה טלפון עם דף הגיוס של הקמפיין קובעים עוגן בשירגאו" fill sizes="(max-width: 900px) 100vw, 400px" style={{ objectFit: 'cover', objectPosition: '22% center' }} />
+              <Image src="/marketing/phone-ogen-front.jpg" alt="יד מחזיקה טלפון עם דף הגיוס של הקמפיין קובעים עוגן בשירגאו" fill sizes="(max-width: 900px) 100vw, 400px" style={{ objectFit: 'cover', objectPosition: '50% 60%' }} />
             </div>
           </aside>
         </div>

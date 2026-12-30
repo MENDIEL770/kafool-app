@@ -33,7 +33,7 @@ export default function AboutPage() {
           <div className="split-head">
             <Head>מה מקבלים<br />עם כפול?</Head>
             <div className="rv d1 sp-photo ab-side">
-              <Image src="/marketing/hero-3.jpg" alt="ידיים של צוות נפגשות מעל שולחן עבודה" fill sizes="(max-width: 900px) 100vw, 400px" style={{ objectFit: 'cover', objectPosition: '45% 40%' }} />
+              <Image src="/marketing/phone-skaya-office.jpg" alt="יד מחזיקה טלפון עם דף הגיוס של הקמפיין חותמים לשנה טובה" fill sizes="(max-width: 900px) 130vw, 720px" style={{ objectFit: 'cover', objectPosition: '10% center' }} />
             </div>
           </div>
           <ul className="split-body ab-list">
