@@ -19,8 +19,8 @@ const same = (a: number, b: number) => Math.abs(a - b) < 0.01
  *  A row on its own is not proof (JAFFA docs), so anything else is left unrecorded. */
 export function paidRow(rows: JaffaPayment[], code: string, amount: number, months: number): JaffaPayment | null {
   return rows.find(r => num(r.DealNumber) > 0
-    && (!r.txtLowProfileCode || r.txtLowProfileCode.toLowerCase() === code)
-    && [r.FullAmount, r.AmountOnTheReceipt].some(v => same(num(v), amount) || (months > 1 && same(num(v), amount * months)))) || null
+    && (!r.txtLowProfileCode || r.txtLowProfileCode.toLowerCase() === code.toLowerCase())
+    && [r.FullAmount, r.FullAmountNIS, r.AmountDonated, r.AmountOnTheReceipt].some(v => same(num(v), amount) || (months > 1 && same(num(v), amount * months)))) || null
 }
 
 /** Verify a checkout with JAFFA and record its donation once. Safe to call repeatedly. */
@@ -35,7 +35,11 @@ export async function recordJaffaCheckout(supabase: SupabaseClient, checkoutId: 
   const amount = num(c.amount)
   const rows = await getJaffaPayments(guid, code)
   const row = paidRow(rows, code, amount, c.months)
-  if (!row) return `jaffa ${code}: ${rows.length ? 'row without a matching charge' : 'not paid yet'}`
+  if (!row) {
+    // Amounts and flags only, never donor details: enough to see why it didn't match.
+    const seen = rows.slice(0, 3).map(r => `deal=${num(r.DealNumber) > 0} full=${r.FullAmount} nis=${r.FullAmountNIS} donated=${r.AmountDonated} receipt=${r.AmountOnTheReceipt}`).join(' | ')
+    return `jaffa ${code}: ${rows.length ? `no matching charge for ${amount} (${seen})` : 'JAFFA shows no payment'}`
+  }
 
   const isHok = c.months > 1
   // The whole commitment counts once JAFFA shows the rest of the standing order.
@@ -94,9 +98,27 @@ export async function recordJaffaCheckout(supabase: SupabaseClient, checkoutId: 
 }
 
 /** Donors who paid and closed the page before we heard back: re-check a few open checkouts. */
-export async function sweepJaffaCheckouts(supabase: SupabaseClient): Promise<void> {
+export async function sweepJaffaCheckouts(supabase: SupabaseClient, campaignId?: string): Promise<void> {
   const ago = (min: number) => new Date(Date.now() - min * 60_000).toISOString()
-  const { data } = await supabase.from('jaffa_checkouts').select('id').is('recorded_at', null).not('low_profile_code', 'is', null)
-    .lt('created_at', ago(3)).gt('created_at', ago(3 * 24 * 60)).order('created_at', { ascending: false }).limit(8)
-  for (const c of (data || []) as { id: string }[]) await recordJaffaCheckout(supabase, c.id).catch(() => {})
+  let q = supabase.from('jaffa_checkouts').select('id').is('recorded_at', null).not('low_profile_code', 'is', null)
+    .lt('created_at', ago(3)).gt('created_at', ago(3 * 24 * 60))
+  if (campaignId) q = q.eq('campaign_id', campaignId)
+  const { data } = await q.order('created_at', { ascending: false }).limit(8)
+  for (const c of (data || []) as { id: string }[]) {
+    const note = await recordJaffaCheckout(supabase, c.id).catch(jaffaError)
+    if (!/duplicate|shows no payment/.test(note)) await logJaffa(supabase, c.id, `sweep: ${note}`)
+  }
+}
+
+export const jaffaError = (e: unknown) => `jaffa error: ${e instanceof Error ? e.message : String(e)}`
+
+export async function logJaffa(supabase: SupabaseClient, ref: string, note: string, extra: Record<string, unknown> = {}): Promise<void> {
+  await supabase.from('webhook_logs').insert({ source: 'jaffa', ip: 'server', body: { ref, ...extra }, note })
+}
+
+/** Our checkout for a CardCom LowProfileCode, as it appears in JAFFA's redirects and reports. */
+export async function checkoutByCode(supabase: SupabaseClient, code: string | undefined): Promise<string | null> {
+  if (!code || !/^[0-9a-f-]{36}$/i.test(code)) return null
+  const { data } = await supabase.from('jaffa_checkouts').select('id').ilike('low_profile_code', code).limit(1)
+  return (data as { id: string }[] | null)?.[0]?.id ?? null
 }

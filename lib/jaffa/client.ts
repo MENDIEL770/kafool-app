@@ -43,11 +43,12 @@ export async function openJaffaPage(guid: string, p: JaffaPageParams): Promise<{
   const [url = '', extra = ''] = data.split(';').map(s => s.trim())
   const code = (extra.match(UUID) || url.match(/LowProfileCode=([^&]+)/i)?.[1].match(UUID) || url.match(UUID))?.[0]
   if (r.IsError || !url.startsWith('https://') || !code) throw new Error(r.ErrMsg || 'JAFFA did not return a payment page')
-  return { url, code: code.toLowerCase() }
+  return { url, code }
 }
 
 export interface JaffaPayment {
   RowID?: number; DealNumber?: number | string | null; FullAmount?: number | string | null
+  FullAmountNIS?: number | string | null; AmountDonated?: number | string | null
   AmountOnTheReceipt?: number | string | null; RestOfPaymentsInKeva?: number | string | null
   ReceiptNo?: number | string | null; ShortLink?: string | null; txtLowProfileCode?: string | null
   Credit4Digit?: string | null; CreditCardType?: string | null

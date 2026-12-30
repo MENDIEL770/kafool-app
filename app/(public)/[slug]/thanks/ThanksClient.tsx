@@ -22,6 +22,7 @@ interface Props {
   isOrder?: boolean
   subText?: string | null          // secondary text under the message (editable)
   buttonLabel?: string | null      // CTA button label (default: back to campaign)
+  isJaffa?: boolean
   buttonUrl?: string | null        // CTA target; empty = the campaign page
 }
 
@@ -30,7 +31,7 @@ type Phase = 'verifying' | 'confirmed' | 'pending'
 export default function ThanksClient({
   slug, campaignId, orgName, campaignTitle, primaryColor, receiptUrl,
   transactionNumber, pendingTx, initiallyConfirmed, logoUrl, thanksTitle, thanksMessage, isOrder,
-  subText, buttonLabel, buttonUrl,
+  subText, buttonLabel, buttonUrl, isJaffa,
 }: Props) {
   // Product-sales pages phrase the confirmation as an order, not a donation.
   const noun = isOrder ? 'ההזמנה' : 'התרומה'
@@ -55,6 +56,9 @@ export default function ThanksClient({
   useEffect(() => {
     let raw: string | null = null
     try { raw = localStorage.getItem('kafool_cardcom') } catch { /* ignore */ }
+    // Bit may bring the donor back in another browser, without our note. JAFFA puts its code in the address.
+    const code = window.location.search.match(/LowProfileCode=([0-9a-f-]{36})/i)?.[1]
+    if (!raw && isJaffa && code) raw = JSON.stringify({ via: 'jaffa', lp: '-', code, campaignId })
     if (!raw) return
     let stop = false
     ;(async () => {
@@ -65,7 +69,7 @@ export default function ThanksClient({
         for (let i = 0; i < 12 && !stop; i++) {
           const r = await fetch(`/api/donations/${cc.via === 'jaffa' ? 'jaffa' : 'cardcom'}/verify`, {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ lowProfileId: cc.lp, campaignId: cc.campaignId, groupSlug: cc.groupSlug || '' }),
+            body: JSON.stringify({ lowProfileId: cc.lp, code: cc.code, last: i === 11, campaignId: cc.campaignId, groupSlug: cc.groupSlug || '' }),
           }).then(x => x.json()).catch(() => ({}))
           if (r?.confirmed) { if (r.startsAt && !stop) setStartsAt(String(r.startsAt)); if (String(r.receiptUrl || '').startsWith('https://') && !stop) setReceipt(r.receiptUrl); try { localStorage.removeItem('kafool_cardcom') } catch {}; if (!stop) setPhase('confirmed'); return }
           await new Promise(res => setTimeout(res, 2500))

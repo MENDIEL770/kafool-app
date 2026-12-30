@@ -37,7 +37,6 @@ export async function POST(req: NextRequest) {
   if (error || !row) return NextResponse.json({ error: 'אירעה שגיאה, נסו שוב' }, { status: 500 })
   const id = (row as { id: string }).id
 
-  const key = process.env.WEBHOOK_SECRET
   const [firstName, ...rest] = name.split(/\s+/)
   try {
     const page = await openJaffaPage(guid, {
@@ -45,7 +44,7 @@ export async function POST(req: NextRequest) {
       receiptName: b.anonymous ? undefined : name,
       product: `תרומה - ${campaign.title || ''}`.trim(), lang: b.lang === 'en' ? 'en' : 'he',
       successUrl: `${BASE}/${campaign.slug}/thanks`, errorUrl: `${BASE}/${campaign.slug}`,
-      postUrl: `${BASE}/api/webhooks/jaffa?ref=${id}${key ? `&key=${encodeURIComponent(key)}` : ''}`,
+      postUrl: `${BASE}/api/webhooks/jaffa?ref=${id}`,
     })
     const { error: e2 } = await supabase.from('jaffa_checkouts').update({ low_profile_code: page.code }).eq('id', id)
     // Without the code the payment could never be matched, so don't let the donor pay.

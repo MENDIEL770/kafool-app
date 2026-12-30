@@ -232,6 +232,7 @@ export default async function ThanksPage({
 
   return (
     <ThanksClient
+      isJaffa={(campaign.settings as { payment?: { provider?: string } } | null)?.payment?.provider === 'jaffa'}
       slug={slug}
       campaignId={campaign.id}
       orgName={org.name}
