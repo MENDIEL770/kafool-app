@@ -81,7 +81,7 @@
 .kp .fq-s svg { position: absolute; right: 20px; top: 50%; width: 22px; height: 22px; transform: translateY(-50%); color: #5A6384; }
 .kp .fq-photo { margin-top: clamp(28px,4vw,40px); aspect-ratio: 4 / 5; }
 .kp .fq-side .sp-row { margin-top: 24px; }
-@media (max-width: 899px) { .kp .fq-photo { aspect-ratio: 16 / 9; } }
+@media (max-width: 899px) { .kp .fq-photo { aspect-ratio: 1; } }
 .kp .fq-i { border-top: 1px solid #C4CAD8; }
 .kp .fq-i:last-of-type { border-bottom: 1px solid #C4CAD8; }
 .kp .fq-i.hide { display: none; }

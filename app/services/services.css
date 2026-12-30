@@ -199,7 +199,7 @@ a.card:active { transform: scale(.985); transition: transform .1s ease-out; }
 
 /* Full-bleed photo band */
 .photo-band { position: relative; overflow: hidden; min-height: clamp(520px, 62vw, 760px); display: flex; align-items: center; color: #FFFFFF; background: #14204A; }
-.photo-shade { position: absolute; inset: 0; background: linear-gradient(270deg, rgba(14,20,48,.94) 0%, rgba(14,20,48,.82) 34%, rgba(14,20,48,.2) 64%, rgba(14,20,48,0) 100%); }
+.photo-shade { position: absolute; inset: 0; background: linear-gradient(270deg, rgba(14,20,48,.94) 0%, rgba(14,20,48,.86) 36%, rgba(14,20,48,.5) 48%, rgba(14,20,48,0) 62%); }
 .photo-copy { position: relative; box-sizing: border-box; width: min(1080px, 100%); margin: 0 auto; padding: clamp(64px,9vw,120px) 24px; }
 .photo-copy > * { max-width: 470px; }
 .photo-stats { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
@@ -208,8 +208,8 @@ a.card:active { transform: scale(.985); transition: transform .1s ease-out; }
 .photo-stats span { font-size: 14px; color: rgba(255,255,255,.8); }
 @media (max-width: 760px) {
   .photo-band { flex-direction: column; align-items: stretch; min-height: 0; }
-  .photo-band > img { position: relative !important; height: 300px !important; inset: auto !important; }
-  .photo-shade { top: 160px; bottom: auto; height: 140px; background: linear-gradient(180deg, rgba(20,32,74,0) 0%, #14204A 100%); }
+  .photo-band > img { position: relative !important; height: 400px !important; inset: auto !important; }
+  .photo-shade { top: 300px; bottom: auto; height: 100px; background: linear-gradient(180deg, rgba(20,32,74,0) 0%, #14204A 100%); }
   .photo-copy { padding: 8px 24px 64px; }
   .photo-stats { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
   .photo-stats > div { min-width: 0; padding: 12px; }

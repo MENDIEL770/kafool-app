@@ -48,7 +48,7 @@ export default function ContactPage() {
               })}
             </ul>
             <div className="rv d1 sp-photo ct-photo">
-              <Image src="/marketing/hero-3.jpg" alt="ידיים של צוות נפגשות מעל שולחן עבודה" fill sizes="(max-width: 900px) 100vw, 400px" style={{ objectFit: 'cover', objectPosition: '45% 40%' }} />
+              <Image src="/marketing/phone-ogen-desk.jpg" alt="יד מחזיקה טלפון עם דף הגיוס של הקמפיין קובעים עוגן בשירגאו" fill sizes="(max-width: 900px) 130vw, 720px" style={{ objectFit: 'cover', objectPosition: '14% center' }} />
             </div>
           </aside>
         </div>
