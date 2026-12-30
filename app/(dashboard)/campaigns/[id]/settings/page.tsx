@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useState, useRef } from 'react'
-import Link from 'next/link'
 import { useRouter, useParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { uploadImage } from '@/lib/image-client'
@@ -12,6 +11,8 @@ import { Textarea } from '@/components/ui/textarea'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import RichTextEditor from '@/components/RichTextEditor'
 import CampaignStatusToggle from '../CampaignStatusToggle'
+import CampaignPayments, { type PayForm } from '@/components/payments/CampaignPayments'
+import type { CredentialsHandle } from '@/components/payments/providers'
 import { SlidersHorizontal, Palette, CreditCard, Bell, Power, MessageCircle, Phone, Languages, Globe } from 'lucide-react'
 
 export default function CampaignSettingsPage() {
@@ -22,7 +23,6 @@ export default function CampaignSettingsPage() {
   const [loading, setLoading] = useState(false)
   const [saved, setSaved] = useState(false)
   const [status, setStatus] = useState('')
-  const [copiedWebhook, setCopiedWebhook] = useState(false)
   // special "product" (e.g. brick wall) configured on this campaign, if any
   const [bricks, setBricks] = useState<{ total?: number; price?: number; label?: string } | null>(null)
   // which settings tab is open (the page has many sections — grouped into a menu)
@@ -73,6 +73,7 @@ export default function CampaignSettingsPage() {
     pay_hok: '',
     pay_bit: '',
     pay_bank: '',
+    pay_links: {} as PayForm['pay_links'],
     pay_nedarim_mosad: '',
     pay_nedarim_api: '',
     // Hide specific payment methods on this campaign (even if the org offers them)
@@ -143,6 +144,7 @@ export default function CampaignSettingsPage() {
           pay_hok: data.settings?.payment?.urls?.hok || '',
           pay_bit: data.settings?.payment?.urls?.bit || '',
           pay_bank: data.settings?.payment?.urls?.bank || '',
+          pay_links: data.settings?.payment?.links || {},
           pay_nedarim_mosad: data.settings?.payment?.nedarim?.mosad || '',
           pay_nedarim_api: data.settings?.payment?.nedarim?.api_valid || '',
           pay_disable_one_time: (data.settings?.payment?.disabled || []).includes('one_time'),
@@ -155,6 +157,7 @@ export default function CampaignSettingsPage() {
           bank_account_number: data.settings?.bank_details?.account_number || '',
           bank_note: data.settings?.bank_details?.note || '',
         })
+        setPayLoaded(true)
       }
     }
     load()
@@ -164,20 +167,9 @@ export default function CampaignSettingsPage() {
     setForm((prev) => ({ ...prev, [key]: value }))
   }
 
-  // Is the org's CardCom terminal connected? Credentials themselves never reach the browser.
   const [isProducts, setIsProducts] = useState(false)
-  const [cardcom, setCardcom] = useState({ active: false, ready: false })
-  useEffect(() => {
-    fetch('/api/org/cardcom').then(r => (r.ok ? r.json() : null)).then(d => { if (d) setCardcom({ active: !!d.active, ready: !!(d.terminal && d.hasApiName) }) }).catch(() => {})
-  }, [])
-  // JAFFA page code: write-only, kept apart from the campaign's public settings.
-  const [jaffaGuid, setJaffaGuid] = useState('')
-  const [jaffaConnected, setJaffaConnected] = useState(false)
-  const usesJaffa = form.pay_provider === 'jaffa'
-  useEffect(() => {
-    if (usesJaffa) fetch(`/api/org/jaffa?campaignId=${id}`).then(r => (r.ok ? r.json() : null)).then(d => { if (d) setJaffaConnected(!!d.connected) }).catch(() => {})
-  }, [usesJaffa, id])
-  const usesCardcom = form.pay_provider === 'cardcom' || (form.pay_provider === '' && cardcom.active)
+  const [payLoaded, setPayLoaded] = useState(false)
+  const payRef = useRef<CredentialsHandle>(null)
 
   const aboutImgRef = useRef<HTMLInputElement>(null)
   const [uploadingAbout, setUploadingAbout] = useState(false)
@@ -195,25 +187,22 @@ export default function CampaignSettingsPage() {
     setLoading(true)
     const supabase = createClient()
 
-    if (usesJaffa && jaffaGuid.trim()) {
-      const r = await fetch('/api/org/jaffa', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ campaignId: id, guid: jaffaGuid.trim() }) }).catch(() => null)
-      if (!r?.ok) { alert((await r?.json().catch(() => null))?.error || 'שמירת הקוד של ג׳אפה נכשלה'); setLoading(false); return }
-      setJaffaGuid(''); setJaffaConnected(true)
-    }
+    // Provider keys typed in the payments tab are saved first; stop if they were refused.
+    if (payRef.current && !(await payRef.current.save())) { setTab('payments'); setLoading(false); return }
 
     // Preserve existing settings fields we don't edit here (videos live in מדיה)
     const { data: existing } = await supabase.from('campaigns').select('settings').eq('id', id).single()
 
     // Per-campaign payment override — only stored when the manager actually set
     // something; otherwise null so the campaign cleanly inherits the org.
-    const disabledMethods = [
+    const disabledMethods = form.pay_provider === 'jaffa' ? [] : [   // JAFFA picks its buttons itself
       ...(form.pay_disable_one_time ? ['one_time'] : []),
       ...(form.pay_disable_hok ? ['hok'] : []),
       ...(form.pay_disable_bit ? ['bit'] : []),
       ...(form.pay_disable_bank ? ['bank'] : []),
     ]
     const payFields = [form.pay_provider, form.pay_one_time, form.pay_hok, form.pay_bit, form.pay_bank, form.pay_nedarim_mosad, form.pay_nedarim_api]
-    const paymentOverride = (payFields.some(v => (v || '').toString().trim()) || disabledMethods.length) ? {
+    const paymentOverride = (payFields.some(v => (v || '').toString().trim()) || disabledMethods.length || Object.keys(form.pay_links).length) ? {
       provider: form.pay_provider || null,
       urls: {
         one_time: form.pay_one_time.trim() || null,
@@ -226,8 +215,10 @@ export default function CampaignSettingsPage() {
         api_valid: form.pay_nedarim_api.trim() || null,
       },
       ...(form.pay_provider === 'jaffa' ? { jaffa: { hok: form.jaffa_hok, bit: form.jaffa_bit, google_pay: form.jaffa_google_pay } } : {}),
+      ...(Object.keys(form.pay_links).length ? { links: form.pay_links } : {}),
       disabled: disabledMethods,
     } : null
+    const foreign = [...(form.allow_usd ? ['usd'] : []), ...(form.allow_eur ? ['eur'] : []), ...(form.allow_gbp ? ['gbp'] : [])]
 
     // Bank-transfer details (shown to the donor for a manual transfer) — null when empty.
     const bankFields = [form.bank_account_name, form.bank_name, form.bank_branch, form.bank_account_number, form.bank_note]
@@ -263,12 +254,12 @@ export default function CampaignSettingsPage() {
         manager_email: form.manager_email || null,
         kafool_plus_sync: form.kafool_plus_sync,
         stripe_enabled: form.stripe_enabled,
-        stripe_currency: form.stripe_currency || 'usd',
+        stripe_currency: foreign.includes(form.stripe_currency) ? form.stripe_currency : foreign[0] || 'usd',
         stripe_amounts: form.stripe_amounts.split(',').map(a => Math.round(Number(a.trim())) || 0).filter(a => a > 0),
         stripe_ils_rate: Number(form.stripe_ils_rate) || 3.7,
         default_lang: form.default_lang === 'en' ? 'en' : 'he',
         default_currency: form.default_currency || 'ils',
-        allowed_currencies: ['ils', ...(form.allow_usd ? ['usd'] : []), ...(form.allow_eur ? ['eur'] : []), ...(form.allow_gbp ? ['gbp'] : [])],
+        allowed_currencies: ['ils', ...foreign],
         thanks: {
           title: form.thanks_title.trim() || null,
           message: form.thanks_message.trim() || null,
@@ -506,179 +497,10 @@ export default function CampaignSettingsPage() {
 
         </>)}
 
-        {tab === 'payments' && (<>
-        {/* ── חיבור סליקה ייעודי לקמפיין זה ── */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">חיבור סליקה לקמפיין זה</CardTitle>
-            <p className="text-xs text-gray-400 mt-1">
-              בררת מחדל: הקמפיין משתמש בחיבור הסליקה של הארגון. כאן אפשר לחבר <b>דף סליקה ייעודי</b> לקמפיין זה בלבד (למשל דף מכירה שמוגדר כתשלום ולא כתרומה). <b>כל שדה שנשאר ריק — יורש מהארגון, וכל הקמפיינים הקיימים ממשיכים לעבוד כרגיל.</b>
-            </p>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="space-y-1">
-              <Label>ספק סליקה</Label>
-              <select
-                value={form.pay_provider}
-                onChange={(e) => set('pay_provider', e.target.value)}
-                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm"
-              >
-                <option value="">כמו הארגון (ברירת מחדל)</option>
-                <option value="kesher">קשר</option>
-                <option value="nedarim">נדרים</option>
-                {/* Product-sales pages have no CardCom checkout */}
-                {(!isProducts || form.pay_provider === 'cardcom') && <option value="cardcom">קארדקום</option>}
-                {(!isProducts || form.pay_provider === 'jaffa') && <option value="jaffa">ג׳אפה (JAFFA, דרך קארדקום)</option>}
-              </select>
-            </div>
-
-            {usesJaffa && (
-              <div className="space-y-3 rounded-xl bg-blue-50/50 border border-blue-100 p-3">
-                <p className="text-sm font-bold text-gray-800">{jaffaConnected ? '✓ דף התשלום של ג׳אפה מחובר' : 'דף התשלום של ג׳אפה עוד לא מחובר'}</p>
-                <div className="space-y-1">
-                  <Label htmlFor="jaffa-guid">קוד הדף (THE_PAGE_GUID)</Label>
-                  <Input id="jaffa-guid" type="password" autoComplete="off" value={jaffaGuid} onChange={(e) => setJaffaGuid(e.target.value)} dir="ltr" placeholder={jaffaConnected ? '•••••••• (שמור, מזינים רק כדי להחליף)' : 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx'} />
-                  <p className="text-xs text-gray-600">את הקוד מקבלים מהמוסד או מג׳אפה. הוא נשמר מוצפן ולא יוצג שוב. עד שיישמר, תורמים לא יוכלו לשלם בקמפיין הזה.</p>
-                </div>
-                <fieldset className="space-y-1">
-                  <legend className="text-sm font-medium text-gray-700">מה להציג לתורם חוץ מאשראי? מסמנים רק מה שפעיל בג׳אפה</legend>
-                  <div className="flex flex-wrap gap-x-6">
-                    {([['jaffa_hok', 'הוראת קבע'], ['jaffa_bit', 'ביט'], ['jaffa_google_pay', 'Google Pay']] as const).map(([key, label]) => (
-                      <label key={key} className="flex min-h-11 items-center gap-2 text-sm text-gray-700 cursor-pointer">
-                        <input type="checkbox" checked={form[key]} onChange={(e) => setForm(prev => ({ ...prev, [key]: e.target.checked }))} className="w-5 h-5 accent-blue-600" />
-                        {label}
-                      </label>
-                    ))}
-                  </div>
-                </fieldset>
-              </div>
-            )}
-            {/* CardCom has no payment links: the terminal is connected once, on the org */}
-            {usesCardcom && (
-              <div className="space-y-2 rounded-xl bg-blue-50/50 border border-blue-100 p-3">
-                <p className="text-sm font-bold text-gray-800">{cardcom.ready ? '✓ מסוף קארדקום מחובר לארגון' : 'עוד לא הוזנו פרטי מסוף קארדקום'}</p>
-                <p className="text-xs text-gray-600">
-                  {cardcom.ready
-                    ? 'אין צורך בקישורים: דף התשלום נפתח אוטומטית, והתרומות נרשמות באתר לבד.'
-                    : 'בקארדקום אין קישורים להדביק. מזינים פעם אחת מספר מסוף ושם API, ומסמנים מה פעיל: הוראת קבע, ביט ועוד. עד אז תורמים לא יוכלו לשלם בקמפיין הזה.'}
-                </p>
-                <Link href="/settings/kesher" className="inline-flex min-h-11 items-center rounded-full bg-blue-600 px-5 text-sm font-bold text-white">{cardcom.ready ? 'לפרטי המסוף' : 'להזנת פרטי המסוף'}</Link>
-              </div>
-            )}
-
-            {!usesCardcom && !usesJaffa && (<>
-            {/* Webhook URL to embed in the clearing page so donations (incl. future
-                standing orders) report back to Kafool. */}
-            <div className="space-y-1 rounded-xl bg-blue-50/50 border border-blue-100 p-3">
-              <Label className="text-blue-900">כתובת Webhook להטמעה בדף הסליקה</Label>
-              <p className="text-[11px] text-gray-500 mb-1">הדביקו את הכתובת הזו בהגדרות ה-Callback של דף הסליקה בקשר, כדי שתרומות (כולל הוראות קבע שיוקמו לחיוב עתידי) יירשמו אוטומטית באתר.</p>
-              <div className="flex items-center gap-2">
-                <Input readOnly value={form.pay_provider === 'nedarim' ? 'https://www.kafool.com/api/webhooks/nedarim' : 'https://www.kafool.com/api/webhooks/kesher'} dir="ltr" className="font-mono text-xs bg-white" onFocus={(e) => e.target.select()} />
-                <Button type="button" variant="outline" className="shrink-0" onClick={() => {
-                  const url = form.pay_provider === 'nedarim' ? 'https://www.kafool.com/api/webhooks/nedarim' : 'https://www.kafool.com/api/webhooks/kesher'
-                  navigator.clipboard?.writeText(url).then(() => { setCopiedWebhook(true); setTimeout(() => setCopiedWebhook(false), 1800) }).catch(() => {})
-                }}>{copiedWebhook ? '✓ הועתק' : 'העתק'}</Button>
-              </div>
-            </div>
-            </>)}
-
-            {/* Hide specific payment methods on this campaign */}
-            <div className="space-y-1.5 rounded-xl bg-gray-50 border border-gray-100 p-3">
-              <Label>הסתרת אמצעי תשלום בקמפיין זה</Label>
-              <p className="text-[11px] text-gray-500 mb-1">סמנו אמצעי כדי שלא יופיע לתורם בקמפיין זה — גם אם הארגון מחובר אליו (למשל להסתיר ביט).</p>
-              <div className="grid grid-cols-2 gap-2">
-                {([
-                  ['pay_disable_one_time', 'תשלום חד-פעמי'],
-                  ['pay_disable_hok', 'הוראת קבע'],
-                  ['pay_disable_bit', 'ביט'],
-                  ['pay_disable_bank', 'העברה בנקאית'],
-                ] as const).map(([key, label]) => (
-                  <label key={key} className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
-                    <input type="checkbox" checked={form[key] as boolean} onChange={(e) => setForm(prev => ({ ...prev, [key]: e.target.checked }))} className="w-4 h-4 accent-red-500" />
-                    הסתר {label}
-                  </label>
-                ))}
-              </div>
-            </div>
-
-            {!usesCardcom && !usesJaffa && (<>
-            <div className="space-y-1">
-              <Label>קישור דף סליקה — תשלום חד-פעמי</Label>
-              <Input value={form.pay_one_time} onChange={(e) => set('pay_one_time', e.target.value)} dir="ltr" placeholder="https://…" />
-            </div>
-            <div className="space-y-1">
-              <Label>קישור דף סליקה — הוראת קבע</Label>
-              <Input value={form.pay_hok} onChange={(e) => set('pay_hok', e.target.value)} dir="ltr" placeholder="https://… (ריק = כמו הארגון)" />
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1">
-                <Label>קישור — ביט</Label>
-                <Input value={form.pay_bit} onChange={(e) => set('pay_bit', e.target.value)} dir="ltr" placeholder="https://…" />
-              </div>
-              <div className="space-y-1">
-                <Label>קישור — העברה בנקאית</Label>
-                <Input value={form.pay_bank} onChange={(e) => set('pay_bank', e.target.value)} dir="ltr" placeholder="https://…" />
-              </div>
-            </div>
-            {form.pay_provider === 'nedarim' && (
-              <div className="grid grid-cols-2 gap-3 rounded-xl bg-gray-50 border border-gray-100 p-3">
-                <div className="space-y-1">
-                  <Label>מוסד נדרים (Mosad)</Label>
-                  <Input value={form.pay_nedarim_mosad} onChange={(e) => set('pay_nedarim_mosad', e.target.value)} dir="ltr" placeholder="ריק = כמו הארגון" />
-                </div>
-                <div className="space-y-1">
-                  <Label>ApiValid</Label>
-                  <Input value={form.pay_nedarim_api} onChange={(e) => set('pay_nedarim_api', e.target.value)} dir="ltr" placeholder="ריק = כמו הארגון" />
-                </div>
-              </div>
-            )}
-            </>)}
-          </CardContent>
-        </Card>
-
-        {/* ── פרטי העברה בנקאית ── */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">פרטי העברה בנקאית</CardTitle>
-            <p className="text-xs text-gray-400 mt-1">כשהתורם בוחר "העברה בנקאית" יוצגו לו הפרטים האלה להעברה ידנית. השאר ריק כדי להסתיר את האפשרות.</p>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="space-y-1">
-              <Label>שם בעל החשבון</Label>
-              <Input value={form.bank_account_name} onChange={(e) => set('bank_account_name', e.target.value)} placeholder="לדוגמה — עמותת חב״ד סקיה" />
-            </div>
-            <div className="grid grid-cols-3 gap-3">
-              <div className="space-y-1"><Label>בנק</Label><Input value={form.bank_name} onChange={(e) => set('bank_name', e.target.value)} placeholder="לאומי" /></div>
-              <div className="space-y-1"><Label>סניף</Label><Input value={form.bank_branch} onChange={(e) => set('bank_branch', e.target.value)} dir="ltr" placeholder="123" /></div>
-              <div className="space-y-1"><Label>מספר חשבון</Label><Input value={form.bank_account_number} onChange={(e) => set('bank_account_number', e.target.value)} dir="ltr" placeholder="456789" /></div>
-            </div>
-            <div className="space-y-1">
-              <Label>הערות נוספות (אופציונלי)</Label>
-              <Textarea value={form.bank_note} onChange={(e) => set('bank_note', e.target.value)} rows={2} placeholder="לדוגמה — נא לציין שם התורם בהעברה, או לשלוח אישור לוואטסאפ…" />
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* ── נדרים פלוס ── */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">קטגוריית נדרים פלוס</CardTitle>
-            <p className="text-xs text-gray-400 mt-1">
-              שם הקטגוריה (Groupe) במערכת נדרים פלוס שתרומותיה יירשמו לקמפיין זה. רק תרומות שנכנסות בקטגוריה הזו יירשמו — תרומות מקטגוריות אחרות באותו מוסד יתעלמו.
-            </p>
-          </CardHeader>
-          <CardContent className="space-y-1">
-            <Label>שם הקטגוריה במערכת נדרים</Label>
-            <Input
-              value={form.nedarim_category}
-              onChange={(e) => set('nedarim_category', e.target.value)}
-              placeholder="לדוג׳ — אור בשקט"
-            />
-            <p className="text-[11px] text-gray-400">השאר ריק כדי להתאים לפי שם הקמפיין.</p>
-          </CardContent>
-        </Card>
-
-        </>)}
+        {/* Stays mounted, so keys typed here survive a look at another tab */}
+        <div hidden={tab !== 'payments'}>
+          {payLoaded && <CampaignPayments campaignId={id} form={form} setForm={setForm} isProducts={isProducts} ref={payRef} />}
+        </div>
 
         {tab === 'alerts' && (<>
         {/* ── וואטסאפ ── */}
@@ -766,31 +588,6 @@ export default function CampaignSettingsPage() {
 
         </>)}
 
-        {tab === 'payments' && (<>
-        {/* סנכרון עם Kafool+ (מערכת השגרירים) */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base flex items-center gap-2">
-              <Phone className="w-4 h-4 text-gray-500" /> סנכרון עם Kafool+ (מערכת השגרירים)
-            </CardTitle>
-            <p className="text-xs text-gray-400 mt-1">
-              כשמופעל — כל תרומה מוצלחת בקמפיין זה (אשראי / ביט / הוראת קבע) תישלח אוטומטית למערכת השגרירים Kafool+ לפי מספר הטלפון של התורם.
-            </p>
-          </CardHeader>
-          <CardContent>
-            <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={form.kafool_plus_sync}
-                onChange={(e) => setForm(prev => ({ ...prev, kafool_plus_sync: e.target.checked }))}
-                className="w-4 h-4 accent-blue-600"
-              />
-              שלח תרומות מקמפיין זה ל-Kafool+
-            </label>
-          </CardContent>
-        </Card>
-
-        </>)}
 
         {tab === 'design' && (<>
         {/* שפת ברירת מחדל של דף הגיוס */}
@@ -818,89 +615,6 @@ export default function CampaignSettingsPage() {
 
         </>)}
 
-        {tab === 'payments' && (<>
-        {/* Stripe — תרומות מחו״ל */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base flex items-center gap-2">
-              <Globe className="w-4 h-4 text-gray-500" /> Stripe — תרומות מחו״ל
-            </CardTitle>
-            <p className="text-xs text-gray-400 mt-1">
-              כפתור נוסף בדף הגיוס לתרומות מחו״ל דרך Stripe. התורם מועבר לדף תשלום מאובטח של Stripe, ובסיום התרומה נקלטת אוטומטית (webhook). תחילה יש לחבר את חשבון ה-Stripe בהגדרות → חיבור לתשלום.
-            </p>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={form.stripe_enabled}
-                onChange={(e) => setForm(prev => ({ ...prev, stripe_enabled: e.target.checked }))}
-                className="w-4 h-4 accent-blue-600"
-              />
-              הפעל תרומות מחו״ל (Stripe)
-            </label>
-            {form.stripe_enabled && (
-              <div className="space-y-2 rounded-xl bg-gray-50 border border-gray-100 p-3">
-                <p className="text-xs font-bold text-gray-600">מטבעות</p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="space-y-1">
-                    <Label>מטבע ברירת מחדל</Label>
-                    <select
-                      value={form.default_currency}
-                      onChange={(e) => set('default_currency', e.target.value)}
-                      className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white"
-                    >
-                      <option value="ils">₪ שקל (קשר)</option>
-                      {form.allow_usd && <option value="usd">$ דולר (Stripe)</option>}
-                      {form.allow_eur && <option value="eur">€ אירו (Stripe)</option>}
-                      {form.allow_gbp && <option value="gbp">£ ליש״ט (Stripe)</option>}
-                    </select>
-                  </div>
-                  <div className="space-y-1">
-                    <Label>מטבעות מותרים לחיוב (בנוסף ל-₪)</Label>
-                    <div className="flex flex-wrap gap-3 pt-1.5">
-                      {([['allow_usd', '$ USD'], ['allow_eur', '€ EUR'], ['allow_gbp', '£ GBP']] as const).map(([k, l]) => (
-                        <label key={k} className="flex items-center gap-1.5 text-sm text-gray-700 cursor-pointer">
-                          <input type="checkbox" checked={form[k]} onChange={(e) => setForm(prev => ({ ...prev, [k]: e.target.checked }))} className="w-4 h-4 accent-blue-600" />
-                          {l}
-                        </label>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-                <p className="text-[11px] text-gray-400">₪ מחייב דרך קשר. מטבע זר מחייב דרך Stripe (בתוך הדף). האתר באנגלית עובר אוטומטית למטבע זר. כפתור התרומה מחו״ל מופיע רק כשבוחרים מטבע זר.</p>
-              </div>
-            )}
-            {form.stripe_enabled && (
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-                <div className="space-y-1">
-                  <Label>מטבע</Label>
-                  <select
-                    value={form.stripe_currency}
-                    onChange={(e) => set('stripe_currency', e.target.value)}
-                    className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white"
-                    dir="ltr"
-                  >
-                    <option value="usd">USD ($)</option>
-                    <option value="eur">EUR (€)</option>
-                    <option value="gbp">GBP (£)</option>
-                    <option value="ils">ILS (₪)</option>
-                  </select>
-                </div>
-                <div className="space-y-1">
-                  <Label>סכומים מוצעים</Label>
-                  <Input value={form.stripe_amounts} onChange={(e) => set('stripe_amounts', e.target.value)} dir="ltr" placeholder="18, 36, 100, 180" />
-                </div>
-                <div className="space-y-1">
-                  <Label>שער המרה ל-₪ (לסך שגויס)</Label>
-                  <Input type="number" step="0.1" value={form.stripe_ils_rate} onChange={(e) => set('stripe_ils_rate', e.target.value)} dir="ltr" placeholder="3.7" />
-                </div>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        </>)}
 
         {tab === 'design' && (<>
         {/* ── עיצוב כפתורים ── */}

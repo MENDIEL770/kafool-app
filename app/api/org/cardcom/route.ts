@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient, createServiceClient } from '@/lib/supabase/server'
-import { getContext } from '@/lib/tenancy'
+import { paymentScope } from '@/lib/payment-scope'
 import { encryptSecret } from '@/lib/crypto'
 import { cardcomMethods } from '@/lib/cardcom/methods'
 
@@ -9,18 +8,15 @@ export const runtime = 'nodejs'
 /**
  * Per-organization CardCom connection. API name + password are WRITE-ONLY
  * (encrypted, never returned); GET reports only whether they're set. Scoped to
- * the caller's current org.
+ * the caller's current org, or to ?campaignId's org when opened from a campaign.
  */
-export async function GET() {
-  const supabase = await createClient()
-  const ctx = await getContext(supabase)
-  if (!ctx.orgId) return NextResponse.json({ error: 'no org' }, { status: 400 })
-
-  const admin = await createServiceClient()
-  const { data } = await admin
+export async function GET(req: NextRequest) {
+  const scope = await paymentScope(req.nextUrl.searchParams.get('campaignId'))
+  if (!scope) return NextResponse.json({ error: 'no org' }, { status: 400 })
+  const { data } = await scope.admin
     .from('organizations')
     .select('cardcom_terminal, cardcom_api_name, cardcom_api_password, cardcom_active, cardcom_methods')
-    .eq('id', ctx.orgId).maybeSingle()
+    .eq('id', scope.orgId).maybeSingle()
 
   const base = (process.env.NEXT_PUBLIC_BASE_URL || 'https://www.kafool.com').replace(/\/$/, '').replace('://kafool.com', '://www.kafool.com')
   return NextResponse.json({
@@ -34,9 +30,8 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
-  const supabase = await createClient()
-  const ctx = await getContext(supabase)
-  if (!ctx.orgId) return NextResponse.json({ error: 'אין הרשאה' }, { status: 403 })
+  const scope = await paymentScope(req.nextUrl.searchParams.get('campaignId'))
+  if (!scope?.canWrite) return NextResponse.json({ error: 'אין הרשאה' }, { status: 403 })
 
   const body = await req.json().catch(() => ({}))
   const update: Record<string, unknown> = {}
@@ -53,8 +48,7 @@ export async function POST(req: NextRequest) {
   }
 
   if (Object.keys(update).length === 0) return NextResponse.json({ ok: true })
-  const admin = await createServiceClient()
-  const { error } = await admin.from('organizations').update(update).eq('id', ctx.orgId)
+  const { error } = await scope.admin.from('organizations').update(update).eq('id', scope.orgId)
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
   return NextResponse.json({ ok: true })
 }
