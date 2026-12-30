@@ -1,4 +1,6 @@
-import { createClient } from '@/lib/supabase/server'
+import { after } from 'next/server'
+import { createClient, createServiceClient } from '@/lib/supabase/server'
+import { sweepJaffaCheckouts } from '@/lib/jaffa/record'
 import { notFound } from 'next/navigation'
 import DonorsClient from './DonorsClient'
 
@@ -13,6 +15,11 @@ export default async function CampaignDonorsPage({ params, searchParams }: { par
     .single()
 
   if (!campaign) notFound()
+
+  // JAFFA: catch payments whose donor never made it back to the thank-you page.
+  if ((campaign.settings as { payment?: { provider?: string } } | null)?.payment?.provider === 'jaffa') {
+    after(async () => sweepJaffaCheckouts(await createServiceClient(), id))
+  }
 
   // Donation button plans configured for this campaign (fallback to plain amounts)
   const settings = (campaign.settings || {}) as {
