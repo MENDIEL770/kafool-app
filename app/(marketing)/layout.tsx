@@ -1,13 +1,11 @@
-import MarketingShell from './_components/MarketingShell'
 import AccessibilityWidget from '../(public)/_components/AccessibilityWidget'
 
-// The marketing site (home + about/faq/contact). Campaign and legal pages live
-// in (public) and keep their existing header. The /design index also lives in
-// (public) (next to /design/[projectId]) but reuses MarketingShell for the chrome.
+// The inner site pages (about / faq / contact). Each one renders SitePage, the
+// shared frame in the home page's look; /design does the same from (public).
 export default function MarketingLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <MarketingShell>{children}</MarketingShell>
+      {children}
       <AccessibilityWidget />
     </>
   )

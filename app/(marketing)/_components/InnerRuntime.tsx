@@ -4,23 +4,21 @@ import { useEffect } from 'react'
 import gsap from 'gsap'
 import { stopScroll, startScroll } from '../_lib/scrollLock'
 
-// Runtime for the inner pages (about / design / faq / contact): .rv reveals plus
-// the designs filter+lightbox, the faq accordion+search, and contact validation.
+// Portfolio originals weigh several MB; ask Next's image optimizer for a fitting width.
+const sized = (url: string, w: number) => (url.includes('.supabase.co/') ? `/_next/image?url=${encodeURIComponent(url)}&w=${w}&q=75` : url)
+
+// Runtime for the inner pages (about / design / faq / contact): the
+// designs filter+lightbox, the faq accordion+search, and contact validation.
 // Each page includes it; the parts whose elements are absent simply no-op.
 export default function InnerRuntime() {
   useEffect(() => {
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
 
-    // reveals
-    const rio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); rio.unobserve(e.target) } }), { threshold: .12, rootMargin: '0px 0px -5% 0px' })
-    document.querySelectorAll('.rv:not(.on)').forEach(el => { if (reduce) el.classList.add('on'); else rio.observe(el) })
+    const cleanups: Array<() => void> = []
 
-    const cleanups: Array<() => void> = [() => rio.disconnect()]
-
-    // ---------- designs: lazy images, filter, lightbox ----------
+    // ---------- designs: filter, lightbox ----------
     const dsg = document.querySelector('.ds-g')
     if (dsg) {
-      document.querySelectorAll<HTMLImageElement>('.ds-c img[data-src]').forEach(im => { im.loading = 'eager'; im.onload = () => im.classList.add('ld'); im.onerror = () => im.remove(); im.src = im.dataset.src || '' })
       const cards = [...document.querySelectorAll<HTMLElement>('.ds-c')]
       document.querySelectorAll<HTMLElement>('.ds-f button').forEach(b => b.addEventListener('click', () => {
         const f = b.dataset.f
@@ -41,7 +39,7 @@ export default function InnerRuntime() {
           if (!gImgs.length) return
           gIdx = (i + gImgs.length) % gImgs.length
           lbIm.innerHTML = ''
-          lbIm.append(Object.assign(new window.Image(), { src: gImgs[gIdx], alt: '' }))
+          lbIm.append(Object.assign(new window.Image(), { src: sized(gImgs[gIdx], 1920), alt: '' }))
           if (!reduce) gsap.fromTo(lbIm, { opacity: 0 }, { opacity: 1, duration: .3 })
           thumbs?.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-current', String(k === gIdx)))
         }
@@ -52,7 +50,7 @@ export default function InnerRuntime() {
           thumbs.hidden = false
           gImgs.forEach((u, k) => {
             const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-current', String(k === 0))
-            b.append(Object.assign(new window.Image(), { src: u, alt: '' }))
+            b.append(Object.assign(new window.Image(), { src: sized(u, 128), alt: '' }))
             b.addEventListener('click', () => showImg(k))
             thumbs.append(b)
           })
@@ -61,8 +59,8 @@ export default function InnerRuntime() {
           try { gImgs = (JSON.parse(c.dataset.images || '[]') as string[]).filter(Boolean) } catch { gImgs = [] }
           if (!gImgs.length) { const img = c.querySelector('img') as HTMLImageElement | null; gImgs = img?.src ? [img.src] : [] }
           gIdx = 0
-          ;(document.getElementById('lb-t') as HTMLElement).textContent = c.querySelector('.ds-cap b')?.textContent || ''
-          ;(document.getElementById('lb-c') as HTMLElement).textContent = c.dataset.cat || ''
+          ;(document.getElementById('lb-t') as HTMLElement).textContent = c.querySelector('.ds-cap b')?.textContent || c.dataset.cat || 'עבודת עיצוב'
+          ;(document.getElementById('lb-c') as HTMLElement).textContent = c.querySelector('.ds-cap b') ? (c.dataset.cat || '') : ''
           lb.querySelectorAll<HTMLElement>('.lb-nav').forEach(n => (n.hidden = gImgs.length < 2))
           renderThumbs(); showImg(0)
           lb.hidden = false; stopScroll()
@@ -89,7 +87,7 @@ export default function InnerRuntime() {
     const items = [...document.querySelectorAll<HTMLElement>('.fq-i')]
     items.forEach(it => { const q = it.querySelector('.fq-q') as HTMLElement; q?.addEventListener('click', () => { const o = !it.classList.contains('open'); it.classList.toggle('open', o); q.setAttribute('aria-expanded', String(o)) }) })
     const fin = document.getElementById('fq-in') as HTMLInputElement | null, none = document.getElementById('fq-none')
-    fin?.addEventListener('input', () => { const v = fin.value.trim(); let n = 0; items.forEach(it => { const hit = !v || (it.textContent || '').includes(v); it.classList.toggle('hide', !hit); if (hit) n++; it.classList.add('on') }); none?.classList.toggle('on', n === 0) })
+    fin?.addEventListener('input', () => { const v = fin.value.trim(); let n = 0; items.forEach(it => { const hit = !v || (it.textContent || '').includes(v); it.classList.toggle('hide', !hit); if (hit) n++ }); none?.classList.toggle('on', n === 0) })
 
     // ---------- contact: chips, inline validation, success ----------
     document.querySelectorAll<HTMLElement>('.chips button').forEach(b => b.addEventListener('click', () => b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'))))
@@ -113,12 +111,19 @@ export default function InnerRuntime() {
         const btn = form.querySelector('.ct-send') as HTMLButtonElement | null
         if (btn) btn.disabled = true
         // Save the lead (contact_submissions) + SMS the admin, via the existing API.
+        const errEl = document.getElementById('ct-err')
+        if (errEl) errEl.textContent = ''
+        let saved = false
         try {
-          await fetch('/api/contact', {
+          const res = await fetch('/api/contact', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ full_name: val('cf-n'), phone: val('cf-p') || undefined, email: val('cf-e') || undefined, subject: subject || undefined, message: val('cf-m'), source: 'טופס יצירת קשר' }),
           })
-        } catch { /* network hiccup — still confirm to the user */ }
+          saved = res.ok
+        } catch { /* reported below */ }
+        if (btn) btn.disabled = false
+        // Never say "sent" when it wasn't: the lead would be lost silently.
+        if (!saved) { if (errEl) errEl.textContent = 'לא הצלחנו לשלוח. נסו שוב, או כתבו לנו בוואטסאפ.'; return }
         document.getElementById('ct-f')?.classList.add('sent')
       })
     }
