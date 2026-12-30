@@ -56,16 +56,19 @@ async function handle(body: Record<string, unknown>, ip: string): Promise<string
     }
     const { data: org } = await supabase
       .from('organizations').select('id').eq('nedarim_mosad', mosad).maybeSingle()
-    if (!org) {
-      console.warn('Nedarim webhook: no org for mosad', mosad)
-      return `ignored: no org for mosad ${mosad} — set "מספר מוסד" in payment settings`
-    }
-    const { data: camps } = await supabase
+    // The mosad may also be set on a single campaign, in its own payment settings.
+    const { data: own } = await supabase
+      .from('campaigns').select('id, title, settings')
+      .eq('settings->payment->nedarim->>mosad', mosad).eq('status', 'active')
+      .order('created_at', { ascending: false })
+    const { data: ofOrg } = org ? await supabase
       .from('campaigns').select('id, title, settings')
       .eq('org_id', org.id).eq('status', 'active')
-      .order('created_at', { ascending: false })
-    if (!camps || camps.length === 0) {
-      return `ignored: org ${org.id} (mosad ${mosad}) has no active campaign`
+      .order('created_at', { ascending: false }) : { data: null }
+    const camps = [...(own ?? []), ...(ofOrg ?? [])]
+    if (camps.length === 0) {
+      console.warn('Nedarim webhook: no active campaign for mosad', mosad)
+      return `ignored: no active campaign for mosad ${mosad} — set "מספר מוסד" in payment settings`
     }
     // A mosad is shared across many Nedarim categories ("Groupe"). Record ONLY
     // donations whose category matches a campaign — by the campaign's configured

@@ -1,9 +1,10 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { CalendarClock, Check, Copy, ReceiptText, RefreshCw } from 'lucide-react'
+import { useCallback, useEffect, useImperativeHandle, useState, type Ref } from 'react'
+import { CalendarClock, Check, ReceiptText, RefreshCw } from 'lucide-react'
 import { ApplePayLogo, BitLogo, GoogleG } from '@/components/ui/PayLogos'
 import type { CardcomMethods } from '@/lib/cardcom/methods'
+import { PaymentGuide, WebhookField, type CredentialsHandle } from './providers'
 
 const METHODS: { key: keyof CardcomMethods; label: string; note: string; icon: React.ReactNode }[] = [
   { key: 'hok', label: 'הוראת קבע', note: 'דורש במסוף: אסימונים + הוראות קבע', icon: <RefreshCw className="w-5 h-5 text-blue-600" /> },
@@ -16,7 +17,12 @@ const METHODS: { key: keyof CardcomMethods; label: string; note: string; icon: R
 
 // Per-org CardCom connection. Terminal is a plain identifier; API name + password
 // are write-only (encrypted server-side), we only report whether they're set.
-export default function CardcomConnectCard() {
+// Inside a campaign (campaignId) it saves with the campaign's own button, and never
+// switches the whole organization over to CardCom.
+export default function CardcomConnectCard({ campaignId, ref, onStatus }: { campaignId?: string; ref?: Ref<CredentialsHandle>; onStatus?: (ready: boolean) => void }) {
+  const api = `/api/org/cardcom${campaignId ? `?campaignId=${campaignId}` : ''}`
+  const [loaded, setLoaded] = useState(false)
+  const [dirty, setDirty] = useState(false)
   const [terminal, setTerminal] = useState('')
   const [apiName, setApiName] = useState('')
   const [apiPassword, setApiPassword] = useState('')
@@ -28,49 +34,55 @@ export default function CardcomConnectCard() {
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [copied, setCopied] = useState(false)
 
-  async function loadStatus() {
+  const loadStatus = useCallback(async () => {
     try {
-      const d = await fetch('/api/org/cardcom').then(r => r.json())
+      const d = await fetch(api).then(r => r.json())
       setTerminal(d.terminal || '')
       setHasApiName(!!d.hasApiName)
       setHasApiPassword(!!d.hasApiPassword)
       setActive(!!d.active)
       if (d.methods) setMethods(d.methods)
       setWebhookUrl(d.webhookUrl || '')
+      setDirty(false)
+      setLoaded(true)
+      onStatus?.(!!(d.terminal && d.hasApiName))
     } catch { /* ignore */ }
-  }
-  useEffect(() => { loadStatus() }, [])
+  }, [api, onStatus])
+  useEffect(() => { loadStatus() }, [loadStatus])
+  const connected = hasApiName && !!terminal && (!!campaignId || active)
 
-  async function save() {
+  async function save(): Promise<boolean> {
     setSaving(true); setError(null); setSaved(false)
     try {
-      const payload: Record<string, string | boolean | CardcomMethods> = { terminal: terminal.trim(), active: true, methods }
+      const payload: Record<string, string | boolean | CardcomMethods> = { terminal: terminal.trim(), methods, ...(campaignId ? {} : { active: true }) }
       if (apiName.trim()) payload.apiName = apiName.trim()
       if (apiPassword.trim()) payload.apiPassword = apiPassword.trim()
-      const r = await fetch('/api/org/cardcom', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+      const r = await fetch(api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
       const d = await r.json().catch(() => ({}))
-      if (!r.ok) { setError(d.error || 'השמירה נכשלה'); setSaving(false); return }
+      if (!r.ok) { setError(d.error || 'השמירה נכשלה'); setSaving(false); return false }
       setApiPassword(''); setApiName(''); setSaved(true)
       await loadStatus()
       setTimeout(() => setSaved(false), 2500)
+      setSaving(false)
+      return true
     } catch { setError('השמירה נכשלה') }
     setSaving(false)
+    return false
   }
+  useImperativeHandle(ref, () => ({ save: async () => (dirty ? save() : true) }))
 
   return (
-    <div className="bg-white rounded-2xl border border-gray-100 p-6 space-y-4" dir="rtl">
+    <div className={campaignId ? 'space-y-4' : 'bg-white rounded-2xl border border-gray-100 p-4 sm:p-6 space-y-4'} dir="rtl" onChange={() => setDirty(true)}>
       <div className="flex items-center justify-between">
-        <h3 className="text-base font-bold text-gray-900 flex items-center gap-2"><span className="text-lg">💳</span> חיבור CardCom</h3>
-        <span className={`inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full ${active && hasApiName ? 'bg-emerald-50 text-emerald-600' : 'bg-gray-100 text-gray-400'}`}>
-          <span className={`h-1.5 w-1.5 rounded-full ${active && hasApiName ? 'bg-emerald-500' : 'bg-gray-300'}`} />
-          {active && hasApiName ? 'מחובר' : 'לא מחובר'}
+        <h3 className="text-base font-bold text-gray-900 flex items-center gap-2">פרטי המסוף בקארדקום</h3>
+        <span className={`inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full ${connected ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-500'}`}>
+          <span className={`h-1.5 w-1.5 rounded-full ${connected ? 'bg-emerald-500' : 'bg-gray-300'}`} />
+          {connected ? 'מחובר' : 'לא מחובר'}
         </span>
       </div>
-      <p className="text-xs text-gray-400 leading-relaxed">
-        הזן את פרטי ה-API של CardCom. תמצא אותם ב-CardCom → ניהול מפתחות API (ApiName / ApiPassword) ומספר המסוף (Terminal).
-      </p>
+      {loaded && <PaymentGuide provider="cardcom" open={!connected} />}
+      {campaignId && <p className="text-xs leading-relaxed text-gray-600">המסוף נשמר לארגון, ורק קמפיינים שבחרתם בהם קארדקום ישתמשו בו.</p>}
 
       <div className="space-y-3">
         <div className="space-y-1">
@@ -104,22 +116,13 @@ export default function CardcomConnectCard() {
         </div>
       </fieldset>
 
-      <div className="bg-blue-50/60 border border-blue-100 rounded-xl p-3 space-y-1.5">
-        <div className="text-xs font-bold text-blue-700">כתובת ה-Webhook לרישום ב-CardCom</div>
-        <div className="text-[11px] text-gray-500">בתרומה רגילה היא נשלחת אוטומטית. לדיווח על חיובים חודשיים צריך להגדיר אותה בקארדקום: הגדרות ← הוראת קבע ← הגדרות כלליות ← דיווח למערכת חיצונית.</div>
-        <div className="flex items-center gap-2">
-          <input readOnly value={webhookUrl} dir="ltr" className="flex-1 min-w-0 bg-white border border-gray-200 rounded-lg px-3 py-2 text-xs text-gray-600" />
-          <button type="button" onClick={() => { navigator.clipboard.writeText(webhookUrl); setCopied(true); setTimeout(() => setCopied(false), 1500) }} className="shrink-0 inline-flex items-center gap-1 text-xs font-bold text-blue-600 bg-white border border-blue-200 rounded-lg px-3 py-2 hover:bg-blue-50">
-            {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />} {copied ? 'הועתק' : 'העתק'}
-          </button>
-        </div>
-      </div>
+      <WebhookField url={webhookUrl} where="בתרומה רגילה היא נשלחת לבד. כדי לקבל עדכון על חיובים חודשיים מדביקים אותה בקארדקום: הגדרות ← הוראת קבע ← הגדרות כלליות ← דיווח למערכת חיצונית." />
 
       {error && <div className="text-sm text-red-600 bg-red-50 border border-red-100 rounded-xl px-4 py-2.5">{error}</div>}
 
-      <button type="button" onClick={save} disabled={saving || !terminal.trim() || (!hasApiName && !apiName.trim())} className="w-full py-3 rounded-2xl font-bold text-white text-sm transition-all flex items-center justify-center gap-2 disabled:opacity-50 bg-blue-600 hover:bg-blue-700">
-        {saved ? <><Check className="w-4 h-4" /> נשמר!</> : saving ? 'שומר...' : 'שמור חיבור CardCom'}
-      </button>
+      {!campaignId && <button type="button" onClick={save} disabled={saving || !terminal.trim() || (!hasApiName && !apiName.trim())} className="w-full py-3 rounded-2xl font-bold text-white text-sm transition-all flex items-center justify-center gap-2 disabled:opacity-50 bg-blue-600 hover:bg-blue-700">
+        {saved ? <><Check className="w-4 h-4" /> נשמר!</> : saving ? 'שומר...' : 'שמירה והפעלה לכל הארגון'}
+      </button>}
     </div>
   )
 }

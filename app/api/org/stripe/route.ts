@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient, createServiceClient } from '@/lib/supabase/server'
-import { getContext } from '@/lib/tenancy'
+import { paymentScope } from '@/lib/payment-scope'
 import { encryptSecret } from '@/lib/crypto'
 
 export const runtime = 'nodejs'
@@ -8,18 +7,15 @@ export const runtime = 'nodejs'
 /**
  * Per-organization Stripe connection. Secret keys are WRITE-ONLY — they're stored
  * on the organizations row and never returned to the client; GET reports only
- * whether they're set. Scoped to the caller's current org (getContext).
+ * whether they're set. Scoped to the caller's current org, or to ?campaignId's org.
  */
-export async function GET() {
-  const supabase = await createClient()
-  const ctx = await getContext(supabase)
-  if (!ctx.orgId) return NextResponse.json({ error: 'no org' }, { status: 400 })
-
-  const admin = await createServiceClient()
-  const { data } = await admin
+export async function GET(req: NextRequest) {
+  const scope = await paymentScope(req.nextUrl.searchParams.get('campaignId'))
+  if (!scope) return NextResponse.json({ error: 'no org' }, { status: 400 })
+  const { data } = await scope.admin
     .from('organizations')
     .select('stripe_secret_key, stripe_webhook_secret, stripe_publishable_key')
-    .eq('id', ctx.orgId).maybeSingle()
+    .eq('id', scope.orgId).maybeSingle()
 
   const base = (process.env.NEXT_PUBLIC_BASE_URL || 'https://www.kafool.com').replace(/\/$/, '')
   return NextResponse.json({
@@ -31,14 +27,8 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  const ctx = await getContext(supabase)
-  if (!ctx.orgId) return NextResponse.json({ error: 'no org' }, { status: 400 })
-  if (ctx.role !== 'admin' && ctx.role !== 'super_admin') {
-    return NextResponse.json({ error: 'אין הרשאה' }, { status: 403 })
-  }
+  const scope = await paymentScope(req.nextUrl.searchParams.get('campaignId'))
+  if (!scope?.canWrite) return NextResponse.json({ error: 'אין הרשאה' }, { status: 403 })
 
   const body = await req.json().catch(() => ({}))
   const update: Record<string, string | null> = {}
@@ -68,8 +58,7 @@ export async function POST(req: NextRequest) {
   }
   if (Object.keys(update).length === 0) return NextResponse.json({ ok: true })
 
-  const admin = await createServiceClient()
-  const { error } = await admin.from('organizations').update(update).eq('id', ctx.orgId)
+  const { error } = await scope.admin.from('organizations').update(update).eq('id', scope.orgId)
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
   return NextResponse.json({ ok: true })
 }
