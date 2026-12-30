@@ -1,5 +1,6 @@
 import { Noto_Sans_Hebrew } from 'next/font/google'
 import Sidebar from './Sidebar'
+import PullToRefresh from './PullToRefresh'
 import './admin.css'
 import type { Metadata, Viewport } from 'next'
 
@@ -29,6 +30,7 @@ export default function AdminShell({
       {/* Dialogs portal to <body>, outside this div */}
       <style>{`body:has(.kf-admin){font-family:${noto.style.fontFamily}}`}</style>
       <Sidebar {...sidebar} />
+      <PullToRefresh />
       <main className={`flex-1 min-w-0 overflow-x-clip ${mainClassName}`}>{children}</main>
     </div>
   )
