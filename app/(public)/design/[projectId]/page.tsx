@@ -1,10 +1,8 @@
-import Link from 'next/link'
 import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
-import { ArrowRight } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { getHiddenNavPages } from '@/lib/nav'
-import Footer from '../../_components/Footer'
+import SitePage, { Arrow } from '@/components/site/SitePage'
 import { isUuid } from '@/lib/media'
 import ProjectView, { type Project } from './ProjectView'
 
@@ -55,27 +53,17 @@ export default async function ProjectPage({ params }: { params: Promise<{ projec
   const project = await getProject(projectId)
   if (!project) notFound()
 
+  const title = project.title || project.label || 'עבודת עיצוב'
   return (
-    <div dir="rtl" className="min-h-screen bg-white">
-      <div className="max-w-5xl mx-auto px-4 pt-6">
-        <Link href="/design" className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-500 hover:text-blue-600 transition-colors">
-          <ArrowRight className="w-4 h-4" />
-          חזרה לתיק העבודות
-        </Link>
-      </div>
-
-      <ProjectView project={project} />
-
-      <div className="max-w-5xl mx-auto px-4 pb-20 text-center">
-        <Link
-          href="/contact"
-          className="inline-block bg-blue-600 text-white font-black text-lg px-8 py-4 rounded-2xl hover:bg-blue-700 transition-colors shadow-lg shadow-blue-200"
-        >
-          רוצה עבודה כזו? דברו איתנו
-        </Link>
-      </div>
-
-      <Footer />
-    </div>
+    <SitePage current="/design" eyebrow={project.title && project.label ? project.label : 'תיק העבודות'} title={title} sub={project.description || undefined}
+      heroExtra={<>
+        <a className="pill btn white" href="#contact">רוצה עבודה כזו? דברו איתנו<Arrow /></a>
+        <a className="pill btn soft" href="/design">לכל העבודות</a>
+      </>}>
+      <section className="band band-tint"><div className="sp-in tight">
+        <ProjectView project={project} title={title} />
+        <div className="sp-row mid"><a className="pill btn line" href="/design">חזרה לתיק העבודות</a></div>
+      </div></section>
+    </SitePage>
   )
 }

@@ -40,7 +40,7 @@ export default function SitePage({ current, eyebrow, title, accent, sub, heroExt
   current: string
   eyebrow: string
   title: string
-  accent: string
+  accent?: string
   sub?: string
   heroExtra?: ReactNode
   /** The "talk to us" form above the footer links. Off on /contact, which has its own form. */
@@ -85,7 +85,7 @@ export default function SitePage({ current, eyebrow, title, accent, sub, heroExt
             <p className="sp-eye fade-in">{eyebrow}</p>
             <h1>
               <span className="hl"><span>{title}</span></span>
-              <span className="hl second"><span style={{ color: '#FF7A63' }}>{accent}</span></span>
+              {accent ? <span className="hl second"><span style={{ color: '#FF7A63' }}>{accent}</span></span> : null}
             </h1>
             {sub ? <p className="sp-sub fade-in">{sub}</p> : null}
             {heroExtra ? <div className="sp-hero-x fade-in later">{heroExtra}</div> : null}
