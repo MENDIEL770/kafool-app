@@ -9,8 +9,8 @@ import SiteFooterLinks from '@/components/site/SiteFooterLinks'
 const WA = 'https://wa.me/972535035770?text=' + encodeURIComponent('שלום, אני רוצה לשמוע על שירותי השיווק של כפול.')
 
 export const metadata: Metadata = {
-  title: 'כפול מרקטינג — יותר לקוחות, לא רק חשיפה',
-  description: 'חיבור לווטסאפ רשמי לתפוצה, בניית אסטרטגיית פרסום, ניתוח קמפיינים ומערכת מעקב וניתוח משתמשים. שיווק מבוסס נתונים לעסקים ומותגים — מול איש קשר אחד.',
+  title: 'כפול מרקטינג - יותר לקוחות, לא רק חשיפה',
+  description: 'חיבור לווטסאפ רשמי לתפוצה, בניית אסטרטגיית פרסום, ניתוח קמפיינים ומערכת מעקב וניתוח משתמשים. שיווק מבוסס נתונים לעסקים ומותגים - מול איש קשר אחד.',
 }
 
 const navH: React.CSSProperties = { boxSizing: 'border-box', width: 'min(1040px, calc(100% - 32px))', margin: '16px auto 0', padding: '7px 20px 7px 7px', borderRadius: 1000, color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }
@@ -20,12 +20,12 @@ const S = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLineca
 const SERVICES = [
   {
     t: 'ווטסאפ רשמי לתפוצה',
-    d: 'מחברים אתכם לחשבון WhatsApp Business מאומת ושולחים הודעות תפוצה לאלפי לקוחות — בלי חסימות, עם כל הכלים לניהול הרשימה.',
+    d: 'מחברים אתכם לחשבון WhatsApp Business מאומת ושולחים הודעות תפוצה לאלפי לקוחות - בלי חסימות, עם כל הכלים לניהול הרשימה.',
     icon: <svg viewBox="0 0 24 24" {...S}><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z" /><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01" /></svg>,
   },
   {
     t: 'בניית אסטרטגיית פרסום',
-    d: 'בונים לכם תוכנית מסודרת: מי קהל היעד, מה המסר, באילו ערוצים ובאיזה תקציב — לפי נתונים, לא לפי תחושה.',
+    d: 'בונים לכם תוכנית מסודרת: מי קהל היעד, מה המסר, באילו ערוצים ובאיזה תקציב - לפי נתונים, לא לפי תחושה.',
     icon: <svg viewBox="0 0 24 24" {...S}><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="4.5" /><circle cx="12" cy="12" r="1" /></svg>,
   },
   {
@@ -35,7 +35,7 @@ const SERVICES = [
   },
   {
     t: 'מעקב כניסות וניתוח משתמשים',
-    d: 'מערכת שמראה מאיפה הגיעו הגולשים, מה הם עשו באתר ואיפה אתם מאבדים אותם — כדי שתדעו מה לשפר.',
+    d: 'מערכת שמראה מאיפה הגיעו הגולשים, מה הם עשו באתר ואיפה אתם מאבדים אותם - כדי שתדעו מה לשפר.',
     icon: <svg viewBox="0 0 24 24" {...S}><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" /><circle cx="12" cy="12" r="3" /></svg>,
   },
 ]
@@ -48,11 +48,11 @@ const STEPS = [
 ]
 
 const WHY = [
-  { c: 'wide', text: <>ווטסאפ <span style={{ color: '#FF7A63', fontWeight: 500 }}>רשמי ומאושר</span> — לא ערוץ אפור שעלול להיחסם</>, icon: <path pathLength={1} d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z" /> },
+  { c: 'wide', text: <>ווטסאפ <span style={{ color: '#FF7A63', fontWeight: 500 }}>רשמי ומאושר</span> - לא ערוץ אפור שעלול להיחסם</>, icon: <path pathLength={1} d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z" /> },
   { c: 'wide s2', text: <>החלטות לפי נתונים, לא לפי תחושה</>, icon: <path pathLength={1} d="M4 19V5M4 19h16M7 16l3.5-4 3 2.5L20 7" /> },
-  { c: 's3', text: <>דוחות שקופים — אתם רואים בדיוק לאן הולך הכסף</>, icon: <path pathLength={1} d="M14 3H6v18h12V7zM14 3v4h4M9 13h6M9 17h4" /> },
+  { c: 's3', text: <>דוחות שקופים - אתם רואים בדיוק לאן הולך הכסף</>, icon: <path pathLength={1} d="M14 3H6v18h12V7zM14 3v4h4M9 13h6M9 17h4" /> },
   { c: 's4', text: <>איש קשר אחד שמלווה את כל התהליך</>, icon: <path pathLength={1} d="M4 15v-3a8 8 0 0 1 16 0v3M3 14h4v6H3zM17 14h4v6h-4z" /> },
-  { c: 's5', text: <>ואם צריך — אנחנו גם מקימים לכם את האתר והמערכת</>, icon: <path pathLength={1} d="M3 5h18v11H3zM3 16l4 3h10l4-3M9 9l-2 2 2 2M15 9l2 2-2 2" /> },
+  { c: 's5', text: <>ואם צריך - אנחנו גם מקימים לכם את האתר והמערכת</>, icon: <path pathLength={1} d="M3 5h18v11H3zM3 16l4 3h10l4-3M9 9l-2 2 2 2M15 9l2 2-2 2" /> },
 ]
 
 function Cta({ links, dark = false, pad = '0 24px' }: { links: { href: string; label: string }[]; dark?: boolean; pad?: string }) {
@@ -76,7 +76,7 @@ export default function MarketingPage() {
     <div className="kp" dir="rtl" id="top" style={{ position: 'relative' }}>
       <ServicesRuntime />
 
-      {/* Top nav — over the hero, scrolls away with it */}
+      {/* Top nav - over the hero, scrolls away with it */}
       <div style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 20 }}>
         <nav className="glass" aria-label="ניווט ראשי" style={navH}>
           <a href="#top" aria-label="כפול, לראש הדף" style={{ display: 'block' }}><NavLogo /></a>
@@ -107,7 +107,7 @@ export default function MarketingPage() {
             <span className="hl"><span>שיווק שמביא לקוחות.</span></span>
             <span className="hl second"><span style={{ color: '#FF7A63' }}>לא רק חשיפה.</span></span>
           </h1>
-          <p className="fade-in" style={{ margin: '24px auto 0', maxWidth: 640, fontSize: 'clamp(18px,2vw,22px)', lineHeight: 1.5, color: 'rgba(255,255,255,.88)' }}>ווטסאפ רשמי לתפוצה, אסטרטגיית פרסום, ניתוח קמפיינים ומערכת שמראה בדיוק מה עובד — הכל במקום אחד, מול איש קשר אחד.</p>
+          <p className="fade-in" style={{ margin: '24px auto 0', maxWidth: 640, fontSize: 'clamp(18px,2vw,22px)', lineHeight: 1.5, color: 'rgba(255,255,255,.88)' }}>ווטסאפ רשמי לתפוצה, אסטרטגיית פרסום, ניתוח קמפיינים ומערכת שמראה בדיוק מה עובד - הכל במקום אחד, מול איש קשר אחד.</p>
           <div className="fade-in later" style={{ marginTop: 36, display: 'flex', flexWrap: 'wrap', gap: 12, justifyContent: 'center' }}>
             <a className="pill" href="#contact" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 54, padding: '0 30px', borderRadius: 1000, background: '#FFFFFF', color: '#14204A', fontSize: 17, fontWeight: 500, textDecoration: 'none' }}>קבלו הצעה</a>
             <a className="pill" href={WA} style={{ display: 'inline-flex', alignItems: 'center', minHeight: 54, padding: '0 30px', borderRadius: 1000, background: 'rgba(255,255,255,.12)', color: '#FFFFFF', fontSize: 17, fontWeight: 500, textDecoration: 'none' }}>שלחו לנו וואטסאפ</a>
@@ -119,7 +119,7 @@ export default function MarketingPage() {
       <section id="services" style={{ maxWidth: 1080, margin: '0 auto', boxSizing: 'border-box', padding: 'clamp(80px,12vw,152px) 24px clamp(40px,6vw,72px)', textAlign: 'center' }}>
         <Mark center />
         <h2 className="rv" style={{ margin: '0 0 12px', fontSize: 'clamp(32px,5vw,60px)', lineHeight: 1.12, fontWeight: 500 }}>מה אנחנו עושים בשבילכם</h2>
-        <p className="rv" style={{ margin: '0 auto', maxWidth: 560, fontSize: 'clamp(17px,1.7vw,20px)' }}>ארבעה חלקים שעובדים ביחד — מהפרסום הראשון ועד הניתוח של כל ליד.</p>
+        <p className="rv" style={{ margin: '0 auto', maxWidth: 560, fontSize: 'clamp(17px,1.7vw,20px)' }}>ארבעה חלקים שעובדים ביחד - מהפרסום הראשון ועד הניתוח של כל ליד.</p>
         <ul className="svc">
           {SERVICES.map((s, i) => (
             <li className="rv" style={{ textAlign: 'start' }} key={i}>
@@ -138,7 +138,7 @@ export default function MarketingPage() {
           <div style={{ textAlign: 'center' }}>
             <Mark center tone="onDark" />
             <h2 className="rv" style={{ margin: 0, fontSize: 'clamp(32px,5vw,60px)', lineHeight: 1.12, fontWeight: 500 }}>ווטסאפ רשמי,<br /><span style={{ color: '#FF7A63' }}>בלי חסימות</span></h2>
-            <p className="rv" style={{ margin: '16px auto 24px', maxWidth: 580, fontSize: 'clamp(17px,1.7vw,20px)', color: 'rgba(255,255,255,.88)' }}>הערוץ שהלקוחות שלכם הכי קוראים — עכשיו בצורה חוקית ומאושרת. אנחנו מחברים אתכם לחשבון WhatsApp Business רשמי ומנהלים בשבילכם את התפוצה.</p>
+            <p className="rv" style={{ margin: '16px auto 24px', maxWidth: 580, fontSize: 'clamp(17px,1.7vw,20px)', color: 'rgba(255,255,255,.88)' }}>הערוץ שהלקוחות שלכם הכי קוראים - עכשיו בצורה חוקית ומאושרת. אנחנו מחברים אתכם לחשבון WhatsApp Business רשמי ומנהלים בשבילכם את התפוצה.</p>
             <a className="rv pill" href={WA} aria-label="וואטסאפ 053-5035770" style={{ display: 'inline-flex', alignItems: 'center', gap: 10, minHeight: 54, padding: '0 26px', borderRadius: 1000, background: '#0F7F43', color: '#FFFFFF', fontSize: 18, fontWeight: 500, textDecoration: 'none' }}><WaIcon /><span dir="ltr">053-5035770</span></a>
           </div>
           <ul className="feat">

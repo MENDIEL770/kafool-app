@@ -1,4 +1,4 @@
-// Turns a set of answers into the fully-rendered report view-model — every
+// Turns a set of answers into the fully-rendered report view-model - every
 // display string precomputed. The snapshot is stored on the lead row (report
 // jsonb) so the personal report page stays stable even if the formula changes
 // later. Ported from the prototype's qVals()/result branch (Main.dc.html).
@@ -94,7 +94,7 @@ export function buildReport(a: Answers, lead: { name: string; phone: string; org
         : '',
     potRows,
     potential: ils(r.potential),
-    rateRange: Math.round(r.rate - 10) + '%–' + Math.round(r.rate + 10) + '%',
+    rateRange: Math.round(r.rate - 10) + '%-' + Math.round(r.rate + 10) + '%',
     promised: ils(r.promised),
     soShow: advice.length > 0,
     soAdvice: advice,

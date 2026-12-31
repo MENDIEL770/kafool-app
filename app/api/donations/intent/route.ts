@@ -25,7 +25,7 @@ function sanitizeTemplate(t: unknown): { subject?: string; body?: string; image?
  * them to the recorded donation by matching (campaign_id, phone, amount).
  */
 export async function POST(req: NextRequest) {
-  // Public endpoint — throttle per IP against floods (donors hit it a handful
+  // Public endpoint - throttle per IP against floods (donors hit it a handful
   // of times per visit; 40/min is far above legitimate use).
   if (!rateLimit(`intent:${clientIp(req)}`, 40, 60_000)) {
     return NextResponse.json({ ok: false }, { status: 429 })
@@ -68,6 +68,6 @@ export async function POST(req: NextRequest) {
   } catch (e) {
     console.error('donation intent error:', e)
   }
-  // best-effort — never block the donor's path to payment
+  // best-effort - never block the donor's path to payment
   return NextResponse.json({ ok: true })
 }

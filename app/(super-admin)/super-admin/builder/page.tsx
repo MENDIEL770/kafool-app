@@ -3,7 +3,7 @@ import { createClient as createAdmin } from '@supabase/supabase-js'
 import PageBuilder, { type BuilderCampaign } from '@/components/PageBuilder'
 
 export const metadata: Metadata = {
-  title: 'עורך תבנית (פיתוח) — Kafool',
+  title: 'עורך תבנית (פיתוח) - Kafool',
 }
 
 export const dynamic = 'force-dynamic'

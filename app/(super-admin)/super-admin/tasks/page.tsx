@@ -207,7 +207,7 @@ export default function TasksPage() {
                 {task.due_date && (
                   <div className={`text-xs mt-0.5 ${isOverdue(task) ? 'text-red-500 font-medium' : 'text-gray-400'}`}>
                     {new Date(task.due_date).toLocaleString('he-IL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
-                    {isOverdue(task) && ' — באיחור!'}
+                    {isOverdue(task) && ' - באיחור!'}
                   </div>
                 )}
                 {task.description && (

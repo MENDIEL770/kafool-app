@@ -3,7 +3,7 @@
 import { useState } from 'react'
 
 // Business-vertical contact form (used by /marketing and /websites). Same flow
-// as the /services ContactForm — POSTs to /api/services/contact — but the copy
+// as the /services ContactForm - POSTs to /api/services/contact - but the copy
 // speaks to business owners and `source` tags where the lead came from so it's
 // separable in the admin leads list.
 const inputStyle: React.CSSProperties = { boxSizing: 'border-box', width: '100%', minHeight: 54, padding: '0 18px', border: '1px solid #6B7290', borderRadius: 16, background: '#FFFFFF', color: '#14204A', font: 'inherit', fontSize: 17 }

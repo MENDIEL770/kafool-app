@@ -1,7 +1,7 @@
 import * as XLSX from 'xlsx-js-style'
 
 // A designed Excel export: brand title bar, styled header row, zebra rows,
-// borders, money formatting and auto column widths — RTL. Shared by the donor
+// borders, money formatting and auto column widths - RTL. Shared by the donor
 // and fundraiser exports so every sheet the system produces looks the same.
 
 export interface ExportColumn<T> {

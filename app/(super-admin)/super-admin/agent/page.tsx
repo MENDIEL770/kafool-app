@@ -9,7 +9,7 @@ interface Message {
 }
 
 const QUICK_ACTIONS = [
-  { label: 'סקירת מערכת', prompt: 'תן לי סקירה כללית של מצב המערכת — ארגונים, קמפיינים, תרומות, ובעיות.' },
+  { label: 'סקירת מערכת', prompt: 'תן לי סקירה כללית של מצב המערכת - ארגונים, קמפיינים, תרומות, ובעיות.' },
   { label: 'ארגונים ממתינים', prompt: 'הצג לי את כל הארגונים הממתינים לאישור.' },
   { label: 'בעיות סליקה', prompt: 'בדוק אם יש webhooks שלא עובדו או תרומות תקועות.' },
   { label: 'ביצועי קמפיינים', prompt: 'אילו קמפיינים פעילים כרגע ומה הביצועים שלהם?' },
@@ -83,7 +83,7 @@ export default function AgentPage() {
         </div>
         <div className="min-w-0">
           <h1 className="text-xl font-bold text-gray-900">סוכן Kafool AI</h1>
-          <p className="text-xs text-gray-400">מחובר לכל המערכת — ארגונים, קמפיינים, סליקה, SMS</p>
+          <p className="text-xs text-gray-400">מחובר לכל המערכת - ארגונים, קמפיינים, סליקה, SMS</p>
         </div>
         <div className="mr-auto shrink-0 flex items-center gap-1.5">
           <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />

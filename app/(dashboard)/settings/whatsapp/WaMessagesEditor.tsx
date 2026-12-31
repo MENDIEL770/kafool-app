@@ -92,7 +92,7 @@ export default function WaMessagesEditor() {
               <div className="font-semibold text-gray-800 text-sm">{preset.label}</div>
               <div className="text-[11px] text-gray-400">{preset.hint}</div>
               <div className={`mt-1 inline-flex items-center gap-1 text-[11px] font-semibold ${custom ? 'text-blue-600' : 'text-emerald-600'}`}>
-                {custom ? 'נוסח אישי — יישלח תמיד כפי שכתבתם' : <><Shuffle className="w-3 h-3" /> מתחלף אוטומטית בין {preset.variants.length} הנוסחים</>}
+                {custom ? 'נוסח אישי - יישלח תמיד כפי שכתבתם' : <><Shuffle className="w-3 h-3" /> מתחלף אוטומטית בין {preset.variants.length} הנוסחים</>}
               </div>
             </div>
             <div className="flex flex-wrap gap-1.5">

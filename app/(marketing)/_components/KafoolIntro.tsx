@@ -1,6 +1,6 @@
 'use client';
 /**
- * KafoolIntro — logo intro animation (Next.js / React)
+ * KafoolIntro - logo intro animation (Next.js / React)
  * Install:  npm i gsap
  * Usage:    <KafoolIntro onDone={() => setReady(true)} />   (inside app/layout.tsx or app/page.tsx)
  */

@@ -5,7 +5,7 @@ import { Users } from 'lucide-react'
 import CreateGroupModal from '../CreateGroupModal'
 
 // Pre-launch page: the community sees ONLY the main banner and a way to open their
-// own fundraising group — not the campaign itself (amounts, donors, about, etc.).
+// own fundraising group - not the campaign itself (amounts, donors, about, etc.).
 export default function JoinClient({
   campaign, desktopBanners, mobileBanners, primaryColor, logoUrl, orgName, intro,
 }: {
@@ -37,7 +37,7 @@ export default function JoinClient({
         <div>
           <h1 className="text-2xl font-black text-gray-900">{campaign.title}</h1>
           <p className="mt-2 text-gray-500 leading-relaxed whitespace-pre-line">
-            {intro || 'הצטרפו כמגייסים — פתחו קבוצת גיוס משלכם, שתפו עם חברים ומשפחה, וכשהקמפיין יצא לדרך כבר תהיו מוכנים.'}
+            {intro || 'הצטרפו כמגייסים - פתחו קבוצת גיוס משלכם, שתפו עם חברים ומשפחה, וכשהקמפיין יצא לדרך כבר תהיו מוכנים.'}
           </p>
         </div>
 

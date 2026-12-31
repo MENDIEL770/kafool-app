@@ -13,7 +13,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  // RLS lets any user read an active campaign — require real ownership.
+  // RLS lets any user read an active campaign - require real ownership.
   if (!(await canManageCampaign(supabase, campaignId))) return NextResponse.json({ error: 'אין הרשאה' }, { status: 403 })
 
   const { donationId, amount } = await req.json()

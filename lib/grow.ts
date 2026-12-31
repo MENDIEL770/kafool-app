@@ -1,15 +1,15 @@
 /**
- * Grow (formerly Meshulam / משולם) — Light Server API
+ * Grow (formerly Meshulam / משולם) - Light Server API
  * Docs: https://grow-il.readme.io/  (light/server/1.0)
  *
  * Used for collecting the platform's own one-time *setup fee* from clients
  * (separate from the donor→org payments which go through Kesher).
  *
  * Credentials come from the platform's Grow account (env vars):
- *   GROW_PAGE_CODE   – the payment page code
- *   GROW_USER_ID     – the account user id
- *   GROW_API_KEY     – the API key
- *   GROW_ENV         – 'sandbox' | 'production'  (default: production)
+ *   GROW_PAGE_CODE   - the payment page code
+ *   GROW_USER_ID     - the account user id
+ *   GROW_API_KEY     - the API key
+ *   GROW_ENV         - 'sandbox' | 'production'  (default: production)
  *
  * IMPORTANT: in the Grow dashboard, set the page's server callback (notify)
  * URL to:  https://kafool.com/api/webhooks/grow
@@ -27,13 +27,13 @@ function growConfig() {
   const env = (process.env.GROW_ENV === 'sandbox' ? 'sandbox' : 'production') as keyof typeof BASES
 
   if (!pageCode || !userId || !apiKey) {
-    throw new Error('Grow לא מוגדר — חסרים GROW_PAGE_CODE / GROW_USER_ID / GROW_API_KEY')
+    throw new Error('Grow לא מוגדר - חסרים GROW_PAGE_CODE / GROW_USER_ID / GROW_API_KEY')
   }
   return { pageCode, userId, apiKey, base: BASES[env] }
 }
 
 export interface CreatePaymentArgs {
-  /** our reference — the lead id; echoed back in the webhook as cField1 */
+  /** our reference - the lead id; echoed back in the webhook as cField1 */
   ref: string
   /** amount in ₪ */
   sum: number

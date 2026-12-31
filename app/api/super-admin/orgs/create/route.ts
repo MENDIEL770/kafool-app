@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
   // Create org
   const { data: org, error: orgError } = await adminClient
     .from('organizations')
-    // payment_provider is NOT-NULL in the DB — default to the main provider;
+    // payment_provider is NOT-NULL in the DB - default to the main provider;
     // the org can switch it later in payment settings.
     .insert({ name: orgName, slug, status: ownerEmail ? 'pending' : 'active', has_fundraising: true, payment_provider: 'kesher' })
     .select()
@@ -43,7 +43,7 @@ export async function POST(req: NextRequest) {
 
   if (orgError) return NextResponse.json({ error: orgError.message }, { status: 500 })
 
-  // If owner email provided — invite or create user
+  // If owner email provided - invite or create user
   if (ownerEmail) {
     try {
       if (ownerPassword) {
@@ -105,7 +105,7 @@ export async function POST(req: NextRequest) {
         }
       }
     } catch (e) {
-      // Non-fatal — org was created
+      // Non-fatal - org was created
       console.error('invite error', e)
     }
   }

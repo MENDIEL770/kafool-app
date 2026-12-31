@@ -18,7 +18,7 @@ export function Loop({ className = 'lp-svg' }: { className?: string }) {
   )
 }
 
-// Primary CTA — brand pill with a white circular arrow badge (↖), per the approved button style.
+// Primary CTA - brand pill with a white circular arrow badge (↖), per the approved button style.
 export function Cta({
   children,
   className = '',

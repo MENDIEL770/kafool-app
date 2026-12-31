@@ -5,7 +5,7 @@ import InnerRuntime from '../_components/InnerRuntime'
 
 export const metadata: Metadata = {
   title: 'שאלות ותשובות · כפול',
-  description: 'כל מה שרציתם לדעת על כפול — תמחור, סליקה, אבטחה, ליווי וכלי ניהול.',
+  description: 'כל מה שרציתם לדעת על כפול - תמחור, סליקה, אבטחה, ליווי וכלי ניהול.',
 }
 
 const QA: [string, string][] = [
@@ -47,7 +47,7 @@ export default function FaqPage() {
             <p className="fq-none" id="fq-none" role="status">לא מצאנו שאלה כזו. כתבו לנו ונענה אישית.</p>
           </div>
           <aside className="split-head fq-side">
-            <Head text="א׳–ה׳, 09:00–18:00.">עדיין יש שאלה?<br />דברו איתנו.</Head>
+            <Head text="א׳-ה׳, 09:00-18:00.">עדיין יש שאלה?<br />דברו איתנו.</Head>
             <div className="sp-row rv">
               <a className="pill sp-wa" href={WA} target="_blank" rel="noopener">צ׳אט בוואטסאפ</a>
               <a className="pill btn line" href="/contact">טופס יצירת קשר</a>

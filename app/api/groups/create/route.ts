@@ -3,7 +3,7 @@ import { createClient as createAdmin } from '@supabase/supabase-js'
 import { sendYemotSms } from '@/lib/sms/yemot'
 
 function toSlug(str: string): string {
-  // Keep Hebrew letters, latin and digits — so a group can have a Hebrew URL
+  // Keep Hebrew letters, latin and digits - so a group can have a Hebrew URL
   // (e.g. /campaign/g/חנה). Everything else becomes a dash.
   return (str || '')
     .trim()
@@ -28,7 +28,7 @@ export async function POST(req: NextRequest) {
     process.env.SUPABASE_SERVICE_ROLE_KEY!
   )
 
-  // Get campaign + org. No status filter — groups can be opened before the
+  // Get campaign + org. No status filter - groups can be opened before the
   // campaign goes live (the pre-launch /join page).
   const { data: campaign } = await adminClient
     .from('campaigns')
@@ -87,7 +87,7 @@ export async function POST(req: NextRequest) {
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
-  // Send SMS to manager — use the campaign's custom template if set,
+  // Send SMS to manager - use the campaign's custom template if set,
   // otherwise a built-in default. Placeholders: {שם} (manager name), {קישור} (group link).
   const groupUrl = `https://kafool.com/${campaign.slug}/${slug}`
   const apiKey = process.env.YEMOT_API_KEY

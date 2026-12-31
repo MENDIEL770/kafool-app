@@ -1,5 +1,5 @@
 /**
- * Animated Kafool wordmark — the red "infinity" ribbon has a light that runs
+ * Animated Kafool wordmark - the red "infinity" ribbon has a light that runs
  * around the loop continuously (looping). Used in the marketing hero and the
  * /design portfolio header. Pure SVG + CSS (see globals.css: kafool-logo-*).
  */

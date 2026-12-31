@@ -63,7 +63,7 @@ export default async function CampaignDonorsPage({ params, searchParams }: { par
     .eq('campaign_id', id)
     .order('created_at')
 
-  // Org payment provider — distinguishes Kesher vs Nedarim as the donation source.
+  // Org payment provider - distinguishes Kesher vs Nedarim as the donation source.
   const { data: org } = await supabase
     .from('organizations')
     .select('payment_provider')

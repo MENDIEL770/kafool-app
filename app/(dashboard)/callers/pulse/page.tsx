@@ -244,7 +244,7 @@ export default function PulsePage() {
     <div className="flex flex-col lg:flex-row gap-6 lg:min-h-[80vh]" dir="rtl">
       <div className="flex-1 flex flex-col gap-6 min-w-0 order-2 lg:order-1">
         <div className="flex items-center justify-between gap-3">
-          <h1 className="text-2xl font-bold text-gray-900">KafoolPulse — {caller?.profiles?.full_name || '...'}</h1>
+          <h1 className="text-2xl font-bold text-gray-900">KafoolPulse - {caller?.profiles?.full_name || '...'}</h1>
           {shift !== 'idle' && <Button variant="outline" onClick={endShift}>סיים משמרת</Button>}
         </div>
 

@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic'
 export default async function InsightsPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const supabase = await createClient()
-  // access gate — real ownership (a plain read succeeds for any active campaign)
+  // access gate - real ownership (a plain read succeeds for any active campaign)
   if (!(await canManageCampaign(supabase, id))) redirect('/campaigns')
   const { data: campaign } = await supabase.from('campaigns').select('id, title').eq('id', id).single()
   if (!campaign) redirect('/campaigns')
@@ -30,7 +30,7 @@ export default async function InsightsPage({ params }: { params: Promise<{ id: s
   const videoPlays = uniq('video_play')
   const opened = uniq('donate_open')
   const payment = uniq('donate_payment')
-  // "Completed" comes from the REAL donations (source of truth) — the browser
+  // "Completed" comes from the REAL donations (source of truth) - the browser
   // 'donate_complete' event is unreliable because most donors never land back on
   // /thanks (webhook records it; Bit/mobile especially never return). Cap at the
   // reached-payment count so the funnel stays visually monotonic.
@@ -56,7 +56,7 @@ export default async function InsightsPage({ params }: { params: Promise<{ id: s
     <div className="lg:p-6 max-w-4xl mx-auto space-y-6" dir="rtl">
       <div>
         <h1 className="text-xl font-black text-gray-900">סקירת תנועה</h1>
-        <p className="text-sm text-gray-400 mt-0.5">איך מבקרים משתמשים בדף הגיוס — כניסות, סרטון, ומשפך התרומה.</p>
+        <p className="text-sm text-gray-400 mt-0.5">איך מבקרים משתמשים בדף הגיוס - כניסות, סרטון, ומשפך התרומה.</p>
       </div>
 
       {events.length === 0 ? (

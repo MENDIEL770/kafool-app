@@ -12,7 +12,7 @@ type Meta = { campaignId?: string; groupSlug?: string; phone?: string; name?: st
 
 // campaignId can live on the session (one-time) or, for a standing order, on the
 // invoice's subscription metadata. Read from the UNVERIFIED body only to pick the
-// signing secret — trust comes solely from constructEvent passing.
+// signing secret - trust comes solely from constructEvent passing.
 function peekCampaignId(obj: unknown): string | null {
   const o = obj as { metadata?: Meta; subscription_details?: { metadata?: Meta }; parent?: { subscription_details?: { metadata?: Meta } } }
   return (

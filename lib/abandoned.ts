@@ -5,14 +5,14 @@ import { sendWhatsAppTemplate } from './whatsapp'
 
 // A donor who filled in details and reached the payment step leaves a
 // donation_intents row (the "lead"). When the payment completes, the callback
-// deletes that row. So an intent still around a while later — with no matching
-// completed donation — is an ABANDONED donation. We then, once each:
+// deletes that row. So an intent still around a while later - with no matching
+// completed donation - is an ABANDONED donation. We then, once each:
 //   • SMS the campaign manager (name, method, amount, callback phone), and
 //   • email the donor a gentle "your donation didn't complete" with a link back.
 // The lead is kept either way.
 
 const ABANDON_MINUTES = 5      // on-page methods (credit / hok) finish in seconds
-const BIT_ABANDON_MINUTES = 30 // Bit is async — SMS → open the Bit app → pay — so wait much longer
+const BIT_ABANDON_MINUTES = 30 // Bit is async - SMS → open the Bit app → pay - so wait much longer
 const WINDOW_HOURS = 24        // don't look back further than this
 
 // How long to wait before treating a lead of this method as abandoned.
@@ -49,7 +49,7 @@ export type CompletedDonation = {
 /**
  * Has this lead actually completed? A confirmed donation counts when it shares
  * an identity with the intent (phone / email / name) AND either the amount
- * matches OR it landed close in time — because Bit donations frequently record a
+ * matches OR it landed close in time - because Bit donations frequently record a
  * DIFFERENT amount than the intent (fees / the donor edits it in the Bit app) and
  * sometimes no phone/email. When the donation carries no identity at all, fall
  * back to same-amount close-in-time. Shared by the sweep and the leads dashboard.
@@ -66,7 +66,7 @@ export function intentCompleted(
   return completed.some(d => {
     const dMs = new Date(d.created_at).getTime()
     // A donation can only be THIS intent's completion if it landed around/after
-    // it — never a months-old donation of the same amount from the same donor
+    // it - never a months-old donation of the same amount from the same donor
     // (e.g. a repeated ₪1 test from the same phone). Time link is mandatory.
     const closeInTime = dMs >= intentMs - 5 * 60_000 && dMs <= intentMs + 120 * 60_000
     if (!closeInTime) return false
@@ -190,7 +190,7 @@ export async function notifyAbandonedIntents(supabase: SupabaseClient, campaignI
   })
   if (pending.length === 0) return 0
 
-  // Completed donations in the window — to tell "completed" from "abandoned".
+  // Completed donations in the window - to tell "completed" from "abandoned".
   const { data: dons } = await supabase
     .from('donations')
     .select('donor_phone, donor_name, donor_email, amount, created_at')
@@ -216,7 +216,7 @@ export async function notifyAbandonedIntents(supabase: SupabaseClient, campaignI
     }
 
     // Not abandoned yet if it hasn't waited long enough for its method. Bit is
-    // async (SMS → open the app → pay), so it gets a much longer grace window —
+    // async (SMS → open the app → pay), so it gets a much longer grace window -
     // this is what stopped the false "not completed" alerts on Bit donations.
     const ageMin = (nowMs - new Date(it.created_at).getTime()) / 60_000
     if (ageMin < abandonMinutesFor(String(cd.__method || ''))) continue
@@ -224,7 +224,7 @@ export async function notifyAbandonedIntents(supabase: SupabaseClient, campaignI
     const next: Record<string, unknown> = { ...cd }
     let changed = false
 
-    // Donor recovery email — once per lead.
+    // Donor recovery email - once per lead.
     if (!cd.__emailed && it.donor_email) {
       const link = it.group_slug
         ? `${baseUrl()}/${camp?.slug}/${it.group_slug}`
@@ -237,7 +237,7 @@ export async function notifyAbandonedIntents(supabase: SupabaseClient, campaignI
       if (ok) { next.__emailed = true; changed = true; sent++ }
     }
 
-    // Manager SMS — once per lead (only if we have a callback number).
+    // Manager SMS - once per lead (only if we have a callback number).
     if (!cd.__notified && managerPhone && apiKey && it.phone) {
       const name = String(cd.__name || 'תורם/ת')
       const method = METHOD_LABEL[String(cd.__method || '')] || String(cd.__method || 'תשלום')
@@ -249,19 +249,19 @@ export async function notifyAbandonedIntents(supabase: SupabaseClient, campaignI
       if (r.success) { next.__notified = true; changed = true; sent++ }
     }
 
-    // Manager email alert — once per lead (independent of the SMS).
+    // Manager email alert - once per lead (independent of the SMS).
     if (!cd.__mgrEmailed && managerEmail) {
       const name = String(cd.__name || 'תורם/ת')
       const method = METHOD_LABEL[String(cd.__method || '')] || String(cd.__method || 'תשלום')
       const ok = await sendPlusEmail(
         managerEmail,
-        `ליד שלא הושלם — ${campaignTitle || 'קמפיין'}`,
+        `ליד שלא הושלם - ${campaignTitle || 'קמפיין'}`,
         managerAlertHtml({ name, method, amount: wantAmount, phone: it.phone, campaignTitle }),
       )
       if (ok) { next.__mgrEmailed = true; changed = true; sent++ }
     }
 
-    // Donor WhatsApp reminder — once per lead (approved template; {{1}}=campaign,
+    // Donor WhatsApp reminder - once per lead (approved template; {{1}}=campaign,
     // {{2}}=link back). No-op until WHATSAPP_ABANDON_TEMPLATE + WhatsApp are set.
     if (!cd.__wa && waTemplate && it.phone) {
       const link = it.group_slug

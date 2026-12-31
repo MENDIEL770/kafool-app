@@ -1,7 +1,7 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
-// First path segments that are app areas, not public campaign slugs — never treat
+// First path segments that are app areas, not public campaign slugs - never treat
 // a trailing /en|/he on these as a language link.
 const RESERVED_FIRST_SEG = new Set([
   'dashboard', 'campaigns', 'callers', 'war-room', 'reports', 'sms', 'donor-pool',
@@ -70,7 +70,7 @@ export async function proxy(request: NextRequest) {
   }
 
   // The super-admin area AND opening a new campaign page both require the
-  // super_admin role (the platform manager) — a regular account may manage only
+  // super_admin role (the platform manager) - a regular account may manage only
   // the pages opened for it, not create new ones. (Defense-in-depth alongside the
   // per-route/action role checks.) One profile lookup covers both gates.
   const needsSuperAdmin = path.startsWith('/super-admin') || path.startsWith('/campaigns/new')

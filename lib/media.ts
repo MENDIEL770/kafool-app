@@ -23,7 +23,7 @@ export function getYoutubeThumbnail(url: string): string | null {
 
 /**
  * Make a URL-safe slug from a title. Hebrew is stripped (URLs stay clean), so a
- * Hebrew-only title yields '' — callers should fall back to a random/id slug.
+ * Hebrew-only title yields '' - callers should fall back to a random/id slug.
  */
 export function toSlug(str: string): string {
   return (str || '')
@@ -34,7 +34,7 @@ export function toSlug(str: string): string {
     .replace(/^-+|-+$/g, '')
 }
 
-/** True when the string is a UUID — used to resolve /design/<id> vs /design/<slug>. */
+/** True when the string is a UUID - used to resolve /design/<id> vs /design/<slug>. */
 export function isUuid(s: string): boolean {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s)
 }

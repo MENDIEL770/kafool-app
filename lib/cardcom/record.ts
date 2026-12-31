@@ -5,7 +5,7 @@ import { attachCustomData, recomputeCampaignRaised } from '../donations'
 
 const httpsUrl = (u: unknown) => (typeof u === 'string' && u.startsWith('https://') ? u : null)
 
-/** Record a CardCom donation from its LowProfileId — the source of truth is
+/** Record a CardCom donation from its LowProfileId - the source of truth is
  *  GetLpResult (never the webhook/redirect payload). Idempotent on the CardCom
  *  transaction id. Called from both the webhook and the /thanks verify endpoint. */
 export async function recordCardcomDonation(
@@ -26,7 +26,7 @@ export async function recordCardcomDonation(
   if (r.ResponseCode !== 0) return `cardcom lp ${args.lowProfileId}: not approved (${r.Description || r.ResponseCode})`
 
   // What this payment is for was fixed by our server when the page was created and
-  // comes back signed by CardCom — never trust the campaign/months a caller sends.
+  // comes back signed by CardCom - never trust the campaign/months a caller sends.
   const [rvCampaign, groupSlug = '', monthsRaw = '0', anonRaw = '', chargeDate = '', amountRaw = ''] = String(r.ReturnValue || '').split('|')
   if (rvCampaign !== args.campaignId) return `cardcom lp ${args.lowProfileId}: belongs to another campaign`
   const months = Math.max(0, Math.round(Number(monthsRaw)) || 0)
@@ -44,7 +44,7 @@ export async function recordCardcomDonation(
   const { data: existing } = await supabase.from('donations').select('id, payment_status, receipt_url').eq('kesher_transaction_id', txn).maybeSingle()
   if (existing) {
     const e = existing as { id: string; payment_status?: string; receipt_url?: string | null }
-    // The receipt can be ready a moment after the charge — pick it up on the next call.
+    // The receipt can be ready a moment after the charge - pick it up on the next call.
     if (!e.receipt_url && receiptUrl) await supabase.from('donations').update({ receipt_url: receiptUrl }).eq('id', e.id)
     const st = e.payment_status
     return st === 'pending' || st === 'failed' ? `cardcom: ${txn} is ${st}` : `cardcom: duplicate ${txn}`
@@ -105,7 +105,7 @@ export async function recordCardcomDonation(
       if (future) hokData = { __starts_at: firstCharge }
       hokNote = `, standing order ${res.recurringId || '?'} opened, next charge ${firstCharge}`
     } else if (future) {
-      // No charge was scheduled and none was made — this must not count as a donation.
+      // No charge was scheduled and none was made - this must not count as a donation.
       await supabase.from('donations').update({ payment_status: 'failed', custom_data: { 'חיוב עתידי': 'הכרטיס אושר אך תזמון החיוב נכשל. יש לבדוק בקארדקום' } }).eq('id', donationId)
       return `cardcom ${txn}: SCHEDULING FAILED: ${res.error}`
     } else {
@@ -116,7 +116,7 @@ export async function recordCardcomDonation(
 
   await attachCustomData(supabase, { donationId, campaignId: args.campaignId, phone, amount: paid, donorEmail: email })
 
-  // attachCustomData replaces custom_data with the donor's form — add ours on top.
+  // attachCustomData replaces custom_data with the donor's form - add ours on top.
   const vector = String(r.ExternalPaymentVector || '').toLowerCase()
   const wallet = /apple|^11$/.test(vector) ? 'apple_pay' : /google|^15$/.test(vector) ? 'google_pay' : /bit|^(12|14|104)$/.test(vector) ? 'bit' : null
   const { data: now } = await supabase.from('donations').select('custom_data').eq('id', donationId).maybeSingle()

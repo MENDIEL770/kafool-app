@@ -91,11 +91,11 @@ export default function CardcomConnectCard({ campaignId, ref, onStatus }: { camp
         </div>
         <div className="space-y-1">
           <label className="text-sm font-medium text-gray-600">שם API (ApiName)</label>
-          <input type="password" value={apiName} onChange={e => setApiName(e.target.value)} dir="ltr" placeholder={hasApiName ? '•••••••• (שמור — הזן חדש כדי להחליף)' : 'ApiName'} className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-400" />
+          <input type="password" value={apiName} onChange={e => setApiName(e.target.value)} dir="ltr" placeholder={hasApiName ? '•••••••• (שמור - הזן חדש כדי להחליף)' : 'ApiName'} className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-400" />
         </div>
         <div className="space-y-1">
-          <label className="text-sm font-medium text-gray-600">סיסמת API (ApiPassword) — לבדיקה שהחיובים החודשיים עברו</label>
-          <input type="password" value={apiPassword} onChange={e => setApiPassword(e.target.value)} dir="ltr" placeholder={hasApiPassword ? '•••••••• (שמור — הזן חדש כדי להחליף)' : 'ApiPassword (אופציונלי)'} className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-400" />
+          <label className="text-sm font-medium text-gray-600">סיסמת API (ApiPassword) - לבדיקה שהחיובים החודשיים עברו</label>
+          <input type="password" value={apiPassword} onChange={e => setApiPassword(e.target.value)} dir="ltr" placeholder={hasApiPassword ? '•••••••• (שמור - הזן חדש כדי להחליף)' : 'ApiPassword (אופציונלי)'} className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-400" />
         </div>
       </div>
 

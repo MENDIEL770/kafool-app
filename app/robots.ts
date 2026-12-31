@@ -3,7 +3,7 @@ import type { MetadataRoute } from 'next'
 const BASE = (process.env.NEXT_PUBLIC_BASE_URL || 'https://www.kafool.com').replace(/\/$/, '')
 
 // Keep crawlers on the public, indexable pages (marketing + campaign pages) and
-// away from the app, the APIs, and per-donor / per-token pages — so Google's
+// away from the app, the APIs, and per-donor / per-token pages - so Google's
 // crawl budget isn't spent on slow or non-indexable URLs (and 5xx-prone ones).
 export default function robots(): MetadataRoute.Robots {
   return {

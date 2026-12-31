@@ -110,7 +110,7 @@ export default function CreateGroupModal({ isOpen, onClose, campaignId, primaryC
               {preLaunch ? (
                 <div className="bg-gray-50 rounded-2xl p-4">
                   <p className="text-sm text-gray-500 leading-relaxed">
-                    שמרו את ה-SMS ששלחנו — הקישור לשיתוף ולניהול הקבוצה יהיה פעיל ברגע שהקמפיין יעלה לאוויר.
+                    שמרו את ה-SMS ששלחנו - הקישור לשיתוף ולניהול הקבוצה יהיה פעיל ברגע שהקמפיין יעלה לאוויר.
                   </p>
                 </div>
               ) : (

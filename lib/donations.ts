@@ -8,7 +8,7 @@ import { getWhatsappSettings } from './whatsapp-settings'
 import { syncDonationToKafoolPlus } from './kafool-plus'
 
 // A campaign's raised_amount is always defined as the sum of its COMPLETED
-// donations — never an incremental add/subtract. This keeps the total drift-free
+// donations - never an incremental add/subtract. This keeps the total drift-free
 // and lets the thanks page and the webhook race without double-counting: whoever
 // runs last recomputes the same correct total. (Same definition the donors page
 // "תקן סכום" button uses.)
@@ -21,7 +21,7 @@ function sumCompleted(rows: DonationRow[]): number {
     .reduce((s, d) => s + (Number(d.amount) || 0), 0)
 }
 
-// Last 9 digits — so "050-353-5770", "0535035770" and "+972535035770" all match.
+// Last 9 digits - so "050-353-5770", "0535035770" and "+972535035770" all match.
 function normPhone(p: string | null | undefined): string {
   return (p || '').replace(/\D/g, '').slice(-9)
 }
@@ -60,7 +60,7 @@ export async function attachCustomData(
     if (match) {
       matchedCd = (match.custom_data as Record<string, unknown>) || null
       if (match.custom_data) {
-        // Drop reserved internal keys (__name / __method / __notified) — they're
+        // Drop reserved internal keys (__name / __method / __notified) - they're
         // for the abandoned-donation flow, not part of the donor's real data.
         const clean = Object.fromEntries(
           Object.entries(match.custom_data as Record<string, unknown>).filter(([k]) => !k.startsWith('__'))
@@ -86,7 +86,7 @@ export async function attachCustomData(
   try {
     const { data: c } = await supabase.from('campaigns').select('slug, settings, title, org_id').eq('id', args.campaignId).single()
     const campaignTitle = c?.title || ''
-    // WhatsApp sending is launched — all campaigns by default. Set
+    // WhatsApp sending is launched - all campaigns by default. Set
     // WHATSAPP_ENABLED_SLUGS (comma-separated slugs) only to RESTRICT it.
     const waSlugs = (process.env.WHATSAPP_ENABLED_SLUGS || '*').split(',').map(s => s.trim()).filter(Boolean)
     const waAllowed = waSlugs.includes('*') || waSlugs.includes((c as { slug?: string })?.slug || '')
@@ -95,13 +95,13 @@ export async function attachCustomData(
     const isProducts = cSettings.page_type === 'products'
 
     // WhatsApp thank-you via the official Meta template (only when a template is
-    // configured — i.e. the Meta provider path).
+    // configured - i.e. the Meta provider path).
     const waTemplate = process.env.WHATSAPP_THANKS_TEMPLATE
     if (waTemplate && args.phone) {
       await sendWhatsAppTemplate(args.phone, waTemplate, [campaignTitle, `₪${Math.round(args.amount)}`])
     }
 
-    // WhatsApp free-text notifications from Kafool's shared number — a thank-you
+    // WhatsApp free-text notifications from Kafool's shared number - a thank-you
     // to the donor and a heads-up to the group's manager (SMS fallback inside
     // sendWhatsAppOrSms). On for every org while the super-admin switch is on.
     if (waAllowed && c?.org_id && whatsappEnabled() && (await getWhatsappSettings(supabase)).featureEnabled) {
@@ -142,7 +142,7 @@ export async function attachCustomData(
       if (args.phone && !waTemplate) {
         await sendWhatsAppOrSms(supabase, { orgId: c.org_id, to: args.phone, message: msgs.donor.text, mediaUrl: msgs.donor.media_url })
         // A second, self-contained message the donor can forward to friends.
-        // WhatsApp only — an SMS copy of it wouldn't be forwarded.
+        // WhatsApp only - an SMS copy of it wouldn't be forwarded.
         await sendWhatsAppOrSms(supabase, { orgId: c.org_id, to: args.phone, message: msgs.share.text, mediaUrl: msgs.share.media_url, smsFallback: false })
       }
       // Ambassador (group manager) heads-up, with the group's progress toward its goal.
@@ -162,7 +162,7 @@ export async function attachCustomData(
       await sendYemotSms(process.env.YEMOT_API_KEY, args.phone, msg).catch(() => {})
     }
 
-    // Kaparot confirmation email — lists the redeemed souls + a Chabad-house block.
+    // Kaparot confirmation email - lists the redeemed souls + a Chabad-house block.
     if (isKaparot && args.donorEmail) {
       const { data: org } = c?.org_id
         ? await supabase.from('organizations').select('name, logo_url').eq('id', c.org_id).single()
@@ -177,7 +177,7 @@ export async function attachCustomData(
         souls, names, amount: args.amount,
         customBody: kEmail.body || null, imageUrl: kEmail.image_url || null,
       })
-      await sendHtmlEmail(args.donorEmail, kEmail.subject?.trim() || `אישור פדיון כפרות — ${(org as { name?: string })?.name || campaignTitle}`, html)
+      await sendHtmlEmail(args.donorEmail, kEmail.subject?.trim() || `אישור פדיון כפרות - ${(org as { name?: string })?.name || campaignTitle}`, html)
     }
     // Thank-you email. Send when: the intent carried a content override (per-form /
     // per-button content) → use it; else this button opted-in via its checkbox → use
@@ -200,7 +200,7 @@ export async function attachCustomData(
   }
 
   // Outgoing sync to Kafool+ (only for campaigns flagged for sync; no-op until
-  // KAFOOL_WEBHOOK_SECRET is set). Best-effort — never blocks the callback.
+  // KAFOOL_WEBHOOK_SECRET is set). Best-effort - never blocks the callback.
   await syncDonationToKafoolPlus(supabase, {
     donationId: args.donationId,
     campaignId: args.campaignId,
@@ -225,7 +225,7 @@ export async function notifyDonationFailedWhatsApp(
     const waSlugs = (process.env.WHATSAPP_ENABLED_SLUGS || '*').split(',').map(s => s.trim()).filter(Boolean)
     if (!(waSlugs.includes('*') || waSlugs.includes((c as { slug?: string }).slug || ''))) return
     if (!c.org_id || !whatsappEnabled() || !(await getWhatsappSettings(supabase)).featureEnabled) return
-    // The failure page can be reloaded — one notice per phone per 15 minutes.
+    // The failure page can be reloaded - one notice per phone per 15 minutes.
     const since = new Date(Date.now() - 15 * 60_000).toISOString()
     const { count } = await supabase.from('whatsapp_outbox').select('id', { count: 'exact', head: true })
       .eq('org_id', c.org_id).eq('to_phone', args.phone).gte('created_at', since)

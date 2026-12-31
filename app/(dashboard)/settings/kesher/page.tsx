@@ -15,8 +15,8 @@ const PAYMENT_METHODS = [
   { key: 'hok',         label: 'הוראת קבע',    required: false, hint: 'קישור לדף הוראת קבע' },
   { key: 'bit',         label: 'ביט',           required: false, hint: 'קישור לדף תשלום ביט' },
   { key: 'bank',        label: 'העברה בנקאית', required: false, hint: 'קישור לדף העברה בנקאית' },
-  { key: 'one_time_en', label: 'תרומה חד"פ — אנגלית', required: false, hint: 'דף תשלום באנגלית לחד"פ — מוצג כשהתורם עובר לאנגלית' },
-  { key: 'hok_en',      label: 'הוראת קבע — אנגלית',  required: false, hint: 'דף תשלום באנגלית להו"ק' },
+  { key: 'one_time_en', label: 'תרומה חד"פ - אנגלית', required: false, hint: 'דף תשלום באנגלית לחד"פ - מוצג כשהתורם עובר לאנגלית' },
+  { key: 'hok_en',      label: 'הוראת קבע - אנגלית',  required: false, hint: 'דף תשלום באנגלית להו"ק' },
 ] as const
 
 type PaymentKey = typeof PAYMENT_METHODS[number]['key']
@@ -144,7 +144,7 @@ export default function KesherSettingsPage() {
         )}
       </div>
 
-      {/* CardCom — server credentials (its own card, no payment-page URLs) */}
+      {/* CardCom - server credentials (its own card, no payment-page URLs) */}
       {provider === 'cardcom' && <CardcomConnectCard />}
 
       {/* Everything below is for the URL-based providers (Kesher / Nedarim) */}
@@ -215,7 +215,7 @@ export default function KesherSettingsPage() {
         {saveError && (
           <div className="text-sm text-red-600 bg-red-50 border border-red-100 rounded-xl px-4 py-2.5">
             השמירה נכשלה: {saveError}
-            {/column .* does not exist|schema cache/i.test(saveError) && ' — צריך להריץ את מיגרציית קישורי האנגלית ב-Supabase.'}
+            {/column .* does not exist|schema cache/i.test(saveError) && ' - צריך להריץ את מיגרציית קישורי האנגלית ב-Supabase.'}
           </div>
         )}
 

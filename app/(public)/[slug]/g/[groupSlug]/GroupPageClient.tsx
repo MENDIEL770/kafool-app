@@ -103,7 +103,7 @@ export default function GroupPageClient({ org, campaign, group, donations: initi
         </div>
       </header>
 
-      {/* ── Stats strip — above banner ── */}
+      {/* ── Stats strip - above banner ── */}
       <div className="bg-white border-b border-gray-200">
         <div className="max-w-5xl mx-auto px-4 py-4 space-y-3">
 

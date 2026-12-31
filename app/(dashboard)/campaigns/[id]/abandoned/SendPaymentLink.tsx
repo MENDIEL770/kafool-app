@@ -5,7 +5,7 @@ import { Send, MessageCircle, Smartphone, X, Check } from 'lucide-react'
 
 // A per-lead "send a payment link" control: pre-fills the amount the donor chose
 // (editable), builds a link to the campaign page that opens the donation modal at
-// that amount (the donor picks the method there — all configured methods show),
+// that amount (the donor picks the method there - all configured methods show),
 // and sends it via WhatsApp (opens wa.me) or SMS (Yemot).
 export default function SendPaymentLink({
   slug, campaignTitle, phone, defaultAmount, method,
@@ -111,7 +111,7 @@ export default function SendPaymentLink({
                 <Check className="w-3.5 h-3.5" /> נשלח!
               </p>
             )}
-            {result === 'err' && <p className="mt-2 text-xs text-red-500">השליחה נכשלה — נסה שוב.</p>}
+            {result === 'err' && <p className="mt-2 text-xs text-red-500">השליחה נכשלה - נסה שוב.</p>}
           </div>
         </>
       )}

@@ -23,7 +23,7 @@ interface Props {
   profile: Profile
   contextOrgName?: string | null   // org currently in scope (super admin may view another org)
   viewingOtherOrg?: boolean        // super admin "entered" a specific org
-  showWhatsapp?: boolean           // WhatsApp messages link — hidden while the super-admin switch is off
+  showWhatsapp?: boolean           // WhatsApp messages link - hidden while the super-admin switch is off
 }
 
 const DEFAULT_CAMPAIGN_KEY = 'kafool_default_campaign'

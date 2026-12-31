@@ -26,7 +26,7 @@ const PROFILE_LABEL: Record<string, string> = {
 // A normalized 9-digit phone → a sendable 0-prefixed display / wa.me link.
 const display = (p: string) => (p.length === 9 ? '0' + p : p)
 const waLink = (p: string) => `https://wa.me/972${p.replace(/\D/g, '').slice(-9)}`
-const ils = (v: number | null) => (v == null ? '—' : Math.round(v).toLocaleString('en-US') + ' ₪')
+const ils = (v: number | null) => (v == null ? '-' : Math.round(v).toLocaleString('en-US') + ' ₪')
 
 export default function LeadsClient({ initial }: { initial: Lead[] }) {
   const [q, setQ] = useState('')
@@ -62,7 +62,7 @@ export default function LeadsClient({ initial }: { initial: Lead[] }) {
             <div key={l.id} className="bg-white rounded-2xl border border-gray-200 p-4 sm:flex sm:items-center sm:gap-4">
               <div className="flex items-start gap-3 sm:gap-4 sm:flex-1 min-w-0">
                 <div className="flex-none w-14 h-14 rounded-full bg-blue-50 text-blue-700 flex flex-col items-center justify-center leading-none">
-                  <span className="text-xl font-semibold">{l.score ?? '—'}</span>
+                  <span className="text-xl font-semibold">{l.score ?? '-'}</span>
                   <span className="text-[10px] text-blue-400" dir="ltr">/100</span>
                 </div>
                 <div className="min-w-0 flex-1">
@@ -74,7 +74,7 @@ export default function LeadsClient({ initial }: { initial: Lead[] }) {
 
               <dl className="mt-3 sm:mt-0 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm sm:flex-1">
                 <dt className="text-gray-500">טווח</dt>
-                <dd className="text-gray-900 whitespace-nowrap">{ils(l.range_low)} – {ils(l.range_high)}</dd>
+                <dd className="text-gray-900 whitespace-nowrap">{ils(l.range_low)} - {ils(l.range_high)}</dd>
                 {l.goal != null && <><dt className="text-gray-500">יעד</dt><dd className="text-gray-900">{ils(l.goal)}</dd></>}
                 <dt className="text-gray-500">התקבל</dt>
                 <dd className="text-gray-900 flex flex-wrap items-center gap-x-2">

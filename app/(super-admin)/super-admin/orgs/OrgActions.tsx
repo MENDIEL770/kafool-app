@@ -50,7 +50,7 @@ export default function OrgActions({ orgId, orgName = '', status, slug, ownerEma
   async function enterOrg(target: string) {
     setMenuOpen(false)
     setLoading(true)
-    // Drop the saved "default campaign" — it belongs to the previous org and
+    // Drop the saved "default campaign" - it belongs to the previous org and
     // would otherwise make the sidebar jump into that org's campaign.
     try { localStorage.removeItem('kafool_default_campaign') } catch { /* ignore */ }
     await fetch('/api/super-admin/context', {
@@ -62,7 +62,7 @@ export default function OrgActions({ orgId, orgName = '', status, slug, ownerEma
 
   async function resetPassword() {
     setMenuOpen(false)
-    const email = (window.prompt('מייל הבעלים (נדרש רק אם עדיין אין חשבון לארגון — אחרת אפשר להשאיר ריק):') || '').trim()
+    const email = (window.prompt('מייל הבעלים (נדרש רק אם עדיין אין חשבון לארגון - אחרת אפשר להשאיר ריק):') || '').trim()
     const password = window.prompt('סיסמה לבעל הארגון (לפחות 6 תווים):')
     if (!password) return
     setLoading(true)
@@ -73,7 +73,7 @@ export default function OrgActions({ orgId, orgName = '', status, slug, ownerEma
     setLoading(false)
     if (res.ok) router.refresh()
     alert(res.ok
-      ? (data.created ? 'החשבון נוצר — אפשר להתחבר עם המייל והסיסמה.' : 'הסיסמה עודכנה — אפשר להתחבר.')
+      ? (data.created ? 'החשבון נוצר - אפשר להתחבר עם המייל והסיסמה.' : 'הסיסמה עודכנה - אפשר להתחבר.')
       : (data.error || 'הפעולה נכשלה'))
   }
 
@@ -89,7 +89,7 @@ export default function OrgActions({ orgId, orgName = '', status, slug, ownerEma
     setSending(false)
     if (data.url) {
       await navigator.clipboard.writeText(data.url)
-      alert('קישור הכניסה הועתק ללוח — שלח ללקוח')
+      alert('קישור הכניסה הועתק ללוח - שלח ללקוח')
     } else {
       alert(data.error || 'שגיאה')
     }
@@ -299,10 +299,10 @@ export default function OrgActions({ orgId, orgName = '', status, slug, ownerEma
               {/* Future paid add-ons */}
               <div className="rounded-xl border border-dashed border-gray-200 bg-gray-50/60 p-3.5">
                 <p className="text-xs font-bold text-gray-400 mb-1">תוספים בתשלום</p>
-                <p className="text-[11px] text-gray-400">פיצ׳רים מתקדמים (יתווספו בהמשך) ינוהלו מכאן — הפעלה/כיבוי וחיוב לכל מנהל.</p>
+                <p className="text-[11px] text-gray-400">פיצ׳רים מתקדמים (יתווספו בהמשך) ינוהלו מכאן - הפעלה/כיבוי וחיוב לכל מנהל.</p>
               </div>
 
-              {/* Archive — never a hard delete */}
+              {/* Archive - never a hard delete */}
               <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-3.5">
                 <p className="text-xs font-bold text-amber-700 mb-1">ארכיון</p>
                 <p className="text-[11px] text-gray-500 mb-2.5">

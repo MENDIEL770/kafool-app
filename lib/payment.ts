@@ -1,7 +1,7 @@
 // Per-campaign payment-connection override.
 //
 // Payment links (Kesher/Nedarim) live on the ORGANIZATION by default. A campaign
-// may optionally override them via `campaign.settings.payment` — e.g. a product
+// may optionally override them via `campaign.settings.payment` - e.g. a product
 // sales page that needs its own dedicated "payment" clearing page rather than the
 // org's "donation" one. Anything left empty inherits the org, and a campaign with
 // no `settings.payment` at all (every existing campaign) is completely unaffected.

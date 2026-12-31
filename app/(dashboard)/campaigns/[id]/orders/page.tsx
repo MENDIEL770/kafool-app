@@ -18,7 +18,7 @@ export default async function CampaignOrdersPage({ params }: { params: Promise<{
 
   // A kaparot page can funnel its donations into another campaign + group
   // (settings.kaparot.record_into). When it does, the actual donation rows live
-  // on that TARGET campaign inside the dedicated group — so read the redemptions
+  // on that TARGET campaign inside the dedicated group - so read the redemptions
   // back from there (by group), otherwise this campaign's own orders are empty.
   let readCampaignId = id as string
   let readGroupId: string | null = null
@@ -33,12 +33,12 @@ export default async function CampaignOrdersPage({ params }: { params: Promise<{
     }
   }
 
-  // Paid orders — recorded like donations, with the cart + shipping + buyer
+  // Paid orders - recorded like donations, with the cart + shipping + buyer
   // fields living in custom_data (attached from the checkout intent). receipt_url
   // is a dedicated column (added by migration); the receipt also lives in
   // kesher_raw.receiptLink, so fall back gracefully if the column isn't there yet.
   const base = 'id, amount, donor_name, donor_phone, donor_email, payment_status, created_at, custom_data, kesher_transaction_id, kesher_raw'
-  // Paged — PostgREST returns at most 1000 rows per request.
+  // Paged - PostgREST returns at most 1000 rows per request.
   async function loadAll(cols: string) {
     const rows: unknown[] = []
     for (let from = 0; ; from += 1000) {

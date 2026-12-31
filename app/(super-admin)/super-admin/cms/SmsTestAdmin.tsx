@@ -35,10 +35,10 @@ export default function SmsTestAdmin() {
   const diagnosis = (() => {
     if (!r || r.error) return null
     if (!r.hasApiKey) return { tone: 'bad', text: '❌ YEMOT_API_KEY לא מוגדר ב-Vercel.' }
-    if (r.yemot?.message?.includes('token')) return { tone: 'bad', text: '❌ מפתח ה-API לא תקף — צור מפתח חדש ב-Yemot ועדכן ב-Vercel.' }
-    if (!ok) return { tone: 'bad', text: `❌ Yemot דחה: ${r.yemot?.message || r.yemot?.error || 'שגיאה'} — ייתכן ששם השולח "${r.fromSent}" חסום/לא רשום במרשם.` }
-    if (!r.fromSent) return { tone: 'warn', text: '⚠️ נשלח בהצלחה אך בלי שם שולח — SMS_SENDER לא מוגדר ב-Vercel (לכן מגיע ממספר).' }
-    return { tone: 'good', text: `✅ נשלח בהצלחה עם השם "${r.fromSent}". אם ההודעה בכל זאת מגיעה ממספר — המפעיל חוסם את השם (מרשם מזהי שולח); צריך לרשום את "${r.fromSent}" מול Yemot.` }
+    if (r.yemot?.message?.includes('token')) return { tone: 'bad', text: '❌ מפתח ה-API לא תקף - צור מפתח חדש ב-Yemot ועדכן ב-Vercel.' }
+    if (!ok) return { tone: 'bad', text: `❌ Yemot דחה: ${r.yemot?.message || r.yemot?.error || 'שגיאה'} - ייתכן ששם השולח "${r.fromSent}" חסום/לא רשום במרשם.` }
+    if (!r.fromSent) return { tone: 'warn', text: '⚠️ נשלח בהצלחה אך בלי שם שולח - SMS_SENDER לא מוגדר ב-Vercel (לכן מגיע ממספר).' }
+    return { tone: 'good', text: `✅ נשלח בהצלחה עם השם "${r.fromSent}". אם ההודעה בכל זאת מגיעה ממספר - המפעיל חוסם את השם (מרשם מזהי שולח); צריך לרשום את "${r.fromSent}" מול Yemot.` }
   })()
 
   return (

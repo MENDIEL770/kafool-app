@@ -19,7 +19,7 @@ export async function createCampaign(formData: {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return { error: 'לא מחובר' }
 
-  // Scope to the org currently in context — for a super admin that's the org
+  // Scope to the org currently in context - for a super admin that's the org
   // they've "entered" (kf_org cookie), NOT their own profile.org_id. Using the
   // latter created campaigns under the wrong org (invisible in the entered org).
   const ctx = await getContext(supabase)
@@ -30,7 +30,7 @@ export async function createCampaign(formData: {
     return { error: 'רק מנהל המערכת יכול לפתוח דף חדש. פנה למנהל.' }
   }
   if (!ctx.orgId) {
-    return { error: 'לא נבחר ארגון — היכנס לארגון תחילה' }
+    return { error: 'לא נבחר ארגון - היכנס לארגון תחילה' }
   }
 
   // A super admin creates campaigns in an org that isn't their own, which the
@@ -57,7 +57,7 @@ export async function createCampaign(formData: {
         primary_color: formData.primary_color,
         secondary_color: '#1e40af',
         about_text: null,
-        // Kaparot (soul-redemption) page — seed sensible defaults; the editor comes in phase 2.
+        // Kaparot (soul-redemption) page - seed sensible defaults; the editor comes in phase 2.
         ...(formData.page_type === 'kaparot' ? { kaparot: { price_per_soul: 50, max_souls: 20 } } : {}),
       },
     })

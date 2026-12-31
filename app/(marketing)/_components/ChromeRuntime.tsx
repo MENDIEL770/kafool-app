@@ -142,7 +142,7 @@ export default function ChromeRuntime() {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ full_name: name, phone: phone || undefined, message: msg || 'פתיחת קמפיין מדף הבית', source: 'campaign-request' }),
         })
-      } catch { /* network hiccup — still thank the user */ }
+      } catch { /* network hiccup - still thank the user */ }
       setTimeout(() => md?.classList.add('done'), 400)
     }
     form?.addEventListener('submit', onSubmit)

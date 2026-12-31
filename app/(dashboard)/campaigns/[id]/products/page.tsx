@@ -151,7 +151,7 @@ export default function ProductsEditorPage() {
   return (
     <div className="max-w-3xl mx-auto space-y-6" dir="rtl">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">מוצרים ומכירה — {campaignName}</h1>
+        <h1 className="text-2xl font-bold text-gray-900">מוצרים ומכירה - {campaignName}</h1>
         <p className="text-sm text-gray-500 mt-1">המוצרים, המבצעים, עלות המשלוח והפרטים שייאספו מהקונה בקופה.</p>
       </div>
 
@@ -179,7 +179,7 @@ export default function ProductsEditorPage() {
                 <div className="flex-1 min-w-0 space-y-3">
                   <div className="space-y-1">
                     <Label className="text-xs">שם המוצר</Label>
-                    <Input value={p.name} onChange={e => upP(i, { name: e.target.value })} placeholder="לדוגמה — סט נרות" />
+                    <Input value={p.name} onChange={e => upP(i, { name: e.target.value })} placeholder="לדוגמה - סט נרות" />
                   </div>
                   <div className="space-y-1">
                     <Label className="text-xs">תיאור / הסבר על המוצר</Label>
@@ -245,7 +245,7 @@ export default function ProductsEditorPage() {
                         <button onClick={() => rmTier(i, ti)} aria-label="מחק מדרגה" className="kf-tap text-red-400 hover:text-red-600"><Trash2 className="w-3.5 h-3.5" /></button>
                       </div>
                     ))}
-                    {p.qty_tiers.length === 0 && <p className="text-[11px] text-gray-400">ללא — מחיר לפי כמות רגיל.</p>}
+                    {p.qty_tiers.length === 0 && <p className="text-[11px] text-gray-400">ללא - מחיר לפי כמות רגיל.</p>}
                   </div>
                 </div>
                 <button onClick={() => rmP(i)} title="מחק מוצר" className="kf-tap text-red-400 hover:text-red-600 pt-1"><Trash2 className="w-4 h-4" /></button>
@@ -270,7 +270,7 @@ export default function ProductsEditorPage() {
               <Input type="number" value={freeOver} onChange={e => setFreeOver(e.target.value)} dir="ltr" placeholder="ריק = תמיד בתשלום" />
             </div>
           </div>
-          <p className="text-[11px] text-gray-400 mt-2">משלוח קבוע לכל הזמנה. אם מוגדר סף חינם — הזמנות מעליו יקבלו משלוח חינם.</p>
+          <p className="text-[11px] text-gray-400 mt-2">משלוח קבוע לכל הזמנה. אם מוגדר סף חינם - הזמנות מעליו יקבלו משלוח חינם.</p>
           <div className="space-y-1 mt-4">
             <Label>טלפון ליצירת קשר בהזמנות</Label>
             <Input value={contactPhone} onChange={e => setContactPhone(e.target.value)} dir="ltr" placeholder="050-0000000" />

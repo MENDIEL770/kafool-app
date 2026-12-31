@@ -32,7 +32,7 @@ function renderHtml(tpl: EmailTemplate, campaignTitle: string): string {
 
 function esc(s: string): string { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string)) }
 
-/** Confirmation email for a Kaparot (soul-redemption) order — lists the redeemed
+/** Confirmation email for a Kaparot (soul-redemption) order - lists the redeemed
  *  souls, the total, a Chabad-house block and the shliach's custom text. */
 export function renderKaparotHtml(args: {
   orgName: string; logoUrl?: string | null; souls: number; names: string[]; amount: number
@@ -113,7 +113,7 @@ export async function sendThankYouEmail(
   const key = process.env.RESEND_API_KEY
   const from = process.env.EMAIL_FROM // e.g. "Kafool <noreply@kafool.com>"
   if (!key || !from) {
-    console.log('Email skipped — RESEND_API_KEY / EMAIL_FROM not set')
+    console.log('Email skipped - RESEND_API_KEY / EMAIL_FROM not set')
     return false
   }
   if (!to || !/.+@.+\..+/.test(to)) return false
@@ -125,7 +125,7 @@ export async function sendThankYouEmail(
       body: JSON.stringify({
         from,
         to,
-        subject: tpl.subject?.trim() || `תודה על תרומתך — ${campaignTitle}`,
+        subject: tpl.subject?.trim() || `תודה על תרומתך - ${campaignTitle}`,
         html: renderHtml(tpl, campaignTitle),
       }),
     })

@@ -39,7 +39,7 @@ export async function sendSms(options: SmsOptions): Promise<SmsResult> {
   }
 
   try {
-    // Using Inforu SMS API (common in Israel) — swap for any provider
+    // Using Inforu SMS API (common in Israel) - swap for any provider
     const response = await fetch('https://api.inforu.co.il/SendMessageXml.ashx', {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },

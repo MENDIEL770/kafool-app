@@ -30,11 +30,11 @@ export async function POST(req: NextRequest) {
   const payment = await createGrowPayment({
     ref: lead.id,
     sum: Number(lead.setup_fee),
-    description: `דמי הקמה — ${lead.org_name}`,
+    description: `דמי הקמה - ${lead.org_name}`,
     fullName: lead.contact_name || lead.org_name,
     phone: lead.phone || undefined,
     email: lead.email || undefined,
-    // public landing — the payer may be the client (via SMS), not a logged-in super-admin.
+    // public landing - the payer may be the client (via SMS), not a logged-in super-admin.
     // The real work (mark paid + convert) happens in the Grow server webhook.
     successUrl: `${baseUrl}/?paid=1`,
     cancelUrl: `${baseUrl}/?cancel=1`,

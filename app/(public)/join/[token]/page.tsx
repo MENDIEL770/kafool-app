@@ -26,7 +26,7 @@ export default async function JoinPage({ params }: { params: Promise<{ token: st
           <p className="text-gray-500 mt-4">הטופס כבר מולא 🎉 נחזור אליך להשלמת התהליך.</p>
         ) : (
           <>
-            <p className="text-sm text-gray-500 mb-6">מלא את הפרטים ובחר סיסמה — לאחר השלמת התשלום החשבון יופעל.</p>
+            <p className="text-sm text-gray-500 mb-6">מלא את הפרטים ובחר סיסמה - לאחר השלמת התשלום החשבון יופעל.</p>
             <IntakeForm
               token={token}
               initial={{

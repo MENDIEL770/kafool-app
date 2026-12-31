@@ -99,12 +99,12 @@
   html {
     @apply font-sans;
     overflow-x: clip;
-    /* iOS: don't inflate text in landscape — the user's own text size still applies */
+    /* iOS: don't inflate text in landscape - the user's own text size still applies */
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
   }
 
-  /* Touch: no grey flash and no 300ms double-tap-zoom wait on controls — the
+  /* Touch: no grey flash and no 300ms double-tap-zoom wait on controls - the
      press responds immediately (pinch-zoom stays available). */
   a, button, [role="button"], input, select, textarea, label, summary {
     -webkit-tap-highlight-color: transparent;
@@ -119,7 +119,7 @@
 
   /* Touch screens: a button / link whose only element child is an icon (icon
      buttons, and icon + text labels) gets an invisible tap area of at least
-     44×44 (same box as .tap-target) — the dashboard is full of 28–32px icon
+     44×44 (same box as .tap-target) - the dashboard is full of 28-32px icon
      buttons. Base layer: a positioning utility (absolute / fixed / sticky) on the
      element still wins, and the hit box then anchors to it all the same. */
   @media (pointer: coarse) {
@@ -143,7 +143,7 @@
   }
 }
 
-/* Reduced motion: no sliding / scaling / looping — content simply appears.
+/* Reduced motion: no sliding / scaling / looping - content simply appears.
    Spinners keep turning (small, non-vestibular, and they mean "still working"). */
 @media (prefers-reduced-motion: reduce) {
   *:not(.animate-spin), *::before, *::after {
@@ -157,7 +157,7 @@
 
 /* About text (public render `.kf-about` + its editor `.kf-rte`) always uses the
    page font. Content pasted from Word / Google Docs carries an inline
-   font-family that would otherwise override it — force every node to re-inherit.
+   font-family that would otherwise override it - force every node to re-inherit.
    The editor has no font-family picker, so no intentional choice is lost. */
 .kf-about, .kf-about *,
 .kf-rte, .kf-rte * {
@@ -294,7 +294,7 @@
   }
 }
 
-/* Password fields use a custom eye toggle — hide the browsers' own reveal /
+/* Password fields use a custom eye toggle - hide the browsers' own reveal /
    credential-autofill icons so there's no second control jumping to the edge. */
 input[type="password"]::-ms-reveal,
 input[type="password"]::-ms-clear {

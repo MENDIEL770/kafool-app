@@ -107,7 +107,7 @@ export default async function CallerDetailPage({ params }: { params: Promise<{ i
           {rank > 0 && <span className="text-sm text-gray-500">דירוג #{rank}</span>}
         </div>
         <div className="text-left">
-          <div className="text-xs text-gray-400 mb-1">יעד אישי — {goalPct}%</div>
+          <div className="text-xs text-gray-400 mb-1">יעד אישי - {goalPct}%</div>
           <div className="w-48 h-3 bg-gray-100 rounded-full">
             <div className="h-full bg-blue-500 rounded-full" style={{ width: `${goalPct}%` }} />
           </div>

@@ -65,7 +65,7 @@ export function buildKesherIframeUrl(options: KesherIframeOptions): string {
   if (options.successUrl) params.set('successurl', options.successUrl)
   if (options.failedUrl) params.set('failedurl', options.failedUrl)
 
-  // Encode campaign metadata — comes back as "adddata" in webhook and successUrl
+  // Encode campaign metadata - comes back as "adddata" in webhook and successUrl
   const addActionData = encodeAddActionData({
     campaignId: options.campaignId,
     groupSlug: options.groupSlug,

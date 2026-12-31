@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { Phone, MessageCircle, Mail, Package, Search, Download, Truck, CheckCircle2, Clock, FileText, Plus, X, Minus } from 'lucide-react'
 
-// ── Catalog types (from campaign.settings) — for the manual-order form ──
+// ── Catalog types (from campaign.settings) - for the manual-order form ──
 interface QtyTier { qty: number; price: number }
 interface Product { name: string; price: number; sale_price?: number | null; qty_tiers?: QtyTier[] }
 interface Shipping { cost?: number; free_over?: number | null }
@@ -17,7 +17,7 @@ const DEFAULT_FIELDS: CheckoutField[] = [
   { key: 'street', label: 'רחוב', enabled: true },
   { key: 'house_number', label: 'מספר בית', enabled: true },
 ]
-// Greedy bundle pricing — mirrors the server + public checkout.
+// Greedy bundle pricing - mirrors the server + public checkout.
 function lineTotal(p: Product, q: number): number {
   const unit = p.sale_price != null && p.sale_price > 0 ? p.sale_price : p.price
   const tiers = [...(p.qty_tiers || [])].filter(t => t.qty > 1 && t.price > 0).sort((a, b) => b.qty - a.qty)
@@ -188,18 +188,18 @@ const METHOD_LABELS: Record<string, string> = {
   bit: 'ביט', hok: 'הוראת קבע', bank: 'העברה בנקאית', transfer: 'העברה בנקאית',
   cash: 'מזומן', stripe: 'כרטיס אשראי (חו״ל)', other: 'אחר',
 }
-// How the buyer paid — recorded on the order as 'אמצעי תשלום' (or inferred).
+// How the buyer paid - recorded on the order as 'אמצעי תשלום' (or inferred).
 function payMethodOf(o: Order): string {
   const cd = o.custom_data || {}
   if (cd['אמצעי תשלום']) return String(cd['אמצעי תשלום'])
   if (cd['Payment method']) return String(cd['Payment method'])
   const pm = cd.payment_method ? String(cd.payment_method) : ''
   if (pm) return METHOD_LABELS[pm] || pm
-  return o.kesher_transaction_id ? 'סליקה' : '—'
+  return o.kesher_transaction_id ? 'סליקה' : '-'
 }
 const payStatusOf = (o: Order) => o.payment_status === 'completed' ? { label: 'שולם', cls: 'bg-emerald-50 text-emerald-700' } : { label: 'ממתין', cls: 'bg-amber-50 text-amber-700' }
 
-// The payment receipt/invoice — dedicated column, or Kesher's ezcount link that
+// The payment receipt/invoice - dedicated column, or Kesher's ezcount link that
 // already sits in kesher_raw on older orders (various casings).
 function receiptOf(o: Order): string | null {
   if (o.receipt_url) return o.receipt_url
@@ -211,7 +211,7 @@ function receiptOf(o: Order): string | null {
   return null
 }
 
-// custom_data keys that are internal / shown specially — everything else is a
+// custom_data keys that are internal / shown specially - everything else is a
 // buyer-entered checkout field (address etc.) and is listed as label:value.
 const HIDDEN = new Set([
   'stripe_currency', 'stripe_amount', 'payment_method', 'anonymous', 'fulfillment_status', 'fulfillment_note',
@@ -344,7 +344,7 @@ export default function OrdersClient({ campaign, orders: initial }: { campaign: 
               <div className="flex items-start justify-between gap-3 flex-wrap">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-gray-900">{o.donor_name || '—'}</span>
+                    <span className="font-bold text-gray-900">{o.donor_name || '-'}</span>
                     <span className={`shrink-0 whitespace-nowrap inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full ${meta.cls}`}><StatusIcon className="w-3 h-3" /> {meta.label}</span>
                   </div>
                   <div className="text-xs text-gray-400 mt-0.5">{fmtDate(o.created_at)}</div>
@@ -389,7 +389,7 @@ export default function OrdersClient({ campaign, orders: initial }: { campaign: 
                 )}
               </div>
 
-              {/* קבלה — צפייה, הורדה ושליחה ללקוח ישירות מהמערכת */}
+              {/* קבלה - צפייה, הורדה ושליחה ללקוח ישירות מהמערכת */}
               {receipt && (
                 <div className="flex items-center gap-2 flex-wrap rounded-xl bg-blue-50/50 border border-blue-100 px-3 py-2">
                   <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-700"><FileText className="w-4 h-4" /> קבלה</span>
@@ -405,7 +405,7 @@ export default function OrdersClient({ campaign, orders: initial }: { campaign: 
                       className="inline-flex items-center gap-1 text-sm text-gray-600 bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 hover:bg-gray-50 disabled:opacity-60"
                     >
                       <Mail className="w-3.5 h-3.5" />
-                      {rcSend[o.id] === 'sending' ? 'שולח…' : rcSend[o.id] === 'sent' ? 'נשלח ✓' : rcSend[o.id] === 'err' ? 'שגיאה — נסה שוב' : 'שלח במייל'}
+                      {rcSend[o.id] === 'sending' ? 'שולח…' : rcSend[o.id] === 'sent' ? 'נשלח ✓' : rcSend[o.id] === 'err' ? 'שגיאה - נסה שוב' : 'שלח במייל'}
                     </button>
                   )}
                 </div>

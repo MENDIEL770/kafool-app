@@ -82,12 +82,12 @@ export default function NewCampaignPage() {
               <button type="button" onClick={() => setPageType('donation')}
                 className={`text-right rounded-xl border-2 p-4 transition-all ${pageType === 'donation' ? 'border-blue-500 bg-blue-50/50' : 'border-gray-200 hover:border-gray-300'}`}>
                 <div className="text-sm font-bold text-gray-900">דף קמפיין רגיל</div>
-                <div className="text-xs text-gray-500 mt-1">גיוס תרומות — יעד, פס התקדמות, פיד תורמים.</div>
+                <div className="text-xs text-gray-500 mt-1">גיוס תרומות - יעד, פס התקדמות, פיד תורמים.</div>
               </button>
               <button type="button" onClick={() => setPageType('products')}
                 className={`text-right rounded-xl border-2 p-4 transition-all ${isProducts ? 'border-blue-500 bg-blue-50/50' : 'border-gray-200 hover:border-gray-300'}`}>
                 <div className="text-sm font-bold text-gray-900">דף מכירת מוצרים</div>
-                <div className="text-xs text-gray-500 mt-1">מכירה — מוצרים, כמות, משלוח וסכום לתשלום. בלי יעד ובלי שמות קונים.</div>
+                <div className="text-xs text-gray-500 mt-1">מכירה - מוצרים, כמות, משלוח וסכום לתשלום. בלי יעד ובלי שמות קונים.</div>
               </button>
               <button type="button" onClick={() => setPageType('kaparot')}
                 className={`text-right rounded-xl border-2 p-4 transition-all ${isKaparot ? 'border-blue-500 bg-blue-50/50' : 'border-gray-200 hover:border-gray-300'}`}>

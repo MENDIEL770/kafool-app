@@ -16,10 +16,10 @@ import { webhookAuthorized } from '@/lib/webhook-auth'
  * commitment (Amount × Tashloumim), matching how the Kesher flow records it.
  *
  * NOTE: the donor-facing Nedarim iframe payment flow is a separate piece and is
- * not wired into the donation page yet — this endpoint only records the result.
+ * not wired into the donation page yet - this endpoint only records the result.
  */
 
-// flexible getter — Nedarim casing varies between integrations
+// flexible getter - Nedarim casing varies between integrations
 function pick(body: Record<string, unknown>, ...keys: string[]): string {
   for (const k of keys) {
     const v = body[k] ?? body[k.toLowerCase()] ?? body[k.toUpperCase()]
@@ -37,7 +37,7 @@ async function handle(body: Record<string, unknown>, ip: string): Promise<string
   const confirmation  = pick(body, 'Confirmation', 'ConfirmationNumber', 'Asmachta')
   // a transaction with a confirmation/approval number is an approved payment
   if (!transactionId || !confirmation) {
-    console.log('Nedarim webhook: no confirmed transaction — ignoring')
+    console.log('Nedarim webhook: no confirmed transaction - ignoring')
     return `ignored: no confirmed transaction (TransactionId=${transactionId || '∅'}, Confirmation=${confirmation || '∅'})`
   }
 
@@ -51,7 +51,7 @@ async function handle(body: Record<string, unknown>, ip: string): Promise<string
   if (!campaignId) {
     const mosad = pick(body, 'MosadNumber', 'Mosad', 'MosadId')
     if (!mosad) {
-      console.warn('Nedarim webhook: no Param1 and no MosadNumber — ignoring')
+      console.warn('Nedarim webhook: no Param1 and no MosadNumber - ignoring')
       return 'ignored: no Param1 and no MosadNumber'
     }
     const { data: org } = await supabase
@@ -68,10 +68,10 @@ async function handle(body: Record<string, unknown>, ip: string): Promise<string
     const camps = [...(own ?? []), ...(ofOrg ?? [])]
     if (camps.length === 0) {
       console.warn('Nedarim webhook: no active campaign for mosad', mosad)
-      return `ignored: no active campaign for mosad ${mosad} — set "מספר מוסד" in payment settings`
+      return `ignored: no active campaign for mosad ${mosad} - set "מספר מוסד" in payment settings`
     }
     // A mosad is shared across many Nedarim categories ("Groupe"). Record ONLY
-    // donations whose category matches a campaign — by the campaign's configured
+    // donations whose category matches a campaign - by the campaign's configured
     // nedarim_category, else its title. No fallback: an unmatched category (a
     // different campaign on the same mosad) is intentionally ignored.
     const groupe = pick(body, 'Groupe', 'Group')
@@ -82,7 +82,7 @@ async function handle(body: Record<string, unknown>, ip: string): Promise<string
       return norm(cat) === g
     }) : null
     if (!match) {
-      console.warn('Nedarim webhook: category not for this org —', groupe)
+      console.warn('Nedarim webhook: category not for this org -', groupe)
       return `ignored: Nedarim category "${groupe}" does not match any campaign on mosad ${mosad}`
     }
     campaignId = match.id
@@ -130,7 +130,7 @@ async function handle(body: Record<string, unknown>, ip: string): Promise<string
     }
   }
 
-  // optional group attribution — the iframe passes the group slug in Param2
+  // optional group attribution - the iframe passes the group slug in Param2
   const groupSlug = pick(body, 'Param2', 'param2')
   let groupId: string | null = null
   if (groupSlug) {
@@ -174,7 +174,7 @@ async function handle(body: Record<string, unknown>, ip: string): Promise<string
 
 export async function POST(req: NextRequest) {
   if (!webhookAuthorized(req)) {
-    console.warn('Nedarim webhook: rejected — bad/missing secret')
+    console.warn('Nedarim webhook: rejected - bad/missing secret')
     return NextResponse.json({ ok: true })
   }
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
@@ -195,7 +195,7 @@ export async function POST(req: NextRequest) {
   }
 
   // Capture every incoming call (even ones we end up ignoring) so we can see
-  // exactly what Nedarim sends. Best-effort — never blocks the response.
+  // exactly what Nedarim sends. Best-effort - never blocks the response.
   let logId: string | null = null
   try {
     const supabase = await createServiceClient()

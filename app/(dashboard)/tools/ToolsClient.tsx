@@ -10,7 +10,7 @@ import {
 const field = 'w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-400'
 
 /* ─────────────────────────── QR tool ─────────────────────────── */
-// qr-code-styling is a browser-only lib (touches document) — loaded dynamically.
+// qr-code-styling is a browser-only lib (touches document) - loaded dynamically.
 type DotType = 'square' | 'rounded' | 'dots' | 'extra-rounded'
 const DOT_STYLES: { key: DotType; label: string }[] = [
   { key: 'square', label: 'מרובע' },
@@ -220,7 +220,7 @@ function ToolCard({ icon: Icon, title, desc, open, onToggle, children }: {
   )
 }
 
-// Teaser card for tools that aren't built yet — gives the toolbox a visible roadmap.
+// Teaser card for tools that aren't built yet - gives the toolbox a visible roadmap.
 function SoonCard({ icon: Icon, title, desc }: { icon: LucideIcon; title: string; desc: string }) {
   return (
     <div className="bg-white/60 rounded-2xl border border-dashed border-gray-200 p-4 md:p-5 flex items-center gap-4">
@@ -260,19 +260,19 @@ export default function ToolsClient({ initialLinks, baseUrl, isSuperAdmin = fals
           <ShortenerBody initialLinks={initialLinks} baseUrl={baseUrl} />
         </ToolCard>
 
-        <ToolCard icon={QrCode} title="מחולל ברקוד (QR)" desc="הדביקו קישור, עצבו, והורידו כתמונה — כולל רקע שקוף." open={!!open.qr} onToggle={() => toggle('qr')}>
+        <ToolCard icon={QrCode} title="מחולל ברקוד (QR)" desc="הדביקו קישור, עצבו, והורידו כתמונה - כולל רקע שקוף." open={!!open.qr} onToggle={() => toggle('qr')}>
           <QrBody />
         </ToolCard>
       </div>
 
-      {/* roadmap — shown only to the super-admin until these tools launch */}
+      {/* roadmap - shown only to the super-admin until these tools launch */}
       {isSuperAdmin && (
       <div className="space-y-3">
         <h2 className="text-xs font-bold text-gray-400 uppercase tracking-wide px-1 flex items-center gap-2">
-          בפיתוח — בקרוב בארגז הכלים
+          בפיתוח - בקרוב בארגז הכלים
           <span className="text-[10px] font-bold text-amber-600 bg-amber-50 rounded-full px-2 py-0.5 normal-case">גלוי למנהל בלבד</span>
         </h2>
-        <SoonCard icon={MessageCircle} title="בונה הודעת תפוצה" desc="הודעת WhatsApp/SMS מוכנה עם הקישור והטקסט — להעתקה ושליחה בקליק." />
+        <SoonCard icon={MessageCircle} title="בונה הודעת תפוצה" desc="הודעת WhatsApp/SMS מוכנה עם הקישור והטקסט - להעתקה ושליחה בקליק." />
         <SoonCard icon={ImageIcon} title="מחולל תמונת שיתוף" desc="תמונה מעוצבת לרשתות עם שם הקמפיין, היעד וההתקדמות." />
         <SoonCard icon={Calculator} title="מחשבון יעד וקצב גיוס" desc="כמה תורמים/סכום ליום צריך כדי להגיע ליעד עד תאריך שנקבע." />
         <SoonCard icon={Sparkles} title="בנק נוסחים לבקשת תרומה" desc="נוסחי פנייה מוכנים (וואטסאפ, מייל, פוסט) שאפשר להתאים ולהעתיק." />

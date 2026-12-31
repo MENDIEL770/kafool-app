@@ -28,7 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: s.priority,
   }))
 
-  // Active campaign pages — the money pages Google should index.
+  // Active campaign pages - the money pages Google should index.
   try {
     const supabase = await createServiceClient()
     const { data } = await supabase

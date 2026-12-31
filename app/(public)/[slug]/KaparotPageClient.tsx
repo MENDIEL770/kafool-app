@@ -5,7 +5,7 @@ import DonationModal from './DonationModal'
 import WhatsAppFab from '@/components/WhatsAppFab'
 import { Banknote, RotateCw, HeartHandshake, Lock, ShieldCheck, ArrowLeft, ArrowRight, Check, Calendar, Coins, Users } from 'lucide-react'
 
-// ── Design tokens — modern & clean: white ground, one confident blue accent,
+// ── Design tokens - modern & clean: white ground, one confident blue accent,
 //    generous whitespace, flat surfaces. A guided step-by-step flow.
 const C = {
   bg: '#ffffff', soft: '#f4f6fb', ink: '#0f172a', text: '#334155', muted: '#64748b',
@@ -36,9 +36,9 @@ const DEFAULT_YECHI = 'יחי אדוננו מורנו ורבינו מלך המש
 const NUSACH = 'בְּנֵי אָדָם יוֹשְׁבֵי חשֶׁךְ וְצַלְמָוֶת אֲסִירֵי עֳנִי וּבַרְזֶל: יוֹצִיאֵם מֵחשֶׁךְ וְצַלְמָוֶת וּמוֹסְרוֹתֵיהֶם יְנַתֵּק: אֱוִילִים מִדֶּרֶךְ פִּשְׁעָם וּמֵעֲוֹנֹתֵיהֶם יִתְעַנּוּ: כָּל אֹכֶל תְּתַעֵב נַפְשָׁם וַיַּגִּיעוּ עַד שַׁעֲרֵי מָוֶת: וַיִּזְעֲקוּ אֶל אַ-דֹנָי בַּצַּר לָהֶם מִמְּצוּקוֹתֵיהֶם יוֹשִׁיעֵם: יִשְׁלַח דְּבָרוֹ וְיִרְפָּאֵם וִימַלֵּט מִשְּׁחִיתוֹתָם: יוֹדוּ לַ־דֹנָי חַסְדּוֹ וְנִפְלְאוֹתָיו לִבְנֵי אָדָם: אִם יֵשׁ עָלָיו מַלְאָךְ מֵלִיץ אֶחָד מִנִּי אָלֶף. לְהַגִּיד לְאָדָם יָשְׁרוֹ: יְחֻנֶּנּוּ וַיֹּאמֶר פְּדָעֵהוּ מֵרֶדֶת שַׁחַת מָצָאתִי כֹפֶר:'
 const DECLARATION = 'זֶה חֲלִיפָתִי. זֶה תְּמוּרָתִי. זֶה כַּפָּרָתִי. זֶה הַכֶּסֶף יֵלֵךְ לִצְדָקָה, וַאֲנִי אֵלֵךְ לְחַיִּים טוֹבִים אֲרוּכִים וּלְשָׁלוֹם'
 const HOWTO = [
-  { icon: Banknote, asset: 'cash.png', title: 'קחו כסף מזומן', text: 'הכינו סכום כסף מזומן בבית — כערך תרנגול לכל אחד מבני הבית.' },
+  { icon: Banknote, asset: 'cash.png', title: 'קחו כסף מזומן', text: 'הכינו סכום כסף מזומן בבית - כערך תרנגול לכל אחד מבני הבית.' },
   { icon: RotateCw, asset: 'rotate.png', title: 'עשו עליו את הכפרות', text: 'מסובבים את הכסף שלוש פעמים מעל הראש ואומרים את הנוסח (נלמד בשלב 3).' },
-  { icon: HeartHandshake, asset: 'charity.png', title: 'תורמים כנגדו כאן', text: 'מזינים באתר את הסכום כנגד המזומן — והוא נתרם לצדקה, במקום התרנגול.' },
+  { icon: HeartHandshake, asset: 'charity.png', title: 'תורמים כנגדו כאן', text: 'מזינים באתר את הסכום כנגד המזומן - והוא נתרם לצדקה, במקום התרנגול.' },
 ]
 
 // Decorative assets live in /public/kaparot. Each renders only once its file
@@ -53,10 +53,10 @@ function Asset({ src, alt = '', className, style, fallback = null, onOk }: { src
   return <img ref={ref} src={src} alt={alt} className={className} style={style} onError={() => setErr(true)} onLoad={onOk} />
 }
 
-// FAQ — the per-soul amount is the manager-defined price (settings.kaparot.price_per_soul).
+// FAQ - the per-soul amount is the manager-defined price (settings.kaparot.price_per_soul).
 const buildFaq = (pricePerSoul: number) => [
-  { icon: Calendar, q: 'מתי עורכים כפרות?', a: 'כפרות נערכות בעשרת ימי תשובה, ומנהג רבים לערוך אותן בערב יום הכיפורים — עת רצון מיוחדת.' },
-  { icon: Coins, q: 'כמה תורמים עבור כל נפש?', a: `נהוג לפדות את הכפרות בשווי של תרנגול. ${ils(pricePerSoul)} לנפש, וכל המוסיף — מוסיפים לו מן השמים.` },
+  { icon: Calendar, q: 'מתי עורכים כפרות?', a: 'כפרות נערכות בעשרת ימי תשובה, ומנהג רבים לערוך אותן בערב יום הכיפורים - עת רצון מיוחדת.' },
+  { icon: Coins, q: 'כמה תורמים עבור כל נפש?', a: `נהוג לפדות את הכפרות בשווי של תרנגול. ${ils(pricePerSoul)} לנפש, וכל המוסיף - מוסיפים לו מן השמים.` },
   { icon: Users, q: 'האם עורכים כפרות עבור כל בני המשפחה?', a: 'בהחלט. הורה יכול לערוך כפרות עבור ילדיו וכן עבור בני משפחה שאינם נוכחים, תוך אמירת הנוסח בלשון המתאימה.' },
 ]
 const STEP_LABELS = ['הסבר', 'שמות וסכום', 'נוסח הכפרות', 'תשלום']
@@ -86,7 +86,7 @@ export default function KaparotPageClient({ org, campaign, initialLang, donation
 
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1)
   const [souls, setSouls] = useState(1)
-  // Selected per-soul amount — defaults to the manager's default (price_per_soul).
+  // Selected per-soul amount - defaults to the manager's default (price_per_soul).
   const [pricePer, setPricePer] = useState(pricePerSoul)
   // Each soul is named as "<first name> בן/בת <mother's name>" (kaparot nusach).
   const [names, setNames] = useState<{ first: string; mother: string }[]>([{ first: '', mother: '' }])
@@ -157,12 +157,12 @@ export default function KaparotPageClient({ org, campaign, initialLang, donation
         <Asset src="/kaparot/pattern.png" alt="" className="absolute inset-0 w-full h-full object-cover opacity-30 pointer-events-none" />
         <Asset src="/kaparot/jerusalem.png" alt="" className="absolute bottom-0 inset-x-0 w-full object-contain opacity-70 pointer-events-none" style={{ maxHeight: '55%' }} />
         <div className="relative max-w-3xl mx-auto px-5 pt-4 pb-8">
-          {/* logo + yechi — centered on both mobile and desktop */}
+          {/* logo + yechi - centered on both mobile and desktop */}
           <div className="flex flex-col items-center text-center gap-1.5 mb-3">
             {logo ? <img src={logo} alt={org.name} className="h-10 md:h-12 w-auto object-contain" /> : <span className="kap-h text-lg" style={{ color: C.ink }}>{org.name}</span>}
             {yechi && <p className="text-[11px] md:text-xs font-semibold leading-tight max-w-[240px]" style={{ color: C.muted }}>{yechi}</p>}
           </div>
-          {/* designed banner (from Media) — or the built-in rooster + title */}
+          {/* designed banner (from Media) - or the built-in rooster + title */}
           <div className="text-center">
             {hasBanner ? (
               <div className="overflow-hidden rounded-3xl border border-white/60 shadow-[0_24px_60px_-30px_rgba(15,23,42,.4)]">
@@ -211,7 +211,7 @@ export default function KaparotPageClient({ org, campaign, initialLang, donation
           </div>
         </div>
 
-        {/* ── STEP 1 — explanation ── */}
+        {/* ── STEP 1 - explanation ── */}
         {step === 1 && (
           <div className="kap-step">
             <div className="rounded-3xl p-6 md:p-8" style={cardStyle}>
@@ -245,12 +245,12 @@ export default function KaparotPageClient({ org, campaign, initialLang, donation
           </div>
         )}
 
-        {/* ── STEP 2 — souls, names, amount ── */}
+        {/* ── STEP 2 - souls, names, amount ── */}
         {step === 2 && (
           <div className="kap-step">
             <div className="rounded-3xl p-5 md:p-7" style={cardStyle}>
               <h2 className="kap-h text-2xl mb-1" style={{ color: C.ink }}>עבור מי עורכים את הפדיון?</h2>
-              <p className="text-sm mb-5" style={{ color: C.muted }}>הזינו את מספר הנפשות והשמות — הסכום יחושב אוטומטית.</p>
+              <p className="text-sm mb-5" style={{ color: C.muted }}>הזינו את מספר הנפשות והשמות - הסכום יחושב אוטומטית.</p>
 
               <label className="text-xs font-semibold block mb-1.5" style={{ color: C.muted }}>כמה נפשות?</label>
               <div className="flex items-center gap-3 mb-1">
@@ -331,7 +331,7 @@ export default function KaparotPageClient({ org, campaign, initialLang, donation
           </div>
         )}
 
-        {/* ── STEP 3 — nusach + pay ── */}
+        {/* ── STEP 3 - nusach + pay ── */}
         {step === 3 && (
           <div className="kap-step space-y-4">
             {/* summary */}
@@ -353,7 +353,7 @@ export default function KaparotPageClient({ org, campaign, initialLang, donation
             </div>
 
             <button type="button" onClick={() => goStep(4)} className={primaryBtn} style={primaryBtnStyle}>
-              אמרתי את הנוסח — להשלמת הפדיון <ArrowLeft className="w-4 h-4" />
+              אמרתי את הנוסח - להשלמת הפדיון <ArrowLeft className="w-4 h-4" />
             </button>
             <button type="button" onClick={() => goStep(2)} className="mx-auto flex items-center gap-1.5 text-sm font-semibold" style={{ color: C.muted }}>
               <ArrowRight className="w-4 h-4" /> חזרה לשמות
@@ -361,7 +361,7 @@ export default function KaparotPageClient({ org, campaign, initialLang, donation
           </div>
         )}
 
-        {/* ── STEP 4 — payment ── */}
+        {/* ── STEP 4 - payment ── */}
         {step === 4 && (
           <div className="kap-step">
             <div className="rounded-3xl p-6 md:p-8 text-center" style={cardStyle}>

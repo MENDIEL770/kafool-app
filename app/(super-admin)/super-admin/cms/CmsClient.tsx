@@ -516,7 +516,7 @@ export default function CmsClient({ aboutContent, faqItems: initialFaq, contactS
                       )}
                       <p className="font-black text-gray-900 text-sm">{sub.full_name}</p>
                       {sub.subject && (
-                        <span className="text-gray-500 text-xs">— {sub.subject}</span>
+                        <span className="text-gray-500 text-xs">- {sub.subject}</span>
                       )}
                     </div>
                     <p className="text-gray-500 text-xs line-clamp-2">{sub.message}</p>

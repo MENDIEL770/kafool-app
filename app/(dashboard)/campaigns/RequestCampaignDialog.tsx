@@ -9,8 +9,8 @@ const ADMIN_WA = '972535035770'
 
 type CampaignType = 'donation' | 'kaparot' | 'products'
 const TYPES: { key: CampaignType; label: string; desc: string; Icon: typeof Heart }[] = [
-  { key: 'donation', label: 'קמפיין רגיל', desc: 'דף גיוס תרומות קלאסי — יעד, סכומים, קבוצות ומתרימים.', Icon: Heart },
-  { key: 'kaparot', label: 'דף כפרות', desc: 'פדיון כפרות אונליין — נפשות, שמות ונוסח הכפרות.', Icon: Feather },
+  { key: 'donation', label: 'קמפיין רגיל', desc: 'דף גיוס תרומות קלאסי - יעד, סכומים, קבוצות ומתרימים.', Icon: Heart },
+  { key: 'kaparot', label: 'דף כפרות', desc: 'פדיון כפרות אונליין - נפשות, שמות ונוסח הכפרות.', Icon: Feather },
   { key: 'products', label: 'דף מכירות', desc: 'מכירת כרטיסים / מוצרים עם עגלה וקופה.', Icon: ShoppingBag },
 ]
 
@@ -46,7 +46,7 @@ export default function RequestCampaignDialog({ onClose }: { onClose: () => void
           full_name: form.full_name.trim(),
           phone: form.phone.trim() || null,
           email: form.email.trim() || null,
-          subject: `בקשת דף גיוס חדש — ${typeLabel}`,
+          subject: `בקשת דף גיוס חדש - ${typeLabel}`,
           message: form.message.trim() || `בקשה לפתיחת דף גיוס מסוג "${typeLabel}".`,
           source: `campaign-request:${type}`,
         }),
@@ -67,7 +67,7 @@ export default function RequestCampaignDialog({ onClose }: { onClose: () => void
           <button onClick={onClose} className="w-8 h-8 rounded-full hover:bg-gray-100 flex items-center justify-center"><X className="w-4 h-4 text-gray-400" /></button>
         </div>
 
-        {/* Step 1 — choose type */}
+        {/* Step 1 - choose type */}
         {!type && (
           <div className="p-5 space-y-3">
             <p className="text-sm text-gray-500">איזה סוג דף תרצו לפתוח?</p>
@@ -85,7 +85,7 @@ export default function RequestCampaignDialog({ onClose }: { onClose: () => void
           </div>
         )}
 
-        {/* Step 2 — approval notice + contact */}
+        {/* Step 2 - approval notice + contact */}
         {type && !done && (
           <div className="p-5 space-y-4">
             <button onClick={() => setType(null)} className="kf-tap text-xs text-gray-400 hover:text-gray-600">← בחירת סוג אחר</button>

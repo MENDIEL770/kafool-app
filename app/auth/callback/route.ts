@@ -6,8 +6,8 @@ export const dynamic = 'force-dynamic'
 // OAuth (Google) callback. Supabase sends the user here with a `code`; we
 // exchange it for a session, then enforce "existing users only": the account is
 // let in only if an admin already provisioned it (its profile has an org) or it
-// is a super-admin. A brand-new Google account — for whom the DB trigger just
-// created an empty profile — is signed out, cleaned up, and sent back to /login
+// is a super-admin. A brand-new Google account - for whom the DB trigger just
+// created an empty profile - is signed out, cleaned up, and sent back to /login
 // with a friendly message, so Google sign-in can't become a self-serve door.
 export async function GET(req: NextRequest) {
   const url = new URL(req.url)
@@ -42,7 +42,7 @@ export async function GET(req: NextRequest) {
     const admin = await createServiceClient()
     await admin.auth.admin.deleteUser(data.user.id)
   } catch {
-    /* ignore — the user is already signed out and can't reach the app */
+    /* ignore - the user is already signed out and can't reach the app */
   }
   return back('no_account')
 }

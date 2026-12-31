@@ -30,7 +30,7 @@ export default function DonorPoolClient({ donors }: { donors: PoolDonor[] }) {
     <div className="max-w-5xl mx-auto space-y-6" dir="rtl">
       <div>
         <h1 className="text-2xl font-black text-gray-900 flex items-center gap-2"><Users className="w-6 h-6 text-blue-600" /> מאגר תורמים</h1>
-        <p className="text-sm text-gray-400 mt-0.5">כל מי שתרם אי-פעם, מכל הקמפיינים — כדי שתדע למי לפנות בקמפיין הבא.</p>
+        <p className="text-sm text-gray-400 mt-0.5">כל מי שתרם אי-פעם, מכל הקמפיינים - כדי שתדע למי לפנות בקמפיין הבא.</p>
       </div>
 
       <div className="grid grid-cols-3 gap-2 sm:gap-3">

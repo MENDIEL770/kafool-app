@@ -78,7 +78,7 @@ export default function AccessibilityWidget({ offsetBottom = '1rem' }: { offsetB
       `}</style>
 
       <div ref={panelRef} data-float style={{ position: 'fixed', left: '1rem', bottom: `var(--kafool-fab-bottom, ${offsetBottom})`, zIndex: 10000, width: '3rem', transition: 'bottom .2s' }} dir="rtl">
-        {/* Panel — absolute so it never widens the container and shifts the button */}
+        {/* Panel - absolute so it never widens the container and shifts the button */}
         {open && (
           <div
             className="absolute bottom-full left-0 mb-3 bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden"

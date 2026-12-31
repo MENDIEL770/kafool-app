@@ -283,7 +283,7 @@ export default function PortfolioAdminClient({ items, labels }: { items: Portfol
               className="text-sm text-gray-800 rounded-lg px-2 py-1.5 bg-white outline-none"
             >
               <option value="" disabled>החל תווית…</option>
-              <option value="__none">— הסר תווית —</option>
+              <option value="__none">- הסר תווית -</option>
               {labels.map(l => <option key={l.id} value={l.name}>{l.name}</option>)}
             </select>
             <button
@@ -339,7 +339,7 @@ export default function PortfolioAdminClient({ items, labels }: { items: Portfol
                     onChange={e => saveLabel(item.id, e.target.value)}
                     className="w-full border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400 transition bg-white"
                   >
-                    <option value="">— ללא תווית —</option>
+                    <option value="">- ללא תווית -</option>
                     {/* keep a legacy free-text label visible even if it's not in the list */}
                     {item.label && !labelNames.includes(item.label) && (
                       <option value={item.label}>{item.label}</option>

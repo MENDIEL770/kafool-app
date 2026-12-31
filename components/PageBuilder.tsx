@@ -128,7 +128,7 @@ function SortableBlockRow({ block, selected, onSelect, onToggle }: {
   )
 }
 
-/* ─── Block Preview — realistic renders ─── */
+/* ─── Block Preview - realistic renders ─── */
 function BlockPreview({ block, data, design, onEdit }: {
   block: Block; data: BlockData; design: DesignSettings; onEdit: () => void
 }) {
@@ -670,13 +670,13 @@ export default function PageBuilder({ campaigns = [] }: { campaigns?: BuilderCam
       <div className={`${pane === 'edit' ? 'flex' : 'hidden'} lg:flex flex-1 min-h-0 lg:flex-none w-full lg:w-[220px] lg:border-l border-gray-200 flex-col bg-white`}>
         <div className="px-4 py-3 border-b border-gray-100 space-y-2">
           <h2 className="text-sm font-bold text-gray-800">עורך התבנית</h2>
-          {/* Campaign picker — which campaign this config is saved to */}
+          {/* Campaign picker - which campaign this config is saved to */}
           <select
             value={campaignId}
             onChange={e => loadCampaign(e.target.value)}
             className="w-full border border-gray-200 rounded-lg px-2 py-1.5 text-xs outline-none focus:ring-2 focus:ring-blue-300 bg-white"
           >
-            <option value="">— בחרו קמפיין —</option>
+            <option value="">- בחרו קמפיין -</option>
             {campaigns.map(c => (
               <option key={c.id} value={c.id}>{c.title}</option>
             ))}
@@ -807,7 +807,7 @@ export default function PageBuilder({ campaigns = [] }: { campaigns?: BuilderCam
           <div className={`mx-auto space-y-2 ${viewMode === 'mobile' ? 'max-w-[375px]' : 'max-w-2xl'}`}>
             {activeBlocks.length === 0 ? (
               <div className="text-center py-20 text-gray-400">
-                <p className="text-sm">אין בלוקים פעילים — הפעל בלוקים מהרשימה</p>
+                <p className="text-sm">אין בלוקים פעילים - הפעל בלוקים מהרשימה</p>
               </div>
             ) : (
               activeBlocks.map(block => (

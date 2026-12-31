@@ -51,7 +51,7 @@ export default function SitePage({ current, eyebrow, title, accent, sub, heroExt
     <div className="kp" dir="rtl" id="top" style={{ position: 'relative' }}>
       <ServicesRuntime />
 
-      {/* Sits over the hero and scrolls away with it — not a floating header */}
+      {/* Sits over the hero and scrolls away with it - not a floating header */}
       <header className="sp-nav">
         <nav className="glass" aria-label="ניווט ראשי">
           <a href="/" aria-label="כפול, לדף הבית" className="sp-logo"><NavLogo /></a>

@@ -11,7 +11,7 @@ type Row = {
 }
 
 // Super-admin: recover הו"ק commitments that came through Kafool but were never
-// recorded (Kesher sent no callback — typically a future-dated first charge).
+// recorded (Kesher sent no callback - typically a future-dated first charge).
 export default function RecoverHoksAdmin() {
   const [rows, setRows] = useState<Row[] | null>(null)
   const [busy, setBusy] = useState(false)
@@ -53,7 +53,7 @@ export default function RecoverHoksAdmin() {
       const ok = (j.results || []).filter((x: any) => x.ok).length
       const fail = (j.results || []).filter((x: any) => !x.ok)
       setMsg(`נרשמו ${ok} הו"ק${fail.length ? ` · ${fail.length} נכשלו: ${fail.map((f: any) => `${f.phone} (${f.error})`).join(', ')}` : ''}`)
-      await scan() // refresh — recorded rows drop off the list
+      await scan() // refresh - recorded rows drop off the list
     } catch (e) { setMsg('הרישום נכשל: ' + String(e)) }
     setBusy(false)
   }
@@ -63,8 +63,8 @@ export default function RecoverHoksAdmin() {
       <div>
         <h2 className="text-base font-bold text-gray-900">שחזור הו"קים חסרים</h2>
         <p className="text-xs text-gray-400 mt-1">
-          הו"קים שנכנסו דרך כפול אך לא נרשמו (קשר לא שלח callback — לרוב חיוב ראשון עתידי).
-          אמת מול קשר, הזן מספר חודשים, וסמן לרישום. <b>שים לב:</b> ה-intent לא מאשר שהעסקה הושלמה — במיוחד שורות עם כמה ניסיונות.
+          הו"קים שנכנסו דרך כפול אך לא נרשמו (קשר לא שלח callback - לרוב חיוב ראשון עתידי).
+          אמת מול קשר, הזן מספר חודשים, וסמן לרישום. <b>שים לב:</b> ה-intent לא מאשר שהעסקה הושלמה - במיוחד שורות עם כמה ניסיונות.
         </p>
       </div>
 
@@ -98,7 +98,7 @@ export default function RecoverHoksAdmin() {
                       className="w-4 h-4 accent-blue-600" />
                   </td>
                   <td className="pl-2">
-                    <div className="font-semibold text-gray-800">{r.donor_name || '—'}</div>
+                    <div className="font-semibold text-gray-800">{r.donor_name || '-'}</div>
                     <div className="text-[11px] text-gray-400" dir="ltr">{r.phone}</div>
                   </td>
                   <td className="pl-2 text-gray-600 max-w-[9rem] truncate">{r.campaign_title}</td>
@@ -113,10 +113,10 @@ export default function RecoverHoksAdmin() {
                   </td>
                   <td className="pl-2">
                     <input value={r.obligation_ref} onChange={e => patch(i, { obligation_ref: e.target.value })} placeholder="001090" dir="ltr"
-                      title="מס' אסמכתא מאישור קשר — חשוב! מונע כפילות כשהחיוב הראשון יעבור"
+                      title="מס' אסמכתא מאישור קשר - חשוב! מונע כפילות כשהחיוב הראשון יעבור"
                       className="w-20 border border-gray-200 rounded-lg px-2 py-1 text-center outline-none focus:ring-2 focus:ring-blue-400" />
                   </td>
-                  <td className="pl-2 text-[11px] text-gray-400">{r.group_slug || '—'}</td>
+                  <td className="pl-2 text-[11px] text-gray-400">{r.group_slug || '-'}</td>
                   <td className="pl-2">
                     {r.attempts > 1
                       ? <span className="inline-flex items-center gap-1 text-amber-600 font-semibold"><AlertTriangle className="w-3.5 h-3.5" />{r.attempts}</span>

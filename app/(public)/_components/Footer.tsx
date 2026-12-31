@@ -36,7 +36,7 @@ export default function Footer() {
           <div className="col-span-2 md:col-span-3 lg:col-span-1 space-y-4">
             <KafoolFooterLogo />
             <p className="text-gray-400 text-sm leading-relaxed">
-              פלטפורמה לניהול קמפייני גיוס תרומות — עיצוב, תשלום וניהול במקום אחד.
+              פלטפורמה לניהול קמפייני גיוס תרומות - עיצוב, תשלום וניהול במקום אחד.
             </p>
             <Link
               href="/login"
@@ -75,7 +75,7 @@ export default function Footer() {
       {/* Bottom bar */}
       <div className="border-t border-gray-800">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-500">
-          <span>© {year} Kafool — כל הזכויות שמורות</span>
+          <span>© {year} Kafool - כל הזכויות שמורות</span>
           <nav aria-label="משפטי" className="flex flex-wrap gap-x-5">
             {LEGAL_LINKS.map(l => <Link key={l.href} href={l.href} className="inline-flex items-center min-h-9 text-gray-400 hover:text-white transition-colors">{l.label}</Link>)}
           </nav>

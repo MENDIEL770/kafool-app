@@ -54,7 +54,7 @@ export default function CampaignStatusToggle({
       {justChanged && !error && (
         <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600">
           <CheckCircle2 className="h-3.5 w-3.5" />
-          {isActive ? 'הקמפיין הופעל — דף הגיוס פתוח לתרומות' : 'הקמפיין נעצר'}
+          {isActive ? 'הקמפיין הופעל - דף הגיוס פתוח לתרומות' : 'הקמפיין נעצר'}
         </span>
       )}
       {error && <span className="text-xs text-red-500">{error}</span>}

@@ -1,10 +1,10 @@
-// Provider-agnostic WhatsApp sender — ONE platform number for every org.
+// Provider-agnostic WhatsApp sender - ONE platform number for every org.
 //
 // All donor / group-manager messages go out from Kafool's own number, set once
 // in the platform env (orgs no longer connect their own number):
-//   • green / ultramsg — QR providers: a number connected by scanning a QR,
+//   • green / ultramsg - QR providers: a number connected by scanning a QR,
 //     sends FREE TEXT. GreenAPI is the one in use.
-//   • meta — the official WhatsApp Business Cloud API: business-initiated
+//   • meta - the official WhatsApp Business Cloud API: business-initiated
 //     messages must use a pre-approved TEMPLATE.
 //
 // The active provider is chosen by WHATSAPP_PROVIDER, or auto-detected from
@@ -133,7 +133,7 @@ async function greenSend(r: Extract<Resolved, { provider: 'green' }>, method: st
 /**
  * Send a free-text WhatsApp message from the platform number. Works with the QR
  * providers (green / ultramsg). The official Meta API can't send arbitrary free
- * text outside a 24h window, so on `meta` this returns an error — use
+ * text outside a 24h window, so on `meta` this returns an error - use
  * sendWhatsAppTemplate there instead.
  */
 export async function sendWhatsAppText(to: string, message: string): Promise<WaResult> {
@@ -156,7 +156,7 @@ export async function sendWhatsAppText(to: string, message: string): Promise<WaR
     }
 
     // meta: no free-text outside a service window
-    return { success: false, error: 'meta provider is template-only — use sendWhatsAppTemplate' }
+    return { success: false, error: 'meta provider is template-only - use sendWhatsAppTemplate' }
   } catch (e) {
     console.error('sendWhatsAppText error:', e)
     return { success: false, error: String(e) }

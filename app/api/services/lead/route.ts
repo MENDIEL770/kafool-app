@@ -7,7 +7,7 @@ import { QS, type Answers } from '@/lib/services/readiness'
 import { buildReport } from '@/lib/services/report'
 
 // Leads from the campaign-readiness questionnaire (/services). The score/range
-// are ALWAYS recomputed here on the server — never trusted from the browser.
+// are ALWAYS recomputed here on the server - never trusted from the browser.
 // The report SMS carries a hard-to-guess link to /report/<token>.
 
 const NOTIFY_PHONE = process.env.LEADS_NOTIFY_PHONE || '0535035770'
@@ -19,7 +19,7 @@ const normalizePhone = (p: string) => (p || '').replace(/\D/g, '').slice(-9)
 const sendable = (norm: string) => (norm.length === 9 ? '0' + norm : norm)
 
 // Keep only answers for real questions, with an in-range integer index. This is
-// the server-side input validation — anything else is dropped.
+// the server-side input validation - anything else is dropped.
 function sanitizeAnswers(input: unknown): Answers {
   const out: Answers = {}
   if (!input || typeof input !== 'object') return out
@@ -92,10 +92,10 @@ export async function POST(request: Request) {
 
   const reportUrl = `${BASE}/report/${token}`
 
-  // Notify Mendi on every NEW lead (once — retries don't re-notify).
+  // Notify Mendi on every NEW lead (once - retries don't re-notify).
   if (isNew && process.env.YEMOT_API_KEY) {
     const adminSms = [
-      '🆕 ליד חדש — בדיקת מוכנות',
+      '🆕 ליד חדש - בדיקת מוכנות',
       `שם: ${name}`,
       `טלפון: ${phoneRaw}`,
       `מוסד: ${org}`,
@@ -109,7 +109,7 @@ export async function POST(request: Request) {
     } catch (e) { console.error('services/lead admin SMS threw:', e) }
   }
 
-  // Already sent on a previous attempt — treat as success, don't double-send.
+  // Already sent on a previous attempt - treat as success, don't double-send.
   if (alreadySent) return NextResponse.json({ ok: true, token })
 
   // Send the report link to the donor. Only on real success do we confirm.
@@ -120,7 +120,7 @@ export async function POST(request: Request) {
     `שלום${name ? ' ' + name.split(' ')[0] : ''}, הנה דוח המוכנות לקמפיין של ${org}:`,
     reportUrl,
     `ציון מוכנות: ${report.score}/100.`,
-    'כפול — שירות קמפיין מלא.',
+    'כפול - שירות קמפיין מלא.',
   ].join('\n')
   let sms
   try {

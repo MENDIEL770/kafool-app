@@ -44,7 +44,7 @@ function BannerList({ list, kind, busy, onDelete, onReplace, onAdd }: {
           <input type="file" accept="image/*" className="hidden" onChange={e => { const f = e.target.files?.[0]; if (f) onAdd(f); e.target.value = '' }} />
         </label>
       </div>
-      {list.length === 0 && <p className="text-[11px] text-gray-400">ריק — יוצגו הבאנרים של הקמפיין.</p>}
+      {list.length === 0 && <p className="text-[11px] text-gray-400">ריק - יוצגו הבאנרים של הקמפיין.</p>}
     </div>
   )
 }
@@ -168,8 +168,8 @@ export default function GroupCustomizePage() {
           <button onClick={() => router.push(`/campaigns/${campaignId}/groups`)} className="kf-tap text-xs text-gray-400 hover:text-gray-600 inline-flex items-center gap-1 mb-1">
             <ArrowRight className="w-3 h-3" /> חזרה לקבוצות
           </button>
-          <h1 className="text-xl font-bold text-gray-900">התאמה אישית — {groupName}</h1>
-          <p className="text-sm text-gray-500 mt-0.5">באנרים, כפתורים, אודות וצבע שיוצגו כשנכנסים לדף הקבוצה. מה שריק — יורש מהקמפיין.</p>
+          <h1 className="text-xl font-bold text-gray-900">התאמה אישית - {groupName}</h1>
+          <p className="text-sm text-gray-500 mt-0.5">באנרים, כפתורים, אודות וצבע שיוצגו כשנכנסים לדף הקבוצה. מה שריק - יורש מהקמפיין.</p>
         </div>
       </div>
 
@@ -196,7 +196,7 @@ export default function GroupCustomizePage() {
             onChange={patch => updatePlan(i, patch)} onUpload={file => uploadPlanImage(i, file)}
             onRemove={() => removePlan(i)} onMoveUp={() => movePlan(i, -1)} onMoveDown={() => movePlan(i, 1)} />
         ))}
-        {plans.length === 0 && <p className="text-[11px] text-gray-400">אין כפתורים — יוצגו כפתורי הקמפיין.</p>}
+        {plans.length === 0 && <p className="text-[11px] text-gray-400">אין כפתורים - יוצגו כפתורי הקמפיין.</p>}
       </div>
 
       <div className="bg-white rounded-2xl border border-gray-100 p-5 space-y-2">

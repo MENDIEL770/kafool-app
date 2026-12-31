@@ -54,7 +54,7 @@ interface Donation {
 
 const CUR_SYM: Record<string, string> = { usd: '$', eur: '€', gbp: '£' }
 
-// The payment receipt/invoice — dedicated column, or Kesher's ezcount link that
+// The payment receipt/invoice - dedicated column, or Kesher's ezcount link that
 // already sits in kesher_raw on older donations (various casings).
 function receiptOf(d: { receipt_url?: string | null; kesher_raw?: Record<string, unknown> | null }): string | null {
   if (d.receipt_url) return d.receipt_url
@@ -69,7 +69,7 @@ function waReceiptLink(phone: string, text: string) { const d = phone.replace(/\
 
 // Foreign (Stripe) donations store `amount` in ₪ (for campaign totals) but keep the
 // original currency + amount in custom_data. Show the manager the original figure
-// (e.g. $50) — matching the public page — with the ₪ equivalent kept as a small note.
+// (e.g. $50) - matching the public page - with the ₪ equivalent kept as a small note.
 function foreignOf(d: { custom_data?: Record<string, string> | null }): { sym: string; amount: number } | null {
   const cur = String(d.custom_data?.stripe_currency || 'ils').toLowerCase()
   const orig = Number(d.custom_data?.stripe_amount) || 0
@@ -215,7 +215,7 @@ export default function DonorsClient({ campaign, donations: initial, groups, pla
     }
   })
 
-  // Only completed donations count toward totals — pending/failed/refunded rows
+  // Only completed donations count toward totals - pending/failed/refunded rows
   // are shown in the list but never added to the money figures.
   const completedRows = donations.filter(d => d.payment_status === 'completed')
   const total = completedRows.reduce((s, d) => s + (d.amount || 0), 0)
@@ -245,7 +245,7 @@ export default function DonorsClient({ campaign, donations: initial, groups, pla
   }
   // A human-readable line describing the active amount filter (for the sheet subtitle).
   const amountFilterLabel = () => {
-    if (minA && maxA) return ` · סכום ₪${minA.toLocaleString()}–₪${maxA.toLocaleString()}`
+    if (minA && maxA) return ` · סכום ₪${minA.toLocaleString()}-₪${maxA.toLocaleString()}`
     if (minA) return ` · מעל ₪${minA.toLocaleString()}`
     if (maxA) return ` · עד ₪${maxA.toLocaleString()}`
     return ''
@@ -279,7 +279,7 @@ export default function DonorsClient({ campaign, donations: initial, groups, pla
     })
   }
 
-  // Fundraiser (group) rollup — total raised + donor count per group, honoring the
+  // Fundraiser (group) rollup - total raised + donor count per group, honoring the
   // same amount filter as a MINIMUM on each fundraiser's total.
   async function exportFundraisers(fname: string) {
     const { exportStyledXlsx } = await import('@/lib/xlsx-export')
@@ -287,7 +287,7 @@ export default function DonorsClient({ campaign, donations: initial, groups, pla
     for (const d of donations) {
       if (d.payment_status !== 'completed') continue
       const key = d.group_id || '__none__'
-      const name = d.group_id ? (groupName(d.group_id) || '—') : 'ללא קבוצה'
+      const name = d.group_id ? (groupName(d.group_id) || '-') : 'ללא קבוצה'
       const e = agg.get(key) || { name, count: 0, total: 0, hok: 0 }
       e.count++; e.total += (d.amount || 0); if (d.payment_type === 'hok') e.hok++
       agg.set(key, e)
@@ -384,7 +384,7 @@ export default function DonorsClient({ campaign, donations: initial, groups, pla
   // ── חישוב סכום אמיתי (לא צובר טעויות) ──
   // raised_amount = סכום כל התרומות שהושלמו. כך מחיקה/עריכה אף פעם לא יוצרות מינוס.
   // The total is recomputed on the server from ALL donation rows (paged), not
-  // from this list — which may hold only the first 1000 rows of a big campaign.
+  // from this list - which may hold only the first 1000 rows of a big campaign.
   // The server also refreshes the public page's cache. (Callers still pass the
   // local list and group ids; they are no longer needed.)
   async function syncTotals(...args: [Donation[], Iterable<string>]) {
@@ -396,7 +396,7 @@ export default function DonorsClient({ campaign, donations: initial, groups, pla
   async function deleteDonation(id: string, groupId: string | null) {
     if (!confirm('להעביר את התרומה לארכיון? היא תוסר מהרשימה ומהסכום, ולא תימחק.')) return
     // Archive, never delete: the row stays in the database with status 'archived'.
-    // .select() returns the rows actually changed — 0 rows means RLS blocked it.
+    // .select() returns the rows actually changed - 0 rows means RLS blocked it.
     const { data, error } = await supabase.from('donations').update({ payment_status: 'archived' }).eq('id', id).select('id')
     if (error) { alert('הפעולה נכשלה: ' + error.message); return }
     if (!data || data.length === 0) { alert('הפעולה לא בוצעה (אין הרשאה).'); return }
@@ -410,7 +410,7 @@ export default function DonorsClient({ campaign, donations: initial, groups, pla
   // mark it refunded so it drops out of the total.
   async function refundDonation(id: string, groupId: string | null, maxAmount: number) {
     const input = window.prompt(
-      `זיכוי (החזר כספי) לתורם דרך קשר.\nהכסף יוחזר לכרטיס.\n\nסכום ההחזר (₪) — ברירת מחדל: החזר מלא (₪${maxAmount}).\nלהחזר חלקי הזינו סכום קטן יותר:`,
+      `זיכוי (החזר כספי) לתורם דרך קשר.\nהכסף יוחזר לכרטיס.\n\nסכום ההחזר (₪) - ברירת מחדל: החזר מלא (₪${maxAmount}).\nלהחזר חלקי הזינו סכום קטן יותר:`,
       String(maxAmount)
     )
     if (input == null) return
@@ -485,7 +485,7 @@ export default function DonorsClient({ campaign, donations: initial, groups, pla
     const months = isHok ? (Number(addForm.installments) || 0) : 0
     const enteredTotal = isHok && months > 0 ? inputAmount * months : inputAmount
     // A donation entered in a foreign currency is stored in ₪ (for totals) with the
-    // original currency + amount kept in custom_data — exactly like Stripe donations.
+    // original currency + amount kept in custom_data - exactly like Stripe donations.
     const cur = (addForm.currency || 'ils').toLowerCase()
     let rate = 1
     if (cur !== 'ils') {
@@ -630,7 +630,7 @@ export default function DonorsClient({ campaign, donations: initial, groups, pla
             ייצוא תורמים
           </Button>
           {groups.length > 0 && (
-            <Button variant="outline" onClick={() => openExport('fundraisers')} title="ייצוא סיכום מגייסים (קבוצות) — מסונן לפי סכום" className="gap-2">
+            <Button variant="outline" onClick={() => openExport('fundraisers')} title="ייצוא סיכום מגייסים (קבוצות) - מסונן לפי סכום" className="gap-2">
               <Download className="w-4 h-4" />
               ייצוא מגייסים
             </Button>
@@ -745,11 +745,11 @@ export default function DonorsClient({ campaign, donations: initial, groups, pla
             {sourcesPresent.map(s => <option key={s} value={s}>{s}</option>)}
           </select>
         )}
-        {/* amount range — filters the list and both exports */}
+        {/* amount range - filters the list and both exports */}
         <div className="flex items-center gap-1 shrink-0 h-10 border border-gray-200 rounded-md px-2 bg-white">
           <span className="text-xs text-gray-400">₪</span>
           <input value={minAmount} onChange={e => setMinAmount(e.target.value.replace(/[^\d]/g, ''))} inputMode="numeric" placeholder="מ-" aria-label="סכום מ-" className="w-16 text-sm outline-none text-center" dir="ltr" />
-          <span className="text-gray-300">–</span>
+          <span className="text-gray-300">-</span>
           <input value={maxAmount} onChange={e => setMaxAmount(e.target.value.replace(/[^\d]/g, ''))} inputMode="numeric" placeholder="עד" aria-label="סכום עד" className="w-16 text-sm outline-none text-center" dir="ltr" />
           {(minAmount || maxAmount) && (
             <button onClick={() => { setMinAmount(''); setMaxAmount('') }} aria-label="נקה סינון סכום" className="kf-tap text-gray-400 hover:text-gray-600"><X className="w-3.5 h-3.5" /></button>
@@ -959,10 +959,10 @@ export default function DonorsClient({ campaign, donations: initial, groups, pla
                     <tbody className="divide-y divide-gray-50">
                       {importRows.slice(0, 50).map((r, i) => (
                         <tr key={i} className={r.valid ? '' : 'opacity-40'}>
-                          <td className="px-3 py-1.5">{r.donor_name || <span className="text-gray-300">—</span>}</td>
-                          <td className="px-3 py-1.5" dir="ltr">{r.donor_phone || '—'}</td>
-                          <td className="px-3 py-1.5" dir="ltr">{r.donor_email || '—'}</td>
-                          <td className="px-3 py-1.5 max-w-[120px] truncate">{r.dedication || '—'}</td>
+                          <td className="px-3 py-1.5">{r.donor_name || <span className="text-gray-300">-</span>}</td>
+                          <td className="px-3 py-1.5" dir="ltr">{r.donor_phone || '-'}</td>
+                          <td className="px-3 py-1.5" dir="ltr">{r.donor_email || '-'}</td>
+                          <td className="px-3 py-1.5 max-w-[120px] truncate">{r.dedication || '-'}</td>
                           <td className="px-3 py-1.5 font-bold">{r.valid ? `₪${r.amount.toLocaleString()}` : <span className="text-red-400">חסר</span>}</td>
                         </tr>
                       ))}
@@ -1245,7 +1245,7 @@ export default function DonorsClient({ campaign, donations: initial, groups, pla
                         {groupName(d.group_id) && (
                           <span className="block text-[11px] text-gray-400 font-normal mt-0.5">{groupName(d.group_id)}</span>
                         )}
-                        {/* hide the name publicly (shown as "אנונימי") — manager still sees it */}
+                        {/* hide the name publicly (shown as "אנונימי") - manager still sees it */}
                         <label className="flex items-center gap-1 text-[11px] text-gray-400 mt-1 cursor-pointer w-fit" title="הסתר את השם בדף הציבורי">
                           <input type="checkbox" checked={isAnon(d)} onChange={() => toggleAnonymous(d)} className="w-3 h-3 accent-blue-600" />
                           אנונימי (מוסתר בחוץ)
@@ -1264,7 +1264,7 @@ export default function DonorsClient({ campaign, donations: initial, groups, pla
                           </button>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-gray-500 text-xs" dir="ltr">{d.donor_phone || '—'}</td>
+                      <td className="px-4 py-3 text-gray-500 text-xs" dir="ltr">{d.donor_phone || '-'}</td>
                       <td className="px-4 py-3 font-bold text-gray-900">
                         {(() => {
                           const f = foreignOf(d)
@@ -1303,9 +1303,9 @@ export default function DonorsClient({ campaign, donations: initial, groups, pla
                       <td className="px-4 py-3">
                         {donationMethod(d)
                           ? <span className="text-xs px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 whitespace-nowrap">{donationMethod(d)}</span>
-                          : <span className="text-gray-300">—</span>}
+                          : <span className="text-gray-300">-</span>}
                       </td>
-                      <td className="px-4 py-3 text-gray-400 text-xs max-w-[120px] truncate">{d.dedication || '—'}</td>
+                      <td className="px-4 py-3 text-gray-400 text-xs max-w-[120px] truncate">{d.dedication || '-'}</td>
                       <td className="px-4 py-3">
                         {(() => { const s = donationSource(d, paymentProvider); return (
                           <span className={`text-xs px-2 py-0.5 rounded-full ${s.cls}`}>{s.label}</span>
@@ -1335,7 +1335,7 @@ export default function DonorsClient({ campaign, donations: initial, groups, pla
                             </>
                           ) : null })()}
                           {d.payment_status === 'completed' && d.kesher_transaction_id && (
-                            <button onClick={() => refundDonation(d.id, d.group_id, d.amount)} title="זיכוי / החזר לתורם (קשר) — מלא או חלקי" className="p-1.5 rounded hover:bg-orange-50 text-orange-400 transition-colors"><RotateCcw className="w-3.5 h-3.5" /></button>
+                            <button onClick={() => refundDonation(d.id, d.group_id, d.amount)} title="זיכוי / החזר לתורם (קשר) - מלא או חלקי" className="p-1.5 rounded hover:bg-orange-50 text-orange-400 transition-colors"><RotateCcw className="w-3.5 h-3.5" /></button>
                           )}
                           <button onClick={() => startEdit(d)} className="p-1.5 rounded hover:bg-blue-50 text-blue-400 transition-colors"><Pencil className="w-3.5 h-3.5" /></button>
                           <button onClick={() => deleteDonation(d.id, d.group_id)} aria-label="העבר לארכיון" title="העבר לארכיון" className="p-1.5 rounded hover:bg-amber-50 text-amber-500 transition-colors"><Archive className="w-3.5 h-3.5" /></button>

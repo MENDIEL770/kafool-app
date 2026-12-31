@@ -26,7 +26,7 @@ export default function Pain() {
         <div className="pain-copy">
           <span className="eyebrow">בלי כפול / עם כפול</span>
           <h2 className="h2" id="pain-t">כל כאבי הראש<br />של מנהל קמפיין.</h2>
-          <p className="pain-lead">אסטרטגיה, תוכן, עיצוב, אתר וסליקה — חמישה כאבי ראש שהופכים ל<span>פתרון אחד.</span></p>
+          <p className="pain-lead">אסטרטגיה, תוכן, עיצוב, אתר וסליקה - חמישה כאבי ראש שהופכים ל<span>פתרון אחד.</span></p>
           <div className="pain-count" aria-live="polite"><b className="tnum" id="pain-n">5</b><span id="pain-l">כאבי ראש פתוחים</span></div>
           <Cta className="pain-cta" data-modal>אני רוצה דף גיוס</Cta>
         </div>

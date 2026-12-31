@@ -175,7 +175,7 @@ export default function TeamPage() {
 
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="font-medium text-gray-900 text-sm">{m.full_name || '—'}</span>
+                  <span className="font-medium text-gray-900 text-sm">{m.full_name || '-'}</span>
                   {isMe && <span className="text-[10px] text-blue-500 bg-blue-50 px-1.5 py-0.5 rounded-full font-medium">אתה</span>}
                   {isInactive && <span className="text-[10px] text-gray-400 bg-gray-100 px-1.5 py-0.5 rounded-full font-medium">מושהה</span>}
                 </div>
@@ -189,7 +189,7 @@ export default function TeamPage() {
                 </div>
               </div>
 
-              {/* Actions — not for self */}
+              {/* Actions - not for self */}
               {!isMe && (
                 <div className="relative shrink-0">
                   <button

@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
   const { to } = await req.json()
   if (!to) return NextResponse.json({ error: 'חסר מספר טלפון' }, { status: 400 })
 
-  const r = await sendWhatsAppText(String(to), 'בדיקת חיבור וואטסאפ מכפול ✅\nאם קיבלת את ההודעה הזו — החיבור עובד!')
+  const r = await sendWhatsAppText(String(to), 'בדיקת חיבור וואטסאפ מכפול ✅\nאם קיבלת את ההודעה הזו - החיבור עובד!')
   if (!r.success) return NextResponse.json({ error: r.error || 'השליחה נכשלה' }, { status: 500 })
   return NextResponse.json({ ok: true, provider })
 }

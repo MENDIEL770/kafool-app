@@ -100,7 +100,7 @@ export async function sendYemotSms(
     // Normalize phone: remove spaces, dashes
     const normalizedPhone = phone.replace(/[\s\-]/g, '')
 
-    // Sender / caller ID (textual). Only sent when set — Yemot rejects an
+    // Sender / caller ID (textual). Only sent when set - Yemot rejects an
     // unapproved textual sender, so leaving it unset falls back to the account's
     // default sender. `fromOverride` lets callers (the test endpoint) force a
     // specific value, or '' to explicitly omit it regardless of env.

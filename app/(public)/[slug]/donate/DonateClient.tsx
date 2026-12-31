@@ -65,7 +65,7 @@ export default function DonateClient({
     if (form.dedication) params.set('comment', form.dedication)
     if (selectedGroupSlug) params.set('group', selectedGroupSlug)
 
-    // campaign ID — יחזור בwebhook כ-adddata
+    // campaign ID - יחזור בwebhook כ-adddata
     params.set('addactiondata', campaign.id)
 
     const origin = typeof window !== 'undefined' ? window.location.origin : ''
@@ -148,7 +148,7 @@ export default function DonateClient({
               className="w-full py-4 rounded-xl font-bold text-white text-lg disabled:opacity-40 transition-all"
               style={{ backgroundColor: primaryColor }}
             >
-              המשך — ₪{finalAmount ? finalAmount.toLocaleString() : '0'}
+              המשך - ₪{finalAmount ? finalAmount.toLocaleString() : '0'}
             </button>
           </div>
         )}
@@ -312,7 +312,7 @@ export default function DonateClient({
         {/* Security notice */}
         <div className="text-center text-xs text-gray-400 flex items-center justify-center gap-1">
           <span></span>
-          <span>תשלום מאובטח — פרטי הכרטיס מעובדים על ידי קשר בלבד</span>
+          <span>תשלום מאובטח - פרטי הכרטיס מעובדים על ידי קשר בלבד</span>
         </div>
       </div>
     </div>

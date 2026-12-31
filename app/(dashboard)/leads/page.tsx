@@ -412,10 +412,10 @@ export default function LeadsPage() {
                     <AssignCallerDropdown lead={lead} callers={callers} onAssigned={() => fetchLeads(orgId, campaignId)} />
                   </td>
                   <td data-label="הובטח" data-empty={!lead.amount_pledged || undefined} className="px-4 py-3">
-                    {lead.amount_pledged ? <span className="text-yellow-600 font-medium">₪{lead.amount_pledged.toLocaleString()}</span> : '—'}
+                    {lead.amount_pledged ? <span className="text-yellow-600 font-medium">₪{lead.amount_pledged.toLocaleString()}</span> : '-'}
                   </td>
                   <td data-label="חזרה" data-empty={!lead.callback_at || undefined} className="px-4 py-3 text-xs text-gray-400">
-                    {lead.callback_at ? new Date(lead.callback_at).toLocaleString('he-IL') : '—'}
+                    {lead.callback_at ? new Date(lead.callback_at).toLocaleString('he-IL') : '-'}
                   </td>
                   <td data-label="הערות" data-wide className="px-4 py-3 min-w-[160px]">
                     {editingNotes[lead.id] !== undefined ? (

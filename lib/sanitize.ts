@@ -1,6 +1,6 @@
 // Light HTML sanitizer for manager-authored rich text (about text).
 // The author is an authenticated manager editing their own campaign page, so
-// this is defense-in-depth — but the result renders on the PUBLIC donation page,
+// this is defense-in-depth - but the result renders on the PUBLIC donation page,
 // so we strip the common stored-XSS vectors before dangerouslySetInnerHTML.
 // (For a hardened guarantee, move this server-side onto a vetted library such
 //  as `sanitize-html`/DOMPurify; the regex below raises the bar without a dep.)
@@ -15,7 +15,7 @@ export function sanitizeHtml(html: string | null | undefined): string {
     .replace(/\son\w+\s*=\s*"[^"]*"/gi, '')
     .replace(/\son\w+\s*=\s*'[^']*'/gi, '')
     .replace(/\son\w+\s*=\s*[^\s>]+/gi, '')
-    // attributes that can execute or embed hostile content (keep `style` — it
+    // attributes that can execute or embed hostile content (keep `style` - it
     // carries legitimate rich-text formatting)
     .replace(/\s(?:srcdoc|formaction|xlink:href)\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
     // executable URL schemes (allow data:image so pasted inline images survive;

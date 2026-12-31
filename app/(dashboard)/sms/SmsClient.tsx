@@ -262,7 +262,7 @@ export default function SmsClient({ initialRules, initialLogs, campaigns, orgId 
                 />
                 <p className="text-xs text-gray-400">
                   {form.template.length}/160 תווים
-                  {form.template.length > 160 && ' — תישלח כ-2 SMS'}
+                  {form.template.length > 160 && ' - תישלח כ-2 SMS'}
                 </p>
               </div>
 
@@ -299,7 +299,7 @@ export default function SmsClient({ initialRules, initialLogs, campaigns, orgId 
               placeholder="0501234567, 0521234567 ..."
               className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500 resize-none"
             />
-            <p className="text-xs text-gray-400">הפרד בפסיק / רווח / שורה חדשה — אפשר להדביק כמה מספרים יחד.</p>
+            <p className="text-xs text-gray-400">הפרד בפסיק / רווח / שורה חדשה - אפשר להדביק כמה מספרים יחד.</p>
           </div>
           <div className="space-y-1">
             <label className="text-sm font-medium text-gray-700">הודעה</label>
@@ -330,7 +330,7 @@ export default function SmsClient({ initialRules, initialLogs, campaigns, orgId 
           {rules.length === 0 && (
             <div className="text-center py-8 text-gray-400">
               <div className="text-3xl mb-2"></div>
-              <p className="text-sm">אין חוקים עדיין — צור את הראשון</p>
+              <p className="text-sm">אין חוקים עדיין - צור את הראשון</p>
             </div>
           )}
           <div className="space-y-3">

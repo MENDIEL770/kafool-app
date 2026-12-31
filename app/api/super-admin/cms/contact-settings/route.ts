@@ -42,7 +42,7 @@ export async function PUT(req: NextRequest) {
     return NextResponse.json(data)
   }
 
-  // No existing row — insert
+  // No existing row - insert
   const { data, error: dbError } = await supabase
     .from('contact_settings')
     .insert({ phone: body.phone ?? '', email: body.email ?? '', hours: body.hours ?? '' })

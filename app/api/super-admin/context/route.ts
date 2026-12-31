@@ -4,7 +4,7 @@ import { ORG_COOKIE } from '@/lib/tenancy'
 
 /**
  * Set or clear the super-admin's current-org context (sticky cookie).
- * Body: { orgId?: string }  — empty/omitted clears it (back to global overview).
+ * Body: { orgId?: string }  - empty/omitted clears it (back to global overview).
  */
 export async function POST(req: NextRequest) {
   const supabase = await createClient()

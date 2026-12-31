@@ -4,7 +4,7 @@ import { recomputeCampaignRaised, attachCustomData } from '@/lib/donations'
 
 /**
  * Record a Nedarim Plus donation from the client right after the iframe reports
- * success. This is a reliable backstop to the server CallBack webhook — it works
+ * success. This is a reliable backstop to the server CallBack webhook - it works
  * even if the Mosad's CallBack isn't configured. Idempotent with the webhook:
  * both dedupe on kesher_transaction_id, so a donation is never counted twice.
  */

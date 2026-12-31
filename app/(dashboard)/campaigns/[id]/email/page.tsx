@@ -109,7 +109,7 @@ export default function CampaignEmailPage() {
       }
       return out
     }
-    // buttons: default OFF — the opt-in checkbox decides if the mail is sent to this
+    // buttons: default OFF - the opt-in checkbox decides if the mail is sent to this
     // button's donors, so persist a row whenever it's enabled OR has content.
     const cleanButtons = (m: Record<string, EmailTpl>) => {
       const out: Record<string, EmailTpl> = {}
@@ -144,7 +144,7 @@ export default function CampaignEmailPage() {
     <div className="max-w-2xl mx-auto space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-gray-900">אימייל</h1>
-        <p className="text-sm text-gray-500 mt-1">מייל התודה שנשלח לתורם אחרי עסקה — ברירת מחדל לכל הכפתורים, ומייל מותאם לכל טופס.</p>
+        <p className="text-sm text-gray-500 mt-1">מייל התודה שנשלח לתורם אחרי עסקה - ברירת מחדל לכל הכפתורים, ומייל מותאם לכל טופס.</p>
       </div>
 
       {/* Default email */}
@@ -177,7 +177,7 @@ export default function CampaignEmailPage() {
 
           {/* send a test of this email */}
           <div className="space-y-1 pt-3 border-t border-gray-100">
-            <Label>בדיקה — שליחת המייל לכתובת</Label>
+            <Label>בדיקה - שליחת המייל לכתובת</Label>
             <div className="flex flex-wrap items-center gap-2">
               <Input type="email" dir="ltr" value={testEmail} onChange={e => setTestEmail(e.target.value)} placeholder="name@example.com" className="flex-1 min-w-[12rem]" />
               <Button type="button" variant="outline" onClick={sendTest} disabled={testing || !testEmail.trim()} className="gap-2">
@@ -229,14 +229,14 @@ export default function CampaignEmailPage() {
         <Card>
           <CardHeader><CardTitle className="text-base">מייל לכפתור תרומה ספציפי</CardTitle></CardHeader>
           <CardContent className="space-y-3">
-            <p className="text-xs text-gray-400">סמן ✓ ליד כפתור כדי שתורמיו יקבלו מייל תודה. כבוי כברירת מחדל — אך אם הפעלת את מייל ברירת המחדל למעלה, הוא נשלח לכולם. ניתן גם להתאים נושא/תוכן ייעודי לכפתור.</p>
+            <p className="text-xs text-gray-400">סמן ✓ ליד כפתור כדי שתורמיו יקבלו מייל תודה. כבוי כברירת מחדל - אך אם הפעלת את מייל ברירת המחדל למעלה, הוא נשלח לכולם. ניתן גם להתאים נושא/תוכן ייעודי לכפתור.</p>
             {buttons.map(b => {
               const k = String(b.amount)
               const e = buttonEmails[k] || {}
               return (
                 <details key={k} className="rounded-xl border border-gray-100 bg-gray-50/50 px-3 py-2">
                   <summary className="text-sm font-semibold text-gray-700 cursor-pointer flex items-center justify-between gap-2">
-                    <span className="truncate">כפתור ₪{b.amount.toLocaleString()}{b.label ? ` — ${b.label}` : ''}</span>
+                    <span className="truncate">כפתור ₪{b.amount.toLocaleString()}{b.label ? ` - ${b.label}` : ''}</span>
                     <label className="flex items-center gap-1.5 text-xs font-normal text-gray-600 cursor-pointer shrink-0" onClick={ev => ev.stopPropagation()}>
                       <input type="checkbox" checked={e.enabled === true} onChange={ev => setBE(k, { enabled: ev.target.checked })} className="w-4 h-4" />
                       שלח מייל

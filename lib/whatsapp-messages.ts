@@ -1,10 +1,10 @@
 // WhatsApp message templates, three preset variants per category. Messages go
-// out from Kafool's shared number, so every preset names the campaign — the
+// out from Kafool's shared number, so every preset names the campaign - the
 // recipient must know who it's from.
 //
 // A manager may write their own text (stored per-org in
-// organizations.whatsapp_config.messages). If they haven't — the stored text is
-// empty or one of the presets — each send picks a preset at random, so the
+// organizations.whatsapp_config.messages). If they haven't - the stored text is
+// empty or one of the presets - each send picks a preset at random, so the
 // shared number isn't sending one identical text over and over.
 //
 // Variables (Hebrew, double-brace): {{שם}} donor name, {{סכום}} amount,
@@ -13,7 +13,7 @@
 // ambassador: {{שגריר}} their name, {{נאסף}} raised, {{יעד}} goal, {{נשאר}}
 // left to the goal, {{התקדמות}} a ready-made progress line (progressLine) and
 // {{תודה לתורם}} a nudge to thank the donor personally (thankHint).
-// Paragraphs are separated by an empty line — easier to read on a phone.
+// Paragraphs are separated by an empty line - easier to read on a phone.
 
 import { renderTemplate } from './sms/sender'
 
@@ -24,7 +24,7 @@ export type WaMessages = Partial<Record<WaMsgCategory, WaMessage>>
 
 export const MESSAGE_PRESETS: Record<WaMsgCategory, { label: string; hint: string; vars: string[]; variants: string[] }> = {
   donation_success: {
-    label: 'תודה לתורם — לאחר תרומה מוצלחת',
+    label: 'תודה לתורם - לאחר תרומה מוצלחת',
     hint: 'נשלח לתורם מיד לאחר שהתרומה נקלטה.',
     vars: ['{{שם}}', '{{סכום}}', '{{קמפיין}}', '{{קישור}}'],
     variants: [
@@ -34,7 +34,7 @@ export const MESSAGE_PRESETS: Record<WaMsgCategory, { label: string; hint: strin
     ],
   },
   donor_share: {
-    label: 'לתורם — הודעה להעברה לחברים',
+    label: 'לתורם - הודעה להעברה לחברים',
     hint: 'נשלחת מיד אחרי התודה, בוואטסאפ בלבד, כדי שהתורם יעביר אותה הלאה. הקישור מוביל לדף השגריר שדרכו תרם (אם יש), אחרת לדף הקמפיין.',
     vars: ['{{קמפיין}}', '{{קישור}}'],
     variants: [
@@ -44,7 +44,7 @@ export const MESSAGE_PRESETS: Record<WaMsgCategory, { label: string; hint: strin
     ],
   },
   donation_failed: {
-    label: 'לתורם — לאחר תרומה שנכשלה',
+    label: 'לתורם - לאחר תרומה שנכשלה',
     hint: 'נשלח לתורם אם התשלום לא הושלם, עם הסיבה וקישור לניסיון חוזר.',
     vars: ['{{שם}}', '{{סכום}}', '{{קמפיין}}', '{{סיבה}}', '{{קישור}}'],
     variants: [
@@ -54,8 +54,8 @@ export const MESSAGE_PRESETS: Record<WaMsgCategory, { label: string; hint: strin
     ],
   },
   group_manager: {
-    label: 'לשגריר — תרומה שנכנסה דרכו',
-    hint: 'נשלח לשגריר (מנהל הקבוצה) כשנכנסת תרומה דרכו: המצב מול היעד, והצעה לשלוח לתורם תודה אישית עם הטלפון שלו. תורם אנונימי — בלי שם ובלי טלפון.',
+    label: 'לשגריר - תרומה שנכנסה דרכו',
+    hint: 'נשלח לשגריר (מנהל הקבוצה) כשנכנסת תרומה דרכו: המצב מול היעד, והצעה לשלוח לתורם תודה אישית עם הטלפון שלו. תורם אנונימי - בלי שם ובלי טלפון.',
     vars: ['{{שגריר}}', '{{שם}}', '{{סכום}}', '{{קמפיין}}', '{{קבוצה}}', '{{התקדמות}}', '{{תודה לתורם}}', '{{נאסף}}', '{{יעד}}', '{{נשאר}}'],
     variants: [
       '{{שגריר}} כל הכבוד! 🎉\n\n{{שם}} הצטרף/ה דרכך ל{{קמפיין}} עם {{סכום}} 💪\n\n{{התקדמות}}\n\n{{תודה לתורם}}',
@@ -65,7 +65,7 @@ export const MESSAGE_PRESETS: Record<WaMsgCategory, { label: string; hint: strin
   },
 }
 
-// Earlier preset wordings — a manager who saved one of these never customised
+// Earlier preset wordings - a manager who saved one of these never customised
 // the text, so it still rotates.
 const LEGACY_PRESETS = [
   'שלום {{שם}} 🙏\nתרומתך על סך {{סכום}} ל{{קמפיין}} התקבלה בהצלחה.\nתודה רבה על השותפות!',
@@ -94,7 +94,7 @@ const LEGACY_PRESETS = [
 
 /** Did the manager write their own text (vs. leaving / picking a preset)? */
 export function isCustomText(cat: WaMsgCategory, text?: string | null): boolean {
-  // Compare without ₪ — older presets wrote "₪{{סכום}}", today {{סכום}} carries it.
+  // Compare without ₪ - older presets wrote "₪{{סכום}}", today {{סכום}} carries it.
   const norm = (s: string) => s.replace(/₪/g, '').trim()
   const t = norm(text || '')
   return !!t && ![...MESSAGE_PRESETS[cat].variants, ...LEGACY_PRESETS].some(p => norm(p) === t)
@@ -111,7 +111,7 @@ export function messageFor(messages: WaMessages | undefined, cat: WaMsgCategory)
 const ils = (n: number) => '₪' + Math.round(n).toLocaleString('he-IL')
 
 /**
- * {{סכום}} — the amount as the donor should read it, ₪ included:
+ * {{סכום}} - the amount as the donor should read it, ₪ included:
  *   one-time            → ₪180
  *   standing order (N)  → ₪350 לחודש × 12 חודשים (סה״כ ₪4,200)
  *   open standing order → ₪350 לחודש (הוראת קבע)
@@ -128,7 +128,7 @@ export function amountText(d: { total: number; paymentType?: string | null; mont
 export interface DonationMsgContext {
   donorName: string
   donorPhone?: string | null
-  anonymous?: boolean       // the donor asked to stay anonymous — the ambassador gets no name / phone
+  anonymous?: boolean       // the donor asked to stay anonymous - the ambassador gets no name / phone
   amount: string            // amountText(...)
   campaignTitle: string
   link: string              // the ambassador's page when there is one, else the campaign's
@@ -179,7 +179,7 @@ export function buildDonationMessages(messages: WaMessages | undefined, ctx: Don
 }
 
 /** Render a WhatsApp text. {{סכום}} already carries the ₪, so a custom text
- * written as "₪{{סכום}}" would print it twice — collapse that. */
+ * written as "₪{{סכום}}" would print it twice - collapse that. */
 export function renderWa(text: string, vars: Record<string, string>): string {
   return renderTemplate(text, vars)
     .replace(/₪\s*₪/g, '₪')

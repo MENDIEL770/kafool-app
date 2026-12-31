@@ -5,7 +5,7 @@ import { encryptSecret } from '@/lib/crypto'
 export const runtime = 'nodejs'
 
 /**
- * Per-organization Stripe connection. Secret keys are WRITE-ONLY — they're stored
+ * Per-organization Stripe connection. Secret keys are WRITE-ONLY - they're stored
  * on the organizations row and never returned to the client; GET reports only
  * whether they're set. Scoped to the caller's current org, or to ?campaignId's org.
  */
@@ -48,7 +48,7 @@ export async function POST(req: NextRequest) {
     }
     update.stripe_webhook_secret = v ? encryptSecret(v) : null
   }
-  // Publishable key is public (used in the browser) — stored as-is, not encrypted.
+  // Publishable key is public (used in the browser) - stored as-is, not encrypted.
   if (typeof body.publishableKey === 'string') {
     const v = body.publishableKey.trim()
     if (v && !/^pk_(test|live)_/.test(v)) {

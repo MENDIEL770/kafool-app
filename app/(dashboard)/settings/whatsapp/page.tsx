@@ -6,7 +6,7 @@ import WaMessagesEditor from './WaMessagesEditor'
 
 export const dynamic = 'force-dynamic'
 
-// Messages go out automatically from Kafool's shared number — managers only
+// Messages go out automatically from Kafool's shared number - managers only
 // choose / edit the wording.
 export default async function OrgWhatsAppPage() {
   const supabase = await createClient()
@@ -17,7 +17,7 @@ export default async function OrgWhatsAppPage() {
       <div className="max-w-2xl mx-auto" dir="rtl">
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-8 text-center space-y-3">
           <div className="mx-auto w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><MessageCircle className="w-7 h-7" /></div>
-          <h1 className="text-xl font-black text-gray-900">הודעות וואטסאפ — בקרוב</h1>
+          <h1 className="text-xl font-black text-gray-900">הודעות וואטסאפ - בקרוב</h1>
           <p className="text-sm text-gray-500">השליחה מושהית כרגע. תודה על הסבלנות!</p>
         </div>
       </div>
@@ -31,7 +31,7 @@ export default async function OrgWhatsAppPage() {
           <span className="w-9 h-9 rounded-xl bg-emerald-500 text-white flex items-center justify-center"><MessageCircle className="w-5 h-5" /></span>
           הודעות וואטסאפ
         </h1>
-        <p className="text-sm text-gray-500 mt-1">תודה לתורם, הודעה להעברה לחברים, עדכון לשגריר והודעה על תרומה שנכשלה — נשלחות אוטומטית בכל קמפיין.</p>
+        <p className="text-sm text-gray-500 mt-1">תודה לתורם, הודעה להעברה לחברים, עדכון לשגריר והודעה על תרומה שנכשלה - נשלחות אוטומטית בכל קמפיין.</p>
       </div>
 
       <div className="rounded-2xl border border-emerald-100 bg-emerald-50 p-4 flex items-start gap-3">

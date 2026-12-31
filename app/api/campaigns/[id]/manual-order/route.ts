@@ -13,7 +13,7 @@ interface QtyTier { qty: number; price: number }
 interface Product { name: string; price: number; sale_price?: number | null; qty_tiers?: QtyTier[] }
 interface Shipping { cost?: number; free_over?: number | null }
 
-// Greedy bundle pricing — mirrors ProductSalesClient.lineTotal (qty_tiers are
+// Greedy bundle pricing - mirrors ProductSalesClient.lineTotal (qty_tiers are
 // "buy `qty` units for total `price`"). Server is the source of truth for money.
 function lineTotal(p: Product, q: number): number {
   const unit = p.sale_price != null && p.sale_price > 0 ? p.sale_price : p.price
@@ -36,7 +36,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   // auth: only a member of the campaign's org (or super admin) may record orders.
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 })
-  // RLS lets any user read an active campaign — require real ownership.
+  // RLS lets any user read an active campaign - require real ownership.
   if (!(await canManageCampaign(supabase, campaignId))) return NextResponse.json({ error: 'אין הרשאה' }, { status: 403 })
   const { data: profile } = await supabase.from('profiles').select('org_id, role').eq('id', user.id).single()
   const { data: campaign } = await supabase.from('campaigns').select('id, org_id, settings').eq('id', campaignId).single()
@@ -70,7 +70,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   const grandTotal = override != null && override >= 0 ? override : subtotal + shipCost
 
   if (lines.length === 0 && grandTotal <= 0) {
-    return NextResponse.json({ error: 'הזמנה ריקה — בחר מוצרים או הזן סכום' }, { status: 400 })
+    return NextResponse.json({ error: 'הזמנה ריקה - בחר מוצרים או הזן סכום' }, { status: 400 })
   }
 
   const method = String(body.payment_method || 'cash')

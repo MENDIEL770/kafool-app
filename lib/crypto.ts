@@ -5,7 +5,7 @@ import crypto from 'crypto'
 // comes from SECRETS_ENCRYPTION_KEY (32 bytes, hex or base64). Encrypted values
 // carry an "enc:v1:" prefix so we can tell them from any legacy plaintext and
 // migrate transparently. If the master key isn't set, values are stored as-is
-// (so nothing breaks) — set the key to actually encrypt.
+// (so nothing breaks) - set the key to actually encrypt.
 const PREFIX = 'enc:v1:'
 
 function getKey(): Buffer | null {

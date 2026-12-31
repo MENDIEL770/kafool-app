@@ -121,7 +121,7 @@ export default function LeadPaymentModal({ lead, onClose }: { lead: Lead; onClos
 
                 {msg && <div className="text-xs text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-xl px-4 py-2">{msg}</div>}
 
-                {/* Grow blocks iframe embedding — open in a new tab instead */}
+                {/* Grow blocks iframe embedding - open in a new tab instead */}
                 <div className="rounded-xl border border-dashed border-gray-200 bg-gray-50/60 px-4 py-5 text-center space-y-1.5">
                   <ExternalLink className="w-6 h-6 text-gray-300 mx-auto" />
                   <p className="text-xs text-gray-500">דף התשלום של Grow נפתח בכרטיסייה נפרדת (לא ניתן להטמיעו כאן).</p>
@@ -129,9 +129,9 @@ export default function LeadPaymentModal({ lead, onClose }: { lead: Lead; onClos
                 </div>
               </div>
 
-              {/* Manual status — no automatic webhook in fixed-link mode */}
+              {/* Manual status - no automatic webhook in fixed-link mode */}
               <div className="border-t border-gray-100 pt-4 space-y-2.5">
-                <p className="text-xs font-semibold text-gray-500">לאחר שהלקוח שילם — סמן ידנית:</p>
+                <p className="text-xs font-semibold text-gray-500">לאחר שהלקוח שילם - סמן ידנית:</p>
                 <button onClick={markPaidAndConvert} disabled={working}
                         className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 transition disabled:opacity-50">
                   <CheckCircle2 className="w-4 h-4" />

@@ -33,7 +33,7 @@ export async function POST(req: NextRequest) {
 
   // 2) No owner yet → create (or link an existing user) using the provided email.
   const mail = String(email || '').trim().toLowerCase()
-  if (!mail) return NextResponse.json({ error: 'לארגון אין בעלים — יש להזין מייל כדי ליצור חשבון.' }, { status: 400 })
+  if (!mail) return NextResponse.json({ error: 'לארגון אין בעלים - יש להזין מייל כדי ליצור חשבון.' }, { status: 400 })
 
   const { data: list } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 })
   let userId = list?.users.find(u => (u.email || '').toLowerCase() === mail)?.id || null

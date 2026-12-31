@@ -1,4 +1,4 @@
-// The site-wide footer links — one source of truth for every Kafool page
+// The site-wide footer links - one source of truth for every Kafool page
 // (home, marketing/about/faq/contact, business pages, legal pages, and the
 // "built with Kafool" footer on campaign pages).
 export type SiteLinkColumn = { title: string; links: { label: string; href: string }[] }

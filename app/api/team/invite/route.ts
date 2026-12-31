@@ -32,7 +32,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'משתמש זה כבר חבר בארגון' }, { status: 409 })
   }
 
-  // Send invite — Supabase will email the user a magic link
+  // Send invite - Supabase will email the user a magic link
   const { error } = await adminClient.auth.admin.inviteUserByEmail(email, {
     data: {
       org_id: profile.org_id,

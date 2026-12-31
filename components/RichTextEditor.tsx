@@ -11,7 +11,7 @@ interface Props {
 }
 
 /**
- * Lightweight rich-text editor (contentEditable + execCommand) — no external
+ * Lightweight rich-text editor (contentEditable + execCommand) - no external
  * dependency. Supports bold, text color, font size up/down, alignment and links.
  * Emits HTML via onChange; render it with dangerouslySetInnerHTML (sanitized).
  */
@@ -47,7 +47,7 @@ export default function RichTextEditor({ value, onChange, placeholder, dir = 'rt
   return (
     <div className="border border-gray-200 rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-blue-500/20 focus-within:border-blue-400 transition">
       <style>{`.kf-rte:empty:before{content:attr(data-placeholder);color:#9ca3af;pointer-events:none}.kf-rte a{color:#2563eb;text-decoration:underline}`}</style>
-      {/* toolbar — onMouseDown preventDefault keeps the text selection in the editor */}
+      {/* toolbar - onMouseDown preventDefault keeps the text selection in the editor */}
       <div className="flex flex-wrap items-center gap-1 p-1.5 bg-gray-50 border-b border-gray-200" onMouseDown={e => e.preventDefault()}>
         <button type="button" title="מודגש" onClick={() => exec('bold')} className={btn}><Bold className="w-4 h-4" /></button>
         <button type="button" title="הגדל טקסט" onClick={() => exec('fontSize', '5')} className={`${btn} text-base font-black`}>A</button>

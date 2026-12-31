@@ -1,4 +1,4 @@
-// CardCom API v11 (JSON) client — LowProfile hosted payment page + result lookup.
+// CardCom API v11 (JSON) client - LowProfile hosted payment page + result lookup.
 // Docs: https://secure.cardcom.solutions/api/v11/DOCS
 // Auth lives in the request body (TerminalNumber + ApiName); ApiPassword only for
 // refunds. There is no Authorization header.
@@ -19,7 +19,7 @@ export interface LowProfileParams {
   coinId?: number            // 1 = ILS, 2 = USD
   language?: 'he' | 'en'
   productName?: string
-  returnValue?: string       // our order id — echoed back in the result
+  returnValue?: string       // our order id - echoed back in the result
   successRedirectUrl: string
   failedRedirectUrl: string
   webHookUrl: string
@@ -112,7 +112,7 @@ export async function getLpResult(creds: CardcomCreds, lowProfileId: string): Pr
 }
 
 export interface RecurringParams {
-  lowProfileId: string       // the completed page that saved the card — CardCom takes the card from it
+  lowProfileId: string       // the completed page that saved the card - CardCom takes the card from it
   monthly: number
   charges: number            // how many future monthly charges
   firstCharge: string        // dd/MM/yyyy
@@ -143,7 +143,7 @@ export async function createRecurring(creds: CardcomCreds, p: RecurringParams): 
     Operation: 'NewAndUpdate',
     LowProfileDealGuid: p.lowProfileId,
     'Account.CompanyName': p.name.slice(0, 50),
-    // Donors share phones and emails — never merge two of them into one customer card.
+    // Donors share phones and emails - never merge two of them into one customer card.
     'Account.DontCheckForDuplicate': 'true',
     'RecurringPayments.InternalDecription': p.description.slice(0, 50),
     'RecurringPayments.NextDateToBill': p.firstCharge,
@@ -166,7 +166,7 @@ export async function createRecurring(creds: CardcomCreds, p: RecurringParams): 
 export interface RecurringCharge { RowID?: number; RecurringId?: number; PaymentNum?: number; Status?: string; SumToBill?: number }
 
 /** Look up one actual monthly charge. CardCom defines this as a GET with a JSON
- *  body, which fetch() refuses to send — hence node:https. Needs the API password. */
+ *  body, which fetch() refuses to send - hence node:https. Needs the API password. */
 export function getRecurringCharge(creds: CardcomCreds, rowId: number): Promise<RecurringCharge | null> {
   const body = JSON.stringify({ apiUserName: creds.apiName, apiPassword: creds.apiPassword, RowId: rowId })
   return new Promise((resolve, reject) => {

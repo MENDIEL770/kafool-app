@@ -18,7 +18,7 @@ function adminClient() {
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || 'https://kafool.com'
 
-// Route params can arrive percent-encoded (Hebrew slugs) — decode before matching.
+// Route params can arrive percent-encoded (Hebrew slugs) - decode before matching.
 function dec(s: string): string { try { return decodeURIComponent(s) } catch { return s } }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -43,11 +43,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const title = `${campaign.title} | ${org?.name ?? 'Kafool'}`
   const s = campaign.settings as { tagline?: string; share_text?: string } | null
   // The SHARE-PREVIEW text (the line under the title in WhatsApp/Facebook cards)
-  // is ONLY the manager's share_text — blank by default when they leave it empty.
+  // is ONLY the manager's share_text - blank by default when they leave it empty.
   const shareText = s?.share_text?.trim() || ''
   // The SEO meta description still falls back so search engines have something.
   const description = shareText || s?.tagline
-    || `תרמו לקמפיין "${campaign.title}" — ₪${(campaign.raised_amount || 0).toLocaleString()} גויסו עד כה`
+    || `תרמו לקמפיין "${campaign.title}" - ₪${(campaign.raised_amount || 0).toLocaleString()} גויסו עד כה`
   // Use the manager's uploaded social-share image if set; otherwise the auto-generated one.
   const customShare = (campaign.settings as { share_image?: string } | null)?.share_image
   const ogImageUrl = customShare || `${BASE_URL}/${slug}/opengraph-image`
@@ -73,7 +73,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   }
 }
 
-export const revalidate = 60 // ISR — cache for 60 seconds
+export const revalidate = 60 // ISR - cache for 60 seconds
 
 export default async function PublicDonationPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ lang?: string }> }) {
   const slug = dec((await params).slug)
@@ -92,7 +92,7 @@ export default async function PublicDonationPage({ params, searchParams }: { par
 
   if (!campaign) notFound()
 
-  // Parallel fetch — all queries run simultaneously
+  // Parallel fetch - all queries run simultaneously
   const [orgRes, donationsRes, groupsRes, galleryRes] = await Promise.all([
     supabase
       .from('organizations')
@@ -144,7 +144,7 @@ export default async function PublicDonationPage({ params, searchParams }: { par
     hok_en:      '',
   }
 
-  // Payment provider config + English Kesher links — fetched separately and
+  // Payment provider config + English Kesher links - fetched separately and
   // guarded, so if those columns aren't present yet the live page just falls
   // back (Kesher provider, Hebrew payment links).
   let paymentProvider = 'kesher'
@@ -178,8 +178,8 @@ export default async function PublicDonationPage({ params, searchParams }: { par
   }
 
   // Per-campaign payment override (optional). When a campaign has its own
-  // clearing links in settings.payment they win; anything left empty — and every
-  // existing campaign, which has no settings.payment at all — inherits the org's
+  // clearing links in settings.payment they win; anything left empty - and every
+  // existing campaign, which has no settings.payment at all - inherits the org's
   // connection, so active campaigns keep working exactly as before.
   applyCampaignPaymentOverride(campaign.settings, (patch) => {
     if (patch.provider) paymentProvider = patch.provider
@@ -196,7 +196,7 @@ export default async function PublicDonationPage({ params, searchParams }: { par
   // JAFFA works the same way, with a page code per campaign.
   if (paymentProvider === 'jaffa') Object.assign(paymentUrls, { one_time: '', hok: '', bit: '', bank: '', cardcom: jaffaMethods(campaign.settings) })
 
-  // Product sales page — a distinct public layout (banner + products + cart +
+  // Product sales page - a distinct public layout (banner + products + cart +
   // checkout) instead of the donation page. Everything else (payment resolution
   // above) is shared.
   if ((campaign.settings as { page_type?: string })?.page_type === 'products') {
@@ -211,7 +211,7 @@ export default async function PublicDonationPage({ params, searchParams }: { par
     )
   }
 
-  // Kaparot (soul-redemption) page — its own layout + the shared DonationModal for payment.
+  // Kaparot (soul-redemption) page - its own layout + the shared DonationModal for payment.
   if ((campaign.settings as { page_type?: string })?.page_type === 'kaparot') {
     // A kaparot campaign can funnel its donations into another campaign + group
     // (money & totals land there). Same org → same payment pages.
