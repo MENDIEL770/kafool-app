@@ -25,7 +25,7 @@ export default function CampaignSettingsPage() {
   const [status, setStatus] = useState('')
   // special "product" (e.g. brick wall) configured on this campaign, if any
   const [bricks, setBricks] = useState<{ total?: number; price?: number; label?: string } | null>(null)
-  // which settings tab is open (the page has many sections — grouped into a menu)
+  // which settings tab is open (the page has many sections - grouped into a menu)
   const [tab, setTab] = useState<'general' | 'design' | 'payments' | 'alerts' | 'status'>('general')
   const [form, setForm] = useState({
     title: '',
@@ -193,7 +193,7 @@ export default function CampaignSettingsPage() {
     // Preserve existing settings fields we don't edit here (videos live in מדיה)
     const { data: existing } = await supabase.from('campaigns').select('settings').eq('id', id).single()
 
-    // Per-campaign payment override — only stored when the manager actually set
+    // Per-campaign payment override - only stored when the manager actually set
     // something; otherwise null so the campaign cleanly inherits the org.
     const disabledMethods = form.pay_provider === 'jaffa' ? [] : [   // JAFFA picks its buttons itself
       ...(form.pay_disable_one_time ? ['one_time'] : []),
@@ -220,7 +220,7 @@ export default function CampaignSettingsPage() {
     } : null
     const foreign = [...(form.allow_usd ? ['usd'] : []), ...(form.allow_eur ? ['eur'] : []), ...(form.allow_gbp ? ['gbp'] : [])]
 
-    // Bank-transfer details (shown to the donor for a manual transfer) — null when empty.
+    // Bank-transfer details (shown to the donor for a manual transfer) - null when empty.
     const bankFields = [form.bank_account_name, form.bank_name, form.bank_branch, form.bank_account_number, form.bank_note]
     const bankDetails = bankFields.some(v => (v || '').toString().trim()) ? {
       account_name: form.bank_account_name.trim() || null,
@@ -289,7 +289,7 @@ export default function CampaignSettingsPage() {
     <div className="max-w-2xl mx-auto space-y-6">
       <h1 className="text-2xl font-bold text-gray-900">הגדרות קמפיין</h1>
 
-      {/* Section menu — grouped so it's easy to jump between all the settings */}
+      {/* Section menu - grouped so it's easy to jump between all the settings */}
       <div className="sticky top-0 z-10 -mx-1 flex gap-2 overflow-x-auto bg-gray-50/90 px-1 py-2 backdrop-blur [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {([
           ['general', 'כללי', SlidersHorizontal],
@@ -324,14 +324,14 @@ export default function CampaignSettingsPage() {
 
             <div className="space-y-1">
               <Label className="flex items-center gap-2">
-                תיאור קצר — שורת כותרת בראש הדף
+                תיאור קצר - שורת כותרת בראש הדף
                 <span className="text-[11px] font-normal text-blue-500 bg-blue-50 px-2 py-0.5 rounded-full">מופיע בהדר</span>
               </Label>
               <div className="relative">
                 <Input
                   value={form.tagline}
                   onChange={(e) => set('tagline', e.target.value.slice(0, 120))}
-                  placeholder='לדוג׳ — "גיוס מיוחד לרגל חג הפסח תשפ״ה"'
+                  placeholder='לדוג׳ - "גיוס מיוחד לרגל חג הפסח תשפ״ה"'
                   maxLength={120}
                   className="pl-16"
                 />
@@ -402,12 +402,12 @@ export default function CampaignSettingsPage() {
                 <Input type="number" value={form.bonus_goal_amount} onChange={(e) => set('bonus_goal_amount', e.target.value)} dir="ltr" placeholder="למשל 800" />
               </div>
             </div>
-            <p className="text-xs text-gray-400 mt-1.5">יעד בונוס גבוה מהיעד הראשי — כשעוברים את היעד הראשי פס ההתקדמות ממשיך להתמלא עד יעד הבונוס, האחוזים עולים מעל 100%, והחלק הנוסף מוצג בגוון בהיר יותר. השאר ריק כדי לכבות.</p>
+            <p className="text-xs text-gray-400 mt-1.5">יעד בונוס גבוה מהיעד הראשי - כשעוברים את היעד הראשי פס ההתקדמות ממשיך להתמלא עד יעד הבונוס, האחוזים עולים מעל 100%, והחלק הנוסף מוצג בגוון בהיר יותר. השאר ריק כדי לכבות.</p>
             <label className="mt-4 flex items-center gap-2 cursor-pointer bg-gray-50 border border-gray-100 rounded-xl px-3 py-2.5">
               <input type="checkbox" checked={form.show_goal} onChange={(e) => setForm(prev => ({ ...prev, show_goal: e.target.checked }))} className="w-4 h-4 accent-blue-600" />
               <span className="text-sm text-gray-700">הצג את יעד הגיוס בדף הציבורי</span>
             </label>
-            <p className="text-xs text-gray-400 mt-1.5">כשמכובה — יוצג רק הסכום שגויס, בלי היעד, פס ההתקדמות והאחוזים.</p>
+            <p className="text-xs text-gray-400 mt-1.5">כשמכובה - יוצג רק הסכום שגויס, בלי היעד, פס ההתקדמות והאחוזים.</p>
           </CardContent>
         </Card>
 
@@ -421,7 +421,7 @@ export default function CampaignSettingsPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {([
                 ['list', 'רשימה קבועה', 'אפשרויות נפוצות: 6 / 12 / 18 / 24 / 36 / 48 / 60 חודשים'],
-                ['range', 'בחירה חופשית 2–60', 'התורם בוחר כל מספר חודשים בין 2 ל-60'],
+                ['range', 'בחירה חופשית 2-60', 'התורם בוחר כל מספר חודשים בין 2 ל-60'],
               ] as const).map(([val, title, desc]) => (
                 <button key={val} type="button" onClick={() => set('hok_months_mode', val)}
                   className={`text-right rounded-xl border px-3 py-2.5 transition-colors ${form.hok_months_mode === val ? 'border-blue-400 bg-blue-50' : 'border-gray-200 hover:border-gray-300'}`}>
@@ -434,7 +434,7 @@ export default function CampaignSettingsPage() {
               <Label className="text-xs">ברירת מחדל (חודשים)</Label>
               <Input type="number" min="2" max="60" value={form.hok_default_months}
                 onChange={(e) => set('hok_default_months', e.target.value)} dir="ltr" placeholder="12" />
-              <p className="text-[11px] text-gray-400">המספר שיהיה מסומן מראש כשהתורם בוחר הוראת קבע (2–60).</p>
+              <p className="text-[11px] text-gray-400">המספר שיהיה מסומן מראש כשהתורם בוחר הוראת קבע (2-60).</p>
             </div>
           </CardContent>
         </Card>
@@ -477,11 +477,11 @@ export default function CampaignSettingsPage() {
           </CardContent>
         </Card>
 
-        {/* ── מוצר מיוחד (קיר לבנים) — מוצג רק אם הוגדר לקמפיין ── */}
+        {/* ── מוצר מיוחד (קיר לבנים) - מוצג רק אם הוגדר לקמפיין ── */}
         {bricks && (
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">מוצר מיוחד — קיר לבנים</CardTitle>
+              <CardTitle className="text-base">מוצר מיוחד - קיר לבנים</CardTitle>
               <p className="text-xs text-gray-400 mt-1">
                 לקמפיין זה הוגדר קיר לבנים ({bricks.total} לבנים · ₪{Number(bricks.price || 0).toLocaleString('he-IL')} ללבנה). אפשר לכבות/להדליק את התצוגה בדף הציבורי.
               </p>
@@ -555,7 +555,7 @@ export default function CampaignSettingsPage() {
         <Card>
           <CardHeader>
             <CardTitle className="text-base flex items-center gap-2">
-              <Bell className="w-4 h-4 text-amber-500" /> התראות למנהל — תרומות שלא הושלמו
+              <Bell className="w-4 h-4 text-amber-500" /> התראות למנהל - תרומות שלא הושלמו
             </CardTitle>
             <p className="text-xs text-gray-400 mt-1">
               כשתורם ממלא פרטים ובוחר אמצעי תשלום אך לא משלים את התרומה, יישלח אליך SMS עם שם התורם, אמצעי התשלום, הסכום ומספר טלפון לחזרה. הליד יישמר במערכת.
@@ -582,7 +582,7 @@ export default function CampaignSettingsPage() {
                 placeholder="manager@example.com"
               />
             </div>
-            <p className="text-[11px] text-gray-400">אפשר למלא טלפון, מייל, או שניהם — השאר ריק כדי לא לקבל התראה בערוץ זה. ההתראה נשלחת כ-5 דקות לאחר שהתרומה לא הושלמה (בביט — כ-30 דקות, כי התשלום מתבצע באפליקציה).</p>
+            <p className="text-[11px] text-gray-400">אפשר למלא טלפון, מייל, או שניהם - השאר ריק כדי לא לקבל התראה בערוץ זה. ההתראה נשלחת כ-5 דקות לאחר שהתרומה לא הושלמה (בביט - כ-30 דקות, כי התשלום מתבצע באפליקציה).</p>
           </CardContent>
         </Card>
 
@@ -622,7 +622,7 @@ export default function CampaignSettingsPage() {
           <CardHeader><CardTitle className="text-base">עיצוב</CardTitle></CardHeader>
           <CardContent className="space-y-5">
 
-            {/* הצבע הראשי נקבע בעמוד "מדיה" (ליד תצוגת הבאנר) — כאן רק סגנון הכפתורים */}
+            {/* הצבע הראשי נקבע בעמוד "מדיה" (ליד תצוגת הבאנר) - כאן רק סגנון הכפתורים */}
 
             {/* עיצוב כפתורים */}
             <div className="space-y-2">
@@ -658,7 +658,7 @@ export default function CampaignSettingsPage() {
               <div className="grid grid-cols-2 gap-3">
                 {([
                   { key: 'default', label: 'רגיל', desc: 'עיגולים קטנים (ברירת מחדל)', dots: [10, 10, 10] },
-                  { key: 'large', label: 'גדול', desc: 'כפתורים גדולים 1:1 — גדול בנייד, עיגולים גדולים במחשב', dots: [22, 22] },
+                  { key: 'large', label: 'גדול', desc: 'כפתורים גדולים 1:1 - גדול בנייד, עיגולים גדולים במחשב', dots: [22, 22] },
                 ] as const).map(opt => (
                   <button
                     key={opt.key}
@@ -725,7 +725,7 @@ export default function CampaignSettingsPage() {
                 <Input value={form.thanks_button_url} onChange={(e) => set('thanks_button_url', e.target.value)} dir="ltr" placeholder="ריק = דף הקמפיין" />
               </div>
             </div>
-            <p className="text-[11px] text-gray-400 -mt-2">אם מזינים קישור (למשל קבוצת וואטסאפ) — הכפתור יוביל אליו, וההפניה האוטומטית לדף הקמפיין תבוטל.</p>
+            <p className="text-[11px] text-gray-400 -mt-2">אם מזינים קישור (למשל קבוצת וואטסאפ) - הכפתור יוביל אליו, וההפניה האוטומטית לדף הקמפיין תבוטל.</p>
 
             {/* תצוגה מקדימה חיה */}
             <div className="space-y-2">
@@ -770,7 +770,7 @@ export default function CampaignSettingsPage() {
         )}
       </form>
 
-      {/* סטטוס קמפיין — הפעלה / עצירה */}
+      {/* סטטוס קמפיין - הפעלה / עצירה */}
       {tab === 'status' && status && (
         <Card>
           <CardHeader><CardTitle className="text-base">סטטוס הקמפיין</CardTitle></CardHeader>

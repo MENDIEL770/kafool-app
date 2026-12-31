@@ -37,12 +37,12 @@ export async function POST(req: NextRequest) {
     if (!error && data) return NextResponse.json({ link: data })
     // 23505 = unique violation
     if (error && (error.code === '23505' || /duplicate|unique/i.test(error.message))) {
-      if (custom && attempt === 0) return NextResponse.json({ error: 'הסיומת הזו כבר תפוסה — בחר אחרת' }, { status: 409 })
+      if (custom && attempt === 0) return NextResponse.json({ error: 'הסיומת הזו כבר תפוסה - בחר אחרת' }, { status: 409 })
       continue
     }
     if (error) return NextResponse.json({ error: 'יצירת הקישור נכשלה' }, { status: 500 })
   }
-  return NextResponse.json({ error: 'לא הצלחנו ליצור קוד פנוי — נסה שוב' }, { status: 500 })
+  return NextResponse.json({ error: 'לא הצלחנו ליצור קוד פנוי - נסה שוב' }, { status: 500 })
 }
 
 export async function DELETE(req: NextRequest) {

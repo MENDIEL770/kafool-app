@@ -48,7 +48,7 @@ export default function KaparotSettingsPage() {
       const ri = (k.record_into || {}) as { campaign_slug?: string; group_slug?: string }
       setRecordCampaignSlug(ri.campaign_slug || '')
       setRecordGroupSlug(ri.group_slug || '')
-      // Other campaigns in this org (possible funnel targets — exclude this kaparot campaign itself)
+      // Other campaigns in this org (possible funnel targets - exclude this kaparot campaign itself)
       if (data?.org_id) {
         const { data: cams } = await supabase.from('campaigns')
           .select('slug, title, settings').eq('org_id', data.org_id).neq('id', id).order('created_at', { ascending: false })
@@ -151,7 +151,7 @@ export default function KaparotSettingsPage() {
         <CardHeader><CardTitle className="text-base">מחיר וכמות</CardTitle></CardHeader>
         <CardContent className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-1"><Label>מחיר לנפש — ברירת מחדל (₪)</Label><Input type="number" value={pricePerSoul} onChange={e => setPricePerSoul(e.target.value)} dir="ltr" /></div>
+            <div className="space-y-1"><Label>מחיר לנפש - ברירת מחדל (₪)</Label><Input type="number" value={pricePerSoul} onChange={e => setPricePerSoul(e.target.value)} dir="ltr" /></div>
             <div className="space-y-1"><Label>מקסימום נפשות</Label><Input type="number" value={maxSouls} onChange={e => setMaxSouls(e.target.value)} dir="ltr" /></div>
           </div>
 
@@ -189,7 +189,7 @@ export default function KaparotSettingsPage() {
               onChange={e => { setRecordCampaignSlug(e.target.value); setRecordGroupSlug('') }}
               className="w-full h-10 rounded-md border border-gray-200 bg-white px-3 text-sm"
             >
-              <option value="">— נשאר בקמפיין הכפרות —</option>
+              <option value="">- נשאר בקמפיין הכפרות -</option>
               {orgCampaigns.map(c => <option key={c.slug} value={c.slug}>{c.title}</option>)}
             </select>
           </div>
@@ -201,7 +201,7 @@ export default function KaparotSettingsPage() {
                 onChange={e => setRecordGroupSlug(e.target.value)}
                 className="w-full h-10 rounded-md border border-gray-200 bg-white px-3 text-sm"
               >
-                <option value="">— ללא קבוצה (ישירות לקמפיין) —</option>
+                <option value="">- ללא קבוצה (ישירות לקמפיין) -</option>
                 {targetGroups.map(g => <option key={g.slug} value={g.slug}>{g.name}</option>)}
               </select>
               {targetGroups.length === 0

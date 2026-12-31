@@ -5,7 +5,7 @@ import "./fonts.css"; // Noto Sans Hebrew, the only site font, from public/fonts
 import GlobalEffects from "@/components/ui/GlobalEffects";
 
 export const metadata: Metadata = {
-  title: "Kafool — Fundraising Operating System",
+  title: "Kafool - Fundraising Operating System",
   description: "ניהול קמפיינים, גיוס תרומות וטלפנים במקום אחד",
 };
 

@@ -111,7 +111,7 @@ export default function ThanksClient({
     }
   }, [])
 
-  // Attach donor details to the recorded donation (Kesher flow) — only once confirmed.
+  // Attach donor details to the recorded donation (Kesher flow) - only once confirmed.
   useEffect(() => {
     if (phase !== 'confirmed') return
     const raw = localStorage.getItem('kafool_donor')
@@ -146,7 +146,7 @@ export default function ThanksClient({
     goToCampaign()
   }
 
-  // Auto-return countdown runs only on the confirmed screen — and only with the
+  // Auto-return countdown runs only on the confirmed screen - and only with the
   // default CTA (a custom link should not be overridden by an auto-redirect).
   useEffect(() => {
     if (phase !== 'confirmed' || customCta || receipt) return   // leave time to open the receipt
@@ -174,7 +174,7 @@ export default function ThanksClient({
           <div>
             <h1 className="text-2xl font-black text-gray-900 mb-2">מאמתים את התשלום…</h1>
             <p className="text-gray-500 text-base">אנחנו מוודאים מול חברת הסליקה ש{noun} נקלטה.</p>
-            <p className="text-gray-400 text-sm mt-2">אל תסגור את הדף — זה ייקח כמה שניות.</p>
+            <p className="text-gray-400 text-sm mt-2">אל תסגור את הדף - זה ייקח כמה שניות.</p>
           </div>
         </div>
       </div>
@@ -198,7 +198,7 @@ export default function ThanksClient({
             <p className="text-gray-500 text-base leading-relaxed">
               קיבלנו את בקשת {isOrder ? 'ההזמנה' : 'התרומה'}, אך טרם קיבלנו אישור מחברת הסליקה.
               <br />
-              ייתכן שהחיוב לא הושלם. אם לא חויבת — נסה שוב. אם כן חויבת — נשמח שתיצור קשר ונוודא.
+              ייתכן שהחיוב לא הושלם. אם לא חויבת - נסה שוב. אם כן חויבת - נשמח שתיצור קשר ונוודא.
             </p>
           </div>
           <div className="space-y-2">

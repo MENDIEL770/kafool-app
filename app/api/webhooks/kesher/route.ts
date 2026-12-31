@@ -24,12 +24,12 @@ async function hokAlreadyRecorded(supabase: any, campaignId: string, ref: string
 }
 
 // Kesher sends an "obligation established" event (Format B) the moment a הו"ק is
-// set up — BEFORE the first charge. For a הו"ק whose first charge is a future
+// set up - BEFORE the first charge. For a הו"ק whose first charge is a future
 // date (e.g. "charge on the 2nd of each month"), the transaction event (Format A)
 // won't arrive for days, so without this the commitment is invisible in Kafool.
 // We record it immediately as a completed הו"ק (the full commitment, so it counts
 // and the donor sees it right away), routed to the campaign/group via the Kafool
-// intent the donor filled — which also scopes recording to donations that came
+// intent the donor filled - which also scopes recording to donations that came
 // through Kafool (other orgs' obligations on the same webhook find no intent and
 // are skipped). When the real charge later posts, hokAlreadyRecorded dedups it.
 async function recordObligationHok(supabase: any, body: Record<string, unknown>): Promise<string> {
@@ -41,10 +41,10 @@ async function recordObligationHok(supabase: any, body: Record<string, unknown>)
   const chargeDay = Number(obl.ChargeDay) || null
   const startDate = String(obl.StartDate ?? '').trim() // DD/MM/YYYY
   let months = Number(obl.NumPayments) || 0
-  if (!ref) return `obligation: no ref — logged only`
-  if (sum <= 0) return `obligation ${ref}: sum<=0 — logged only`
+  if (!ref) return `obligation: no ref - logged only`
+  if (sum <= 0) return `obligation ${ref}: sum<=0 - logged only`
   // ObligationStatus 1 = active. Skip cancelled/closed/edited-away obligations.
-  if (status && status !== 1) return `obligation ${ref}: status ${status} (not active) — logged only`
+  if (status && status !== 1) return `obligation ${ref}: status ${status} (not active) - logged only`
 
   const phone = String(cust.Phone ?? '').trim()
   const email = String(cust.Mail ?? '').trim() || null
@@ -52,7 +52,7 @@ async function recordObligationHok(supabase: any, body: Record<string, unknown>)
 
   // Route to a Kafool campaign+group via the donor's recent הו"ק intent.
   const np = normPhone(phone)
-  if (!np) return `obligation ${ref}: no donor phone — logged only`
+  if (!np) return `obligation ${ref}: no donor phone - logged only`
   const sinceIso = new Date(Date.now() - 3 * 864e5).toISOString()
   const { data: cands } = await supabase.from('donation_intents')
     .select('campaign_id, group_slug, phone, donor_email, amount, custom_data, created_at')
@@ -60,11 +60,11 @@ async function recordObligationHok(supabase: any, body: Record<string, unknown>)
   const mine = (cands || []).filter((c: any) =>
     normPhone(c.phone) === np && String((c.custom_data || {}).__method || '') === 'hok')
   const intent = mine.find((c: any) => Math.round(Number(c.amount)) === Math.round(sum)) || mine[0] || null
-  if (!intent) return `obligation ${ref}: no matching Kafool הו"ק intent (phone ${phone}) — logged only`
+  if (!intent) return `obligation ${ref}: no matching Kafool הו"ק intent (phone ${phone}) - logged only`
 
   const campaignId = intent.campaign_id as string
   const { data: campaign } = await supabase.from('campaigns').select('org_id').eq('id', campaignId).single()
-  if (!campaign) return `obligation ${ref}: campaign not found — logged only`
+  if (!campaign) return `obligation ${ref}: campaign not found - logged only`
   if (await hokAlreadyRecorded(supabase, campaignId, ref)) return `duplicate obligation ${ref}`
 
   // Finite plan (1..120 months) → record the full commitment (Sum × months). An
@@ -99,16 +99,16 @@ async function recordObligationHok(supabase: any, body: Record<string, unknown>)
   return `recorded obligation הו"ק ${ref}: ₪${amount} (${donorName || '?'}) day ${chargeDay} start ${startDate} -> ${campaignId}`
 }
 
-// Shared processing — records the donation and returns a short note. Kesher sends
+// Shared processing - records the donation and returns a short note. Kesher sends
 // TWO shapes that we correlate by obligationRef:
 //   A) transaction confirmation (GET): { total, addData(=campaignId), isSucces,
-//      transactionNumber, obligationRef, moreData(=group?) } — has the amount+campaign.
+//      transactionNumber, obligationRef, moreData(=group?) } - has the amount+campaign.
 //   B) obligation/customer event (POST): { Type, Customer{FirstName,LastName,Phone,
-//      Mail}, Obligation{Sum, PaymentPageNum, ObligationReference} } — has the donor.
+//      Mail}, Obligation{Sum, PaymentPageNum, ObligationReference} } - has the donor.
 async function handle(body: Record<string, unknown>): Promise<string> {
   const supabase = await createServiceClient()
 
-  // ── Format A: transaction confirmation — record the donation ──
+  // ── Format A: transaction confirmation - record the donation ──
   if (body.isSucces !== undefined || body.transactionNumber !== undefined) {
     const success = String(body.isSucces ?? '').toLowerCase() === 'true'
     if (!success) return `ignored: isSucces=${body.isSucces}`
@@ -141,7 +141,7 @@ async function handle(body: Record<string, unknown>): Promise<string> {
     }
 
     // Fallback: Kesher's Format-B obligation event (with the Customer block) often
-    // doesn't arrive — or not in time — which left the donation nameless (shown as
+    // doesn't arrive - or not in time - which left the donation nameless (shown as
     // "אנונימי"). Recover the donor from the INTENT the donor filled right before
     // paying: match by amount within a recent window, preferring an exact amount
     // match, else the single most-recent named intent in the last 12 minutes.
@@ -174,7 +174,7 @@ async function handle(body: Record<string, unknown>): Promise<string> {
     }
 
     // A הו"ק may already be recorded from its establishment event (Format B) with a
-    // future first-charge date — dedup on the obligation ref so this charge doesn't
+    // future first-charge date - dedup on the obligation ref so this charge doesn't
     // double it.
     const alreadyHok = obligationRef ? await hokAlreadyRecorded(supabase, campaignId, obligationRef) : false
     const { data: existing } = await supabase.from('donations').select('id').eq('kesher_transaction_id', txn).maybeSingle()
@@ -211,7 +211,7 @@ async function handle(body: Record<string, unknown>): Promise<string> {
     return (existing || alreadyHok) ? `duplicate: txn ${txn}${alreadyHok ? ` (obligation ${obligationRef} already recorded)` : ''}` : `recorded: ₪${amount} txn ${txn} (${donorName || '?'}, ${donorPhone || '?'}) -> ${campaignId}`
   }
 
-  // ── Format B: obligation/customer event — record the הו"ק at establishment ──
+  // ── Format B: obligation/customer event - record the הו"ק at establishment ──
   // (handles future-dated first charges that never send a Format A on setup day)
   if (body.Customer && body.Obligation) {
     return await recordObligationHok(supabase, body)
@@ -255,7 +255,7 @@ async function logAndHandle(body: Record<string, unknown>, ip: string, method: s
 
 export async function POST(req: NextRequest) {
   if (!webhookAuthorized(req)) {
-    console.warn('Kesher webhook: rejected — bad/missing secret')
+    console.warn('Kesher webhook: rejected - bad/missing secret')
     return NextResponse.json({ ok: true })
   }
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
@@ -275,12 +275,12 @@ export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url)
   if (searchParams.size === 0) return NextResponse.json({ ok: true, service: 'kafool-kesher-webhook' })
   if (!webhookAuthorized(req)) {
-    console.warn('Kesher webhook (GET): rejected — bad/missing secret')
+    console.warn('Kesher webhook (GET): rejected - bad/missing secret')
     return NextResponse.json({ ok: true })
   }
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
   const body: Record<string, unknown> = {}
-  // `key` is our auth secret, not part of the provider's payload — exclude it.
+  // `key` is our auth secret, not part of the provider's payload - exclude it.
   searchParams.forEach((value, key) => { if (key !== 'key') body[key] = value })
   await logAndHandle(body, ip, 'GET')
   return NextResponse.json({ ok: true })

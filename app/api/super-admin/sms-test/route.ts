@@ -5,7 +5,7 @@ export const runtime = 'nodejs'
 const BASE = 'https://www.call2all.co.il/ym/api'
 
 // Super-admin diagnostic: sends a test SMS through Yemot with the PRODUCTION env,
-// and returns the raw Yemot response + which sender was actually used — so we can
+// and returns the raw Yemot response + which sender was actually used - so we can
 // tell "SMS_SENDER missing in Vercel" from "operator blocks the textual sender".
 export async function POST(req: NextRequest) {
   const supabase = await createClient()
@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
 
   const apiKey = process.env.YEMOT_API_KEY || ''
   const from = (process.env.SMS_SENDER || '').trim()
-  const message = `בדיקת שולח ${from || '(ברירת מחדל)'} — הודעת בדיקה ממערכת כפול`
+  const message = `בדיקת שולח ${from || '(ברירת מחדל)'} - הודעת בדיקה ממערכת כפול`
 
   const url = new URL(`${BASE}/SendSms`)
   url.searchParams.set('phones', phone)

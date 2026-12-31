@@ -6,7 +6,7 @@ import MarketingHeader from './MarketingHeader'
 // The marketing header (with site nav + accessibility widget) belongs only on the
 // informational pages. Campaign donation pages ([slug], /donate, /thanks, /g/...)
 // render their own dedicated header and accessibility widget, so we must NOT add
-// the marketing header on top of them — otherwise the header/widget appear twice.
+// the marketing header on top of them - otherwise the header/widget appear twice.
 // The home + about/design/faq/contact now live in the (marketing) route group
 // with their own chrome, so only the legal pages here still use this header.
 export const MARKETING_PATHS = [

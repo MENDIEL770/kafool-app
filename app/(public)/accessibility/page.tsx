@@ -1,6 +1,6 @@
 import Link from 'next/link'
 
-export const metadata = { title: 'הצהרת נגישות — Kafool' }
+export const metadata = { title: 'הצהרת נגישות - Kafool' }
 
 const CONTACT_EMAIL = 'admin@kafool.com'
 const CONTACT_PHONE = '0535035770'
@@ -27,7 +27,7 @@ export default function AccessibilityPage() {
         <div className="bg-blue-50 border border-blue-200 rounded-2xl p-6 space-y-2">
           <h2 className="font-bold text-blue-800">רמת הציות</h2>
           <p className="text-blue-700 text-sm leading-relaxed">
-            האתר הונגש בהתאם לדרישות <strong>תקנות שוויון זכויות לאנשים עם מוגבלות (התאמות נגישות לשירות), התשע״ג–2013</strong>,
+            האתר הונגש בהתאם לדרישות <strong>תקנות שוויון זכויות לאנשים עם מוגבלות (התאמות נגישות לשירות), התשע״ג-2013</strong>,
             ולתקן הישראלי <strong>ת״י 5568</strong> לנגישות תכנים באינטרנט, המבוסס על הנחיות <strong>WCAG 2.1</strong> ברמה <strong>AA</strong>.
           </p>
         </div>
@@ -62,9 +62,9 @@ export default function AccessibilityPage() {
         <section className="space-y-3">
           <h2 className="text-xl font-bold text-gray-800">מגבלות ידועות</h2>
           <p className="text-gray-600 text-sm leading-relaxed">
-            אנו עושים מאמץ מתמשך לשפר את נגישות האתר ועורכים בדיקות שוטפות. עם זאת, ייתכן שחלקים מסוימים —
+            אנו עושים מאמץ מתמשך לשפר את נגישות האתר ועורכים בדיקות שוטפות. עם זאת, ייתכן שחלקים מסוימים -
             ובפרט תכנים שהועלו על ידי מנהלי קמפיינים (תמונות, קבצים מצורפים או סרטונים חיצוניים המוטמעים מצדדים שלישיים
-            כגון YouTube) — טרם הונגשו במלואם או שאינם בשליטתנו המלאה. אנו פועלים לתקן ליקויים אלה ככל שהם מתגלים.
+            כגון YouTube) - טרם הונגשו במלואם או שאינם בשליטתנו המלאה. אנו פועלים לתקן ליקויים אלה ככל שהם מתגלים.
             נכון לתאריך {today} לא ידועות לנו מגבלות נגישות מהותיות נוספות.
           </p>
         </section>
@@ -72,14 +72,14 @@ export default function AccessibilityPage() {
         <section className="space-y-3">
           <h2 className="text-xl font-bold text-gray-800">פנייה לרכז הנגישות ודיווח על תקלה</h2>
           <p className="text-gray-600 text-sm leading-relaxed">
-            אם נתקלת בבעיית נגישות, או שיש לך הצעה לשיפור — נשמח שתפנה אלינו. נטפל בפנייתך בהקדם האפשרי.
+            אם נתקלת בבעיית נגישות, או שיש לך הצעה לשיפור - נשמח שתפנה אלינו. נטפל בפנייתך בהקדם האפשרי.
             בפנייתך נא לפרט את העמוד שבו נתקלת בבעיה, את מהות הבעיה, סוג הדפדפן והמכשיר שבהם השתמשת.
           </p>
           <div className="bg-gray-50 rounded-2xl p-5 space-y-2 text-sm text-gray-700">
             <p><strong>רכז הנגישות:</strong> מנדי אלהרר</p>
             <p><strong>דוא״ל:</strong> <a href={`mailto:${CONTACT_EMAIL}`} className="text-blue-600 hover:underline" dir="ltr">{CONTACT_EMAIL}</a></p>
             <p><strong>טלפון:</strong> <a href={`tel:${CONTACT_PHONE}`} className="text-blue-600 hover:underline" dir="ltr">053-503-5770</a></p>
-            <p><strong>שעות מענה:</strong> ימים א׳–ה׳, 09:00–18:00</p>
+            <p><strong>שעות מענה:</strong> ימים א׳-ה׳, 09:00-18:00</p>
           </div>
           <p className="text-gray-500 text-xs leading-relaxed">
             אם פנייתך בנושא נגישות לא נענתה לשביעות רצונך, באפשרותך לפנות לנציבות שוויון זכויות לאנשים עם מוגבלות

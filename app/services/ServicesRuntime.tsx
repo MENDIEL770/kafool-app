@@ -4,7 +4,7 @@ import { useEffect } from 'react'
 
 // Ported from the prototype's componentDidMount: scroll-reveals, the count-up
 // numbers and the timeline fill. Runs against the rendered .kp DOM. Everything
-// is progressive — the content is fully visible even if this never runs
+// is progressive - the content is fully visible even if this never runs
 // (reduced-motion / JS off): .rv starts hidden only once .anim-ready is added.
 //
 // Kept off the scroll path on purpose: reveals use IntersectionObserver, and the

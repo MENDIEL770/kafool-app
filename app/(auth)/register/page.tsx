@@ -9,7 +9,7 @@ import AuthAmbience from '@/components/AuthAmbience'
 
 const BENEFITS = [
   'דף גיוס מעוצב באוויר תוך 5 דקות',
-  'תרומה מאובטחת בתוך הדף — בלי הפניות החוצה',
+  'תרומה מאובטחת בתוך הדף - בלי הפניות החוצה',
   'תשלום הוגן בסכום קבוע, בלי אחוזים מהתרומות',
   'ליווי אישי, עיצוב גרפי ודוחות בזמן אמת',
 ]
@@ -96,7 +96,7 @@ export default function RegisterPage() {
     <div className="min-h-screen bg-slate-950 flex relative overflow-hidden" dir="rtl">
       <AuthAmbience />
 
-      {/* Right panel — branding (first in RTL) */}
+      {/* Right panel - branding (first in RTL) */}
       <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800 flex-col justify-between p-12 relative z-10">
         <div className="flex justify-center pt-2">
           <KafoolLogoIntro variant="light" className="w-64 xl:w-72" />
@@ -105,7 +105,7 @@ export default function RegisterPage() {
         <div className="space-y-7 max-w-sm mx-auto w-full">
           <div className="text-center space-y-2">
             <h1 className="text-3xl font-black text-white leading-tight">
-              מצטרפים היום —<br />מגייסים כבר השבוע
+              מצטרפים היום -<br />מגייסים כבר השבוע
             </h1>
             <p className="text-blue-200 text-sm">כל מה שצריך כדי להרים קמפיין מצליח</p>
           </div>
@@ -123,14 +123,14 @@ export default function RegisterPage() {
 
           <div className="flex items-center justify-center gap-2 text-blue-200/90 text-xs bg-white/10 border border-white/15 rounded-2xl px-4 py-3">
             <Sparkles className="w-4 h-4 shrink-0" />
-            ההרשמה ללא עלות — משלמים רק כשמקימים קמפיין
+            ההרשמה ללא עלות - משלמים רק כשמקימים קמפיין
           </div>
         </div>
 
         <p className="text-blue-300 text-xs text-center">© 2025 Kafool. כל הזכויות שמורות.</p>
       </div>
 
-      {/* Left panel — form */}
+      {/* Left panel - form */}
       <div className="flex-1 flex items-center justify-center p-6 relative z-10">
         <div className="w-full max-w-sm space-y-7">
 

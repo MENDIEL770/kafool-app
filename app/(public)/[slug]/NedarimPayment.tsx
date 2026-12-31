@@ -58,7 +58,7 @@ export default function NedarimPayment({
         const v = d.Value || {}
         // STRICT success: Nedarim must explicitly report OK/Success AND return a
         // real transaction/approval id. A declined charge can still carry a
-        // TransactionId, so presence-of-id alone is NOT success — otherwise the
+        // TransactionId, so presence-of-id alone is NOT success - otherwise the
         // donor gets a thank-you for a payment that never went through. Never
         // fabricate an id: no real id ⇒ treat as failure.
         const statusStr = String(v.Status ?? v.status ?? '').trim().toLowerCase()
@@ -68,7 +68,7 @@ export default function NedarimPayment({
         const ok = !explicitFail && !!realTxnId
         if (ok) {
           // Record the donation from the client as a reliable backstop to the
-          // server CallBack (idempotent — both dedupe on the transaction id),
+          // server CallBack (idempotent - both dedupe on the transaction id),
           // then show the thank-you page.
           const transactionId = realTxnId
           ;(async () => {
@@ -84,7 +84,7 @@ export default function NedarimPayment({
           })()
         } else {
           setStatus('error')
-          setError(v.Message || v.message || (en ? 'Payment was not completed — please try again' : 'התשלום לא הושלם — נסו שוב'))
+          setError(v.Message || v.message || (en ? 'Payment was not completed - please try again' : 'התשלום לא הושלם - נסו שוב'))
         }
       }
     }
@@ -128,7 +128,7 @@ export default function NedarimPayment({
         ref={frameRef}
         src={`${NEDARIM_IFRAME}?Mosad=${encodeURIComponent(mosad)}`}
         style={{ width: '100%', height, border: 'none' }}
-        title={en ? 'Secure payment — Nedarim Plus' : 'תשלום מאובטח — נדרים פלוס'}
+        title={en ? 'Secure payment - Nedarim Plus' : 'תשלום מאובטח - נדרים פלוס'}
         allow="payment"
       />
 
@@ -151,7 +151,7 @@ export default function NedarimPayment({
         <button onClick={onBack} className="w-full text-xs text-gray-400 hover:text-gray-600">
           {en ? '← Back to details' : '← חזרה לפרטים'}
         </button>
-        <p className="text-center text-xs text-gray-400">{en ? 'Secure payment — Nedarim Plus' : 'תשלום מאובטח — נדרים פלוס'}</p>
+        <p className="text-center text-xs text-gray-400">{en ? 'Secure payment - Nedarim Plus' : 'תשלום מאובטח - נדרים פלוס'}</p>
       </div>
     </div>
   )

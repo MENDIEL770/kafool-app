@@ -22,7 +22,7 @@ export default function FeaturedCampaignsAdmin({ campaigns }: { campaigns: Featu
       if (!res.ok) throw new Error()
     } catch {
       setRows(rs => rs.map(r => (r.id === id ? { ...r, show_on_homepage: !show } : r)))
-      alert('העדכון נכשל — ודא שהעמודה show_on_homepage קיימת בטבלת campaigns.')
+      alert('העדכון נכשל - ודא שהעמודה show_on_homepage קיימת בטבלת campaigns.')
     }
     setBusy(null)
   }

@@ -55,7 +55,7 @@ export async function compressImage(file: File, maxDim = 1920, quality = 0.85): 
  */
 export async function uploadImage(file: File, path: string): Promise<string> {
   // Always downscale to a web-friendly size (compressImage is a no-op for small /
-  // vector / animated files) — previously images up to 10MB were uploaded as-is,
+  // vector / animated files) - previously images up to 10MB were uploaded as-is,
   // so donors downloaded full-resolution photos. 1920px @ 0.82 is plenty for web.
   let toSend = await compressImage(file, 1920, 0.82)
   if (toSend.size > MAX_UPLOAD_BYTES) {
@@ -104,9 +104,9 @@ async function signUpload(path: string, ext: string): Promise<{ fullPath: string
 
 /**
  * Upload a campaign video straight to Supabase Storage (via a signed URL, like
- * images — so it bypasses Vercel's ~4.5MB function-body limit). No compression:
+ * images - so it bypasses Vercel's ~4.5MB function-body limit). No compression:
  * videos are stored as-is, capped at MAX_VIDEO_BYTES (100MB). Reports upload
- * progress (0–100) via onProgress; uses a raw XHR PUT for real progress and
+ * progress (0-100) via onProgress; uses a raw XHR PUT for real progress and
  * falls back to the SDK (no progress) if that fails. Returns the public URL.
  */
 export async function uploadVideo(file: File, path: string, onProgress?: (pct: number) => void): Promise<string> {

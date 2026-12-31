@@ -49,16 +49,16 @@ export async function POST(request: Request) {
     }
 
     // Notify the admin by SMS with the lead details + WhatsApp link.
-    // IMPORTANT: await it — un-awaited work gets dropped when the serverless fn returns.
+    // IMPORTANT: await it - un-awaited work gets dropped when the serverless fn returns.
     const apiKey = process.env.YEMOT_API_KEY
     if (apiKey) {
       const wa = waLink(phone)
       // A campaign-open request (from the dashboard) carries source
-      // "campaign-request:<type>" — give it a distinct, obvious SMS header.
+      // "campaign-request:<type>" - give it a distinct, obvious SMS header.
       const isCampaignRequest = (source || '').startsWith('campaign-request')
       const typeLabel = ({ donation: 'קמפיין רגיל', kaparot: 'דף כפרות', products: 'דף מכירות' } as Record<string, string>)[(source || '').split(':')[1]] || ''
       const header = isCampaignRequest
-        ? `🆕 בקשת דף גיוס חדש${typeLabel ? ` — ${typeLabel}` : ''}`
+        ? `🆕 בקשת דף גיוס חדש${typeLabel ? ` - ${typeLabel}` : ''}`
         : 'ליד חדש בכפול'
       const sms = [
         header,

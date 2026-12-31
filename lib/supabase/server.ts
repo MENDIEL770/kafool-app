@@ -20,7 +20,7 @@ export async function createClient() {
               cookieStore.set(name, value, options)
             )
           } catch {
-            // Called from Server Component — middleware handles refresh
+            // Called from Server Component - middleware handles refresh
           }
         },
       },
@@ -31,7 +31,7 @@ export async function createClient() {
 // A TRUE service-role client: no session cookies, so it always authorizes as
 // the service role and bypasses RLS. (The previous SSR-based version carried the
 // caller's session cookies, so inside an authenticated request it acted as that
-// user — not the service role — which silently broke RLS-protected writes.)
+// user - not the service role - which silently broke RLS-protected writes.)
 export async function createServiceClient() {
   return createSupabaseClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -41,7 +41,7 @@ export async function createServiceClient() {
 }
 
 // One auth lookup per request. A dashboard navigation used to verify the session
-// 3–4 times (proxy, layout, getContext, page); each is a network round trip to
+// 3-4 times (proxy, layout, getContext, page); each is a network round trip to
 // Supabase Auth. React's cache() shares the result within a single server render.
 export const getAuthUser = cache(async () => {
   const supabase = await createClient()

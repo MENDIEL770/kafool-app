@@ -10,7 +10,7 @@ import SiteFooterLinks from '@/components/site/SiteFooterLinks'
 const WA = 'https://wa.me/972535035770?text=' + encodeURIComponent('שלום, אני רוצה לשמוע על שירות הקמפיין המלא של כפול.')
 
 export const metadata: Metadata = {
-  title: 'שירות קמפיין מלא — כפול',
+  title: 'שירות קמפיין מלא - כפול',
   description: 'עיצוב, כתיבה, אסטרטגיה, דף גיוס וליווי צמוד. שירות קמפיין מלא למוסדות ועמותות, מול בן אדם אחד. בדקו כמה הקמפיין שלכם מוכן.',
 }
 
@@ -45,7 +45,7 @@ export default function ServicesPage() {
     <div className="kp" dir="rtl" id="top" style={{ position: 'relative' }}>
       <ServicesRuntime />
 
-      {/* Top nav — sits over the hero and scrolls away with it */}
+      {/* Top nav - sits over the hero and scrolls away with it */}
       <div style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 20 }}>
         <nav className="glass" aria-label="ניווט ראשי" style={navH}>
           <a href="#top" aria-label="כפול, לראש הדף" style={{ display: 'flex', alignItems: 'center', minHeight: 44 }}><NavLogo /></a>
@@ -115,7 +115,7 @@ export default function ServicesPage() {
       </section>
       </div>
 
-      {/* Photo band — what the donor actually sees */}
+      {/* Photo band - what the donor actually sees */}
       <section className="photo-band" aria-label="דף הגיוס בטלפון של התורם">
         <Image src="/marketing/phone-ogen-office.jpg" alt="יד מחזיקה טלפון עם דף הגיוס של הקמפיין קובעים עוגן בשירגאו" fill sizes="(max-width: 899px) 180vw, 100vw" style={{ objectFit: 'cover', objectPosition: '9% center' }} />
         <div className="photo-shade" aria-hidden="true" />

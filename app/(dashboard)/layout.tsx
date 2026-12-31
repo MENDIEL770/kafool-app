@@ -26,7 +26,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   let contextOrgName: string | null = (profile as { organizations?: { name: string } }).organizations?.name ?? null
   let contextOrgStatus: string | undefined = (profile as { organizations?: { status: string } }).organizations?.status
   // The scoped org (super admin inside another org) and the WhatsApp switch
-  // don't depend on each other — fetch them together.
+  // don't depend on each other - fetch them together.
   const [scopedOrg, wa] = await Promise.all([
     ctx.isSuperAdmin && ctx.orgId
       ? supabase.from('organizations').select('name, status').eq('id', ctx.orgId).single().then(r => r.data)

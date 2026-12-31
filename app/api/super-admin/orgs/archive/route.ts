@@ -6,7 +6,7 @@ import { createClient as createAdmin } from '@supabase/supabase-js'
 // campaigns that were live under it get the same archived_at stamp, which hides
 // them from the admin lists and the public site. Restore clears exactly those
 // stamps, so campaigns archived earlier on their own stay archived.
-// (Hard delete was removed on purpose — donations reference the org with
+// (Hard delete was removed on purpose - donations reference the org with
 // ON DELETE RESTRICT, so the database would refuse it anyway.)
 export async function POST(req: NextRequest) {
   const supabase = await createClient()

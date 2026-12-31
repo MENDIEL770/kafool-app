@@ -18,7 +18,7 @@
  */
 export function webhookAuthorized(req: Request): boolean {
   const secret = process.env.WEBHOOK_SECRET
-  if (!secret) return true // not configured yet — don't block live donations
+  if (!secret) return true // not configured yet - don't block live donations
   const url = new URL(req.url)
   const provided = url.searchParams.get('key') || req.headers.get('x-webhook-secret') || ''
   return provided === secret

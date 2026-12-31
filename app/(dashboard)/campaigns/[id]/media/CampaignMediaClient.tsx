@@ -16,7 +16,7 @@ function ytThumb(url: string): string | null {
   const m = (url || '').match(/(?:youtube\.com\/.*[?&]v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([\w-]{11})/)
   return m ? `https://img.youtube.com/vi/${m[1]}/hqdefault.jpg` : null
 }
-// An uploaded video file (not a YouTube/Vimeo/Drive link) — supports frame capture.
+// An uploaded video file (not a YouTube/Vimeo/Drive link) - supports frame capture.
 function isFileVideo(url: string): boolean {
   return /\.(mp4|webm|mov|m4v|ogg)(\?|$)/i.test(url || '') || /supabase\.co\/storage/i.test(url || '')
 }
@@ -304,9 +304,9 @@ export function PlanEditor({ plan, lang, foreignSym = '$', uploading, isFirst, i
         </div>
         {lang === 'en' && (
           <div>
-            <label className="text-[11px] text-gray-400">סכום ב-{foreignSym} — לתצוגה באנגלית (אם ריק, יומר אוטומטית מהשקל)</label>
+            <label className="text-[11px] text-gray-400">סכום ב-{foreignSym} - לתצוגה באנגלית (אם ריק, יומר אוטומטית מהשקל)</label>
             <input type="number" value={plan.amount_usd ?? ''} onChange={e => onChange({ amount_usd: e.target.value === '' ? null : (Number(e.target.value) || 0) })}
-              placeholder="למשל 50 — אם ריק, יומר אוטומטית מהשקל" dir="ltr"
+              placeholder="למשל 50 - אם ריק, יומר אוטומטית מהשקל" dir="ltr"
               className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-400" />
           </div>
         )}
@@ -370,7 +370,7 @@ export function PlanEditor({ plan, lang, foreignSym = '$', uploading, isFirst, i
 /* ─── Main Component ─── */
 /* ─── Custom (hidden) donation link builder ───
    Produces a shareable URL that opens the donation form pre-filled with a set
-   amount / type / duration — WITHOUT adding a button to the public page. E.g. a
+   amount / type / duration - WITHOUT adding a button to the public page. E.g. a
    credit-card standing-order link to hand out privately. Relies on the public
    page's ?amt= / &m=hok / &months= prefill. */
 function CustomLinkBuilder({ slug }: { slug: string }) {
@@ -391,7 +391,7 @@ function CustomLinkBuilder({ slug }: { slug: string }) {
         <p className="text-sm font-bold text-gray-800">קישור תרומה מותאם אישית</p>
       </div>
       <p className="text-[11px] text-gray-400 leading-snug">
-        צור קישור שפותח ישירות טופס תרומה בסכום ובסוג שתבחר — <strong>בלי להופיע ככפתור בדף הציבורי</strong>. שימושי למשל לחיוב אשראי בהוראת קבע שנשלח באופן פרטי.
+        צור קישור שפותח ישירות טופס תרומה בסכום ובסוג שתבחר - <strong>בלי להופיע ככפתור בדף הציבורי</strong>. שימושי למשל לחיוב אשראי בהוראת קבע שנשלח באופן פרטי.
       </p>
       <div className="grid grid-cols-2 gap-2">
         <div>
@@ -450,7 +450,7 @@ export default function CampaignMediaClient({
   const [tab, setTab] = useState<Tab>('banner')
   const [viewMode, setViewMode] = useState<'desktop' | 'mobile'>('desktop')
 
-  // Banner state — multiple rotating banners
+  // Banner state - multiple rotating banners
   const initialBanners: string[] =
     (initialSettings.banners as { url: string; sort_order: number }[] | undefined)?.length
       ? [...(initialSettings.banners as { url: string; sort_order: number }[])].sort((a, b) => a.sort_order - b.sort_order).map(b => b.url)
@@ -459,7 +459,7 @@ export default function CampaignMediaClient({
   const [uploadingBanner, setUploadingBanner] = useState(false)
   const bannerRef = useRef<HTMLInputElement>(null)
 
-  // Dedicated mobile banners (optional) — shown only on phones
+  // Dedicated mobile banners (optional) - shown only on phones
   const initialMobileBanners: string[] =
     (initialSettings.mobile_banners as { url: string; sort_order: number }[] | undefined)?.length
       ? [...(initialSettings.mobile_banners as { url: string; sort_order: number }[])].sort((a, b) => a.sort_order - b.sort_order).map(b => b.url)
@@ -468,7 +468,7 @@ export default function CampaignMediaClient({
   const [uploadingMobileBanner, setUploadingMobileBanner] = useState(false)
   const mobileBannerRef = useRef<HTMLInputElement>(null)
 
-  // Parallel English banner sets — shown on the public page when the site is in
+  // Parallel English banner sets - shown on the public page when the site is in
   // English (falls back to the Hebrew banners when none uploaded). One language
   // toggle drives all the banner uploaders below.
   const urlsFrom = (v: unknown): string[] =>
@@ -516,7 +516,7 @@ export default function CampaignMediaClient({
     router.refresh()
   }
 
-  // Reorder a gallery image — swaps sort_order with its neighbour in the DB.
+  // Reorder a gallery image - swaps sort_order with its neighbour in the DB.
   async function moveGalleryItem(i: number, dir: -1 | 1) {
     const j = i + dir
     if (j < 0 || j >= gallery.length) return
@@ -530,7 +530,7 @@ export default function CampaignMediaClient({
     router.refresh()
   }
 
-  // Donation buttons (plans) state — each button: amount + optional design + label
+  // Donation buttons (plans) state - each button: amount + optional design + label
   const initialPlans: DonationPlan[] =
     (initialSettings.donation_plans as DonationPlan[] | undefined) ||
     (((initialSettings.donation_amounts as number[]) || [180, 360, 720, 1800, 3600]).map(amount => ({ amount })))
@@ -552,18 +552,18 @@ export default function CampaignMediaClient({
   )
   const [uploadingOther, setUploadingOther] = useState(false)
   const [donateCta, setDonateCta] = useState<string>((initialSettings.donate_cta as string) || '')
-  // Custom forms + pre-step (defined in the "התאמות אישיות" tab) — for the
+  // Custom forms + pre-step (defined in the "התאמות אישיות" tab) - for the
   // per-button "which form opens" selector.
   const campaignCustomForms: FormOption[] = Array.isArray(initialSettings.custom_forms)
     ? (initialSettings.custom_forms as { id: string; name: string }[]).map(f => ({ id: f.id, name: f.name }))
     : []
   // The "pre-step" button option is offered whenever a pre-step is configured
-  // (choice/info/consent) — activation is per-button, not a global flag.
+  // (choice/info/consent) - activation is per-button, not a global flag.
   const campaignPreStepEnabled = !!(initialSettings.pre_donation_step as { enabled?: boolean } | undefined)?.enabled
   const [savingAmounts, setSavingAmounts] = useState(false)
   const [savedAmounts, setSavedAmounts] = useState(false)
 
-  // Campaign videos (YouTube/Vimeo) — main video shows on the banner + social
+  // Campaign videos (YouTube/Vimeo) - main video shows on the banner + social
   // preview; all videos show above the donate button and the About section.
   const initialVideos: { url: string; title: string; thumb: string }[] = (() => {
     const raw = (initialSettings.videos as (string | { url: string; title?: string; thumb?: string })[] | undefined)?.length
@@ -637,7 +637,7 @@ export default function CampaignMediaClient({
     router.refresh()
   }
 
-  /* ─── Upload helper — uses server-side API to bypass RLS ─── */
+  /* ─── Upload helper - uses server-side API to bypass RLS ─── */
   // Shrink oversized images in the browser before upload. Banners are often
   // multi-MB photos that blow past the serverless upload limit (~4.5MB) and fail
   // silently; capping the width (keeping the aspect ratio) and re-encoding as JPEG
@@ -673,7 +673,7 @@ export default function CampaignMediaClient({
     return url
   }
 
-  /* ─── Banners (multiple, auto-rotating) — operate on the active language set ─── */
+  /* ─── Banners (multiple, auto-rotating) - operate on the active language set ─── */
   async function handleBannerUpload(files: FileList) {
     setUploadingBanner(true)
     let failed = 0
@@ -696,7 +696,7 @@ export default function CampaignMediaClient({
     })
   }
 
-  /* ─── Mobile banners (optional) — active language set ─── */
+  /* ─── Mobile banners (optional) - active language set ─── */
   async function handleMobileBannerUpload(files: FileList) {
     setUploadingMobileBanner(true)
     let failed = 0
@@ -854,7 +854,7 @@ export default function CampaignMediaClient({
     cta: p.cta?.trim() || null,
   }))
   async function savePlans() {
-    // הוראת קבע מחייבת מספר חודשי תרומה — חוסם שמירה אם חסר (בשתי השפות)
+    // הוראת קבע מחייבת מספר חודשי תרומה - חוסם שמירה אם חסר (בשתי השפות)
     const missingMonths = [...plans, ...plansEn].some(p => p.amount > 0 && p.payment_type === 'hok' && !(Number(p.months) >= 1))
     if (missingMonths) {
       alert('יש להגדיר מספר חודשי תרומה לכל כפתור של הוראת קבע.')
@@ -939,7 +939,7 @@ export default function CampaignMediaClient({
 
           {/* Left: controls */}
           <div className="space-y-6">
-            {/* language toggle — which language's banners you're editing */}
+            {/* language toggle - which language's banners you're editing */}
             <div className="flex flex-wrap items-center gap-2">
               <div className="inline-flex rounded-xl border border-gray-200 bg-gray-50 p-1 text-sm font-semibold">
                 {(['he', 'en'] as const).map(l => (
@@ -953,7 +953,7 @@ export default function CampaignMediaClient({
                 ))}
               </div>
               <span className="text-xs text-gray-400">
-                {bannerLang === 'en' ? 'באנרים למבקרים באנגלית (אם ריק — יוצגו באנרי העברית)' : 'ברירת המחדל'}
+                {bannerLang === 'en' ? 'באנרים למבקרים באנגלית (אם ריק - יוצגו באנרי העברית)' : 'ברירת המחדל'}
               </span>
             </div>
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6 space-y-6">
@@ -966,7 +966,7 @@ export default function CampaignMediaClient({
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <p className="font-semibold text-gray-800 text-sm">באנרים (מתחלפים אוטומטית)</p>
-                    <p className="text-xs text-gray-500">העלה כמה באנרים — הם יתחלפו לבד כל 4 שניות בראש עמוד הגיוס</p>
+                    <p className="text-xs text-gray-500">העלה כמה באנרים - הם יתחלפו לבד כל 4 שניות בראש עמוד הגיוס</p>
                   </div>
                   <button onClick={() => bannerRef.current?.click()} disabled={uploadingBanner}
                     className="kf-tap flex items-center gap-1.5 text-sm font-semibold text-blue-600 hover:text-blue-700 disabled:opacity-50 shrink-0">
@@ -1014,7 +1014,7 @@ export default function CampaignMediaClient({
                     </div>
                   ))}
                 </div>
-                <p className="text-[11px] text-gray-400 leading-snug">שמרו פרטים חשובים במרכז — הקצוות עשויים להיחתך. הסדר למעלה קובע את סדר ההתחלפות.</p>
+                <p className="text-[11px] text-gray-400 leading-snug">שמרו פרטים חשובים במרכז - הקצוות עשויים להיחתך. הסדר למעלה קובע את סדר ההתחלפות.</p>
               </div>
 
               {/* ─── Mobile banners (optional) ─── */}
@@ -1024,7 +1024,7 @@ export default function CampaignMediaClient({
                     <p className="font-semibold text-gray-800 text-sm flex items-center gap-1.5">
                       <Smartphone className="w-4 h-4 text-gray-400" /> באנרים לנייד (אופציונלי)
                     </p>
-                    <p className="text-xs text-gray-500">תמונה מותאמת לנייד. אם לא תעלה — יוצגו באנרי המחשב.</p>
+                    <p className="text-xs text-gray-500">תמונה מותאמת לנייד. אם לא תעלה - יוצגו באנרי המחשב.</p>
                   </div>
                   <button onClick={() => mobileBannerRef.current?.click()} disabled={uploadingMobileBanner}
                     className="kf-tap flex items-center gap-1.5 text-sm font-semibold text-blue-600 hover:text-blue-700 disabled:opacity-50 shrink-0">
@@ -1083,7 +1083,7 @@ export default function CampaignMediaClient({
                   { label: 'פורמט', value: 'PNG (רקע שקוף)' },
                   { label: 'משקל מקסימלי', value: 'עד 500KB' },
                 ]}
-                hint="רקע שקוף (PNG) מומלץ — כך הלוגו משתלב יפה בכל רקע."
+                hint="רקע שקוף (PNG) מומלץ - כך הלוגו משתלב יפה בכל רקע."
                 currentUrl={logoUrl}
                 onUpload={handleLogoUpload}
                 uploading={uploadingLogo}
@@ -1099,7 +1099,7 @@ export default function CampaignMediaClient({
                   { label: 'פורמט', value: 'JPG / PNG' },
                   { label: 'משקל מקסימלי', value: 'עד 2MB' },
                 ]}
-                hint="שמרו טקסט ופרטים חשובים במרכז. אם לא תעלו תמונה — תיווצר אוטומטית תמונת שיתוף ממותגת."
+                hint="שמרו טקסט ופרטים חשובים במרכז. אם לא תעלו תמונה - תיווצר אוטומטית תמונת שיתוף ממותגת."
                 currentUrl={shareImage}
                 onUpload={handleShareUpload}
                 uploading={uploadingShare}
@@ -1108,13 +1108,13 @@ export default function CampaignMediaClient({
 
               <div className="space-y-1">
                 <label className="text-sm font-medium text-gray-700">טקסט תצוגה מקדימה בשיתוף</label>
-                <p className="text-xs text-gray-400">הטקסט שמופיע מתחת לכותרת כששולחים את הקישור בוואטסאפ / פייסבוק וכו׳. אם ריק — לא יוצג טקסט מתחת לכותרת.</p>
+                <p className="text-xs text-gray-400">הטקסט שמופיע מתחת לכותרת כששולחים את הקישור בוואטסאפ / פייסבוק וכו׳. אם ריק - לא יוצג טקסט מתחת לכותרת.</p>
                 <textarea
                   value={shareText}
                   onChange={e => setShareText(e.target.value)}
                   rows={2}
                   maxLength={200}
-                  placeholder="למשל: כל תרומה מקרבת אותנו ליעד — הצטרפו עכשיו 💙"
+                  placeholder="למשל: כל תרומה מקרבת אותנו ליעד - הצטרפו עכשיו 💙"
                   className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-400 resize-none"
                 />
               </div>
@@ -1124,7 +1124,7 @@ export default function CampaignMediaClient({
                 sublabel="תקפוץ למבקר ל-5 שניות אחרי שגולל מעבר למקטע 'אודות'"
                 specs={[
                   { label: 'מידות מומלצות', value: '1080 × 1080 px' },
-                  { label: 'יחס', value: '1:1 (ריבוע) — מתאים לנייד ולמחשב' },
+                  { label: 'יחס', value: '1:1 (ריבוע) - מתאים לנייד ולמחשב' },
                   { label: 'פורמט', value: 'JPG / PNG' },
                   { label: 'משקל מקסימלי', value: 'עד 2MB' },
                 ]}
@@ -1223,7 +1223,7 @@ export default function CampaignMediaClient({
                 </div>
               ) : curBanners.length > 1 && (
                 <div className="mt-4 p-3 bg-blue-50 border border-blue-100 rounded-xl text-xs text-blue-700 text-center">
-                  {curBanners.length} באנרים — יתחלפו אוטומטית כל 4 שניות בעמוד הגיוס
+                  {curBanners.length} באנרים - יתחלפו אוטומטית כל 4 שניות בעמוד הגיוס
                 </div>
               )}
             </div>
@@ -1240,7 +1240,7 @@ export default function CampaignMediaClient({
               קישורי YouTube / Vimeo / Google Drive. הסרטון המסומן כ<strong>ראשי</strong> מופיע על באנר הקמפיין ובתצוגה לרשתות;
               כל הסרטונים מוצגים מעל כפתור התרומה ומעל מקטע &quot;אודות&quot;.
             </p>
-            <p className="text-[11px] text-amber-600 mt-1">💡 העלאת קובץ וידאו פחות מומלצת — היא מכבידה על טעינת האתר. עדיף קישור YouTube / Drive.</p>
+            <p className="text-[11px] text-amber-600 mt-1">💡 העלאת קובץ וידאו פחות מומלצת - היא מכבידה על טעינת האתר. עדיף קישור YouTube / Drive.</p>
           </div>
           <div className="p-6 space-y-4">
             <div className="space-y-3">
@@ -1257,7 +1257,7 @@ export default function CampaignMediaClient({
                     <input
                       value={v.url}
                       onChange={(e) => setVideoField(i, 'url', e.target.value)}
-                      placeholder="YouTube / Vimeo / Google Drive — הדבק קישור"
+                      placeholder="YouTube / Vimeo / Google Drive - הדבק קישור"
                       dir="ltr"
                       className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400"
                     />
@@ -1275,7 +1275,7 @@ export default function CampaignMediaClient({
                     <input
                       value={v.title}
                       onChange={(e) => setVideoField(i, 'title', e.target.value)}
-                      placeholder="כותרת לסרטון (אופציונלי) — מוצגת בסרטונים הנוספים"
+                      placeholder="כותרת לסרטון (אופציונלי) - מוצגת בסרטונים הנוספים"
                       className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400"
                     />
                     {/* preview image (custom thumbnail or auto YouTube thumb) */}
@@ -1314,7 +1314,7 @@ export default function CampaignMediaClient({
               <input type="checkbox" checked={showVideos} onChange={e => setShowVideos(e.target.checked)} className="w-4 h-4 accent-blue-600" />
               <span className="text-sm text-gray-700">הצג את הסרטונים בדף הקמפיין</span>
             </label>
-            <p className="text-[11px] text-gray-400 -mt-2">בטל סימון כדי להסתיר את מקטע הסרטונים מהדף הציבורי — מבלי למחוק את הסרטונים.</p>
+            <p className="text-[11px] text-gray-400 -mt-2">בטל סימון כדי להסתיר את מקטע הסרטונים מהדף הציבורי - מבלי למחוק את הסרטונים.</p>
 
             <label className="flex items-center gap-2 cursor-pointer bg-gray-50 border border-gray-100 rounded-xl px-3 py-2.5">
               <input type="checkbox" checked={bannerVideoButton} onChange={e => setBannerVideoButton(e.target.checked)} className="w-4 h-4 accent-blue-600" />
@@ -1443,7 +1443,7 @@ export default function CampaignMediaClient({
               className="w-full sm:w-auto sm:flex-1 min-w-0 border border-gray-200 rounded-lg px-3 py-1.5 text-sm bg-white outline-none focus:ring-2 focus:ring-blue-400" />
           </div>
 
-          {/* language toggle — which language's button designs you're editing */}
+          {/* language toggle - which language's button designs you're editing */}
           <div className="flex flex-wrap items-center gap-2">
             <div className="inline-flex rounded-xl border border-gray-200 bg-gray-50 p-1 text-sm font-semibold">
               {(['he', 'en'] as const).map(l => (
@@ -1458,7 +1458,7 @@ export default function CampaignMediaClient({
             </div>
             <span className="text-[11px] text-gray-400">
               {buttonLang === 'en'
-                ? 'סט כפתורים נפרד לאנגלית — סכומים, תמונות וכמות עצמאיים (אם ריק — מוצגים כפתורי העברית)'
+                ? 'סט כפתורים נפרד לאנגלית - סכומים, תמונות וכמות עצמאיים (אם ריק - מוצגים כפתורי העברית)'
                 : 'כפתורי ברירת המחדל (עברית)'}
             </span>
             {buttonLang === 'en' && plans.length > 0 && (
@@ -1469,7 +1469,7 @@ export default function CampaignMediaClient({
             )}
           </div>
 
-          {/* Plan editors — the list for the currently selected language */}
+          {/* Plan editors - the list for the currently selected language */}
           <div className="space-y-3">
             {activePlans.map((plan, i) => (
               <PlanEditor key={plan._cid || i} plan={plan} lang={buttonLang} foreignSym={foreignSym}
@@ -1497,7 +1497,7 @@ export default function CampaignMediaClient({
               </div>
             )}
 
-            {/* עיצוב לכפתור "סכום אחר" — נפרד לכל שפה (לפי הלשונית שנבחרה) */}
+            {/* עיצוב לכפתור "סכום אחר" - נפרד לכל שפה (לפי הלשונית שנבחרה) */}
             <div className="flex items-center gap-3 border border-gray-100 rounded-2xl p-3 bg-gray-50/50">
               <label className="w-16 h-16 rounded-full overflow-hidden shrink-0 cursor-pointer relative border-2 border-dashed border-gray-200 hover:border-blue-300 bg-white flex items-center justify-center group" title="עיצוב לכפתור סכום אחר">
                 {activeOther ? (
@@ -1511,8 +1511,8 @@ export default function CampaignMediaClient({
                 <input type="file" accept="image/*" className="hidden" onChange={e => { const f = e.target.files?.[0]; if (f) uploadOtherImage(f); e.target.value = '' }} />
               </label>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-bold text-gray-800">כפתור &quot;סכום אחר&quot; — {buttonLang === 'en' ? 'אנגלית' : 'עברית'}</p>
-                <p className="text-[11px] text-gray-400">עיצוב אופציונלי לכפתור שבו התורם מקליד סכום חופשי. בלי עיצוב — יוצג העיגול המקווקו הרגיל. {buttonLang === 'en' ? 'אם ריק — יוצג עיצוב העברית.' : ''}</p>
+                <p className="text-sm font-bold text-gray-800">כפתור &quot;סכום אחר&quot; - {buttonLang === 'en' ? 'אנגלית' : 'עברית'}</p>
+                <p className="text-[11px] text-gray-400">עיצוב אופציונלי לכפתור שבו התורם מקליד סכום חופשי. בלי עיצוב - יוצג העיגול המקווקו הרגיל. {buttonLang === 'en' ? 'אם ריק - יוצג עיצוב העברית.' : ''}</p>
               </div>
               {activeOther && (
                 <button onClick={() => setActiveOther(null)} className="kf-tap text-[10px] text-gray-400 hover:text-red-500 shrink-0" title="הסר עיצוב">הסר עיצוב</button>
@@ -1524,7 +1524,7 @@ export default function CampaignMediaClient({
               <p className="text-sm font-bold text-gray-800 mb-2">מיקום כפתור &quot;סכום אחר&quot;</p>
               <div className="grid grid-cols-2 gap-2">
                 {([
-                  ['grid', 'ברשימת הכפתורים', 'ככפתור נוסף בין הסכומים — עם אפשרות להעלאת גרפיקה'],
+                  ['grid', 'ברשימת הכפתורים', 'ככפתור נוסף בין הסכומים - עם אפשרות להעלאת גרפיקה'],
                   ['cta', 'ליד כפתור "לתרומה"', 'כפתור נפרד מימין לכפתור התרומה (פותח חלון להקלדת סכום)'],
                 ] as const).map(([val, title, desc]) => (
                   <button key={val} type="button" onClick={() => setOtherAmountPlacement(val)}
@@ -1537,10 +1537,10 @@ export default function CampaignMediaClient({
             </div>
           </div>
 
-          {/* Live preview — like the donation page (of the language you're editing) */}
+          {/* Live preview - like the donation page (of the language you're editing) */}
           {activePlans.some(p => p.amount > 0) && (
             <div className="p-5 bg-gray-50 rounded-2xl space-y-3">
-              <p className="text-xs text-gray-400 font-medium">תצוגה מקדימה — {buttonLang === 'en' ? 'אנגלית' : 'עברית'} (כמו בעמוד הגיוס)</p>
+              <p className="text-xs text-gray-400 font-medium">תצוגה מקדימה - {buttonLang === 'en' ? 'אנגלית' : 'עברית'} (כמו בעמוד הגיוס)</p>
               <div className="flex gap-4 flex-wrap">
                 {activePlans.filter(p => p.amount > 0).map((plan, i) => {
                   // English preview shows the foreign amount (explicit or "≈" from ₪); Hebrew shows ₪.

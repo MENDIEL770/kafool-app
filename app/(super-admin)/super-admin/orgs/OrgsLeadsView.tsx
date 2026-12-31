@@ -15,7 +15,7 @@ interface Org {
 
 export interface PlatformStats { totalRaised: number; orgCount: number; campaignCount: number; donationCount: number }
 
-// The leads pipeline was removed — organizations are added manually only
+// The leads pipeline was removed - organizations are added manually only
 // (the "ארגון חדש" button inside OrgsPageClient).
 export default function OrgsLeadsView({ orgs, raisedByOrg = {}, stats }: {
   orgs: Org[]; raisedByOrg?: Record<string, number>; stats?: PlatformStats

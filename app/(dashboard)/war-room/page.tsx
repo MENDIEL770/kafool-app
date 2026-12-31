@@ -160,7 +160,7 @@ export default function WarRoomPage() {
             <div key={c.id} className="flex items-center gap-3 p-3 bg-gray-700 rounded-xl">
               <span className="text-2xl">{medals[i] || ''}</span>
               <div className="flex-1">
-                <div className="font-medium text-gray-100">{Array.isArray(c.profiles) ? c.profiles[0]?.full_name : c.profiles?.full_name || '—'}</div>
+                <div className="font-medium text-gray-100">{Array.isArray(c.profiles) ? c.profiles[0]?.full_name : c.profiles?.full_name || '-'}</div>
               </div>
               <div className="text-green-400 font-bold">₪{(c.total_donated || 0).toLocaleString()}</div>
             </div>

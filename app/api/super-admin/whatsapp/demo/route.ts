@@ -8,11 +8,11 @@ export const maxDuration = 60
 
 const sleep = (ms: number) => new Promise<void>(r => setTimeout(r, ms))
 
-// Send a full sample of what a donation triggers — donor thank-you, the share
-// message (with an image), and the ambassador's update — built by the same code
+// Send a full sample of what a donation triggers - donor thank-you, the share
+// message (with an image), and the ambassador's update - built by the same code
 // as real donations, for a real campaign's title and wording. Sample donor /
 // ambassador data only; nothing is recorded and there is no SMS fallback.
-// Messages are spaced out (random 8–14s) on top of GreenAPI's own send delay.
+// Messages are spaced out (random 8-14s) on top of GreenAPI's own send delay.
 export async function POST(req: NextRequest) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()

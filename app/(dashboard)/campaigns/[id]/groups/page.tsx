@@ -211,7 +211,7 @@ function EditModal({ group, onClose, onSaved }: { group: Group; onClose: () => v
       .from('groups').select('id')
       .eq('campaign_id', group.campaign_id).eq('slug', slug).neq('id', group.id)
       .maybeSingle()
-    if (taken) { setSlugError('הכתובת (slug) כבר תפוסה בקמפיין — בחר אחרת'); setSaving(false); return }
+    if (taken) { setSlugError('הכתובת (slug) כבר תפוסה בקמפיין - בחר אחרת'); setSaving(false); return }
 
     const upd = {
       name: form.name,
@@ -665,7 +665,7 @@ function JoinLinkCard({ slug }: { slug?: string }) {
         <span className="text-sm font-bold text-blue-800">קישור לפתיחת קבוצות (טרום-קמפיין)</span>
       </div>
       <p className="text-[11px] text-gray-500 leading-snug">
-        שתף את הקישור עם הקהילה עוד לפני שהקמפיין יוצא לדרך. הנכנסים יראו <strong>רק את הבאנר הראשי וטופס לפתיחת קבוצת גיוס</strong> — לא את הקמפיין עצמו.
+        שתף את הקישור עם הקהילה עוד לפני שהקמפיין יוצא לדרך. הנכנסים יראו <strong>רק את הבאנר הראשי וטופס לפתיחת קבוצת גיוס</strong> - לא את הקמפיין עצמו.
       </p>
       <div className="flex items-center gap-2">
         <input readOnly value={link} dir="ltr" className="flex-1 bg-white border border-gray-200 rounded-lg px-3 py-2 text-xs text-gray-600" />
@@ -738,7 +738,7 @@ export default function GroupsPage() {
     if (!(Number(form.goal_amount) > 0)) { alert('יש להגדיר יעד גיוס לקבוצה'); return }
     setLoading(true)
     const supabase = createClient()
-    // The group belongs to the campaign's org — not the signed-in user's own org
+    // The group belongs to the campaign's org - not the signed-in user's own org
     // (a super admin working inside another org has a different/empty org_id).
     const { data: camp } = await supabase.from('campaigns').select('org_id').eq('id', campaignId).single()
     if (!camp?.org_id) { setLoading(false); alert('לא נמצא הארגון של הקמפיין. נסו לרענן את הדף.'); return }
@@ -832,7 +832,7 @@ export default function GroupsPage() {
         </div>
       </div>
 
-      {/* Pre-launch share link — community opens their own groups before launch */}
+      {/* Pre-launch share link - community opens their own groups before launch */}
       <JoinLinkCard slug={campaignInfo?.campaign_slug} />
 
       {/* Create form */}
@@ -1034,7 +1034,7 @@ export default function GroupsPage() {
                   </button>
                   <Link
                     href={`/campaigns/${campaignId}/groups/${g.id}/customize`}
-                    title="התאמה אישית — באנרים, כפתורים, אודות וצבע לדף הקבוצה"
+                    title="התאמה אישית - באנרים, כפתורים, אודות וצבע לדף הקבוצה"
                     className="p-1.5 rounded-lg text-gray-400 hover:bg-purple-50 hover:text-purple-600 transition-colors"
                   >
                     <Palette className="w-4 h-4" />

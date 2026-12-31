@@ -42,7 +42,7 @@ export default function LoginPage() {
       setError('ההתחברות עם גוגל נכשלה, נסו שוב')
       setGoogleLoading(false)
     }
-    // on success the browser navigates to Google — no need to reset loading
+    // on success the browser navigates to Google - no need to reset loading
   }
 
   async function handleLogin(e: React.FormEvent) {
@@ -67,7 +67,7 @@ export default function LoginPage() {
     <div className="min-h-screen bg-slate-950 flex relative overflow-hidden" dir="rtl">
       <AuthAmbience />
 
-      {/* Left panel — branding */}
+      {/* Left panel - branding */}
       <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800 flex-col justify-between p-12 relative z-10">
         <div className="flex justify-center pt-2">
           <KafoolLogoIntro variant="light" className="w-64 xl:w-72" />
@@ -75,10 +75,10 @@ export default function LoginPage() {
         <div className="space-y-8 py-6">
           <div className="space-y-2 text-center">
             <h1 className="text-3xl font-black text-white leading-tight">
-              כל הגיוס שלכם — חי, במקום אחד
+              כל הגיוס שלכם - חי, במקום אחד
             </h1>
             <p className="text-blue-200 text-sm leading-relaxed">
-              תרומות, הוראות קבע, טלפנים, עיצוב ודוחות — בזמן אמת
+              תרומות, הוראות קבע, טלפנים, עיצוב ודוחות - בזמן אמת
             </p>
           </div>
           <LoginShowcase />
@@ -86,7 +86,7 @@ export default function LoginPage() {
         <p className="text-blue-300 text-xs">© 2025 Kafool. כל הזכויות שמורות.</p>
       </div>
 
-      {/* Right panel — form */}
+      {/* Right panel - form */}
       <div className="flex-1 flex items-center justify-center p-6 relative z-10">
         <div className="w-full max-w-sm space-y-8">
           <div className="flex lg:hidden items-center gap-2 justify-center mb-2">
@@ -117,7 +117,7 @@ export default function LoginPage() {
             <div className="space-y-2">
               <label className="text-sm font-medium text-slate-300">סיסמה</label>
               {/* Eye is a flex sibling (not absolute) so it can never jump or be
-                  covered — and the browser's own reveal icon is hidden in CSS. */}
+                  covered - and the browser's own reveal icon is hidden in CSS. */}
               <div className="flex items-center bg-slate-800 border border-slate-700 rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-blue-500 transition-all">
                 <button
                   type="button"
@@ -205,7 +205,7 @@ export default function LoginPage() {
               href="https://plus.kafool.com/"
               className="w-full flex items-center justify-center gap-2 min-h-11 py-2.5 rounded-xl text-sm font-semibold text-violet-200 bg-violet-500/15 border border-violet-500/30 hover:bg-violet-500/25 transition-colors"
             >
-              📞 מערכת השגרירים — Kafool+
+              📞 מערכת השגרירים - Kafool+
             </a>
           </div>
         </div>

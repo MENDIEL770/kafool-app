@@ -195,7 +195,7 @@ function AmountSelector({
         className="w-full py-4 rounded-2xl text-white font-black text-lg shadow-lg disabled:opacity-50 transition-all hover:opacity-90 active:scale-95 flex items-center justify-center gap-2"
         style={{ backgroundColor: primaryColor }}
       >
-        {loading ? <><Loader2 className="w-5 h-5 animate-spin" /> מכין תשלום...</> : `לתשלום — ₪${finalAmount.toLocaleString()}`}
+        {loading ? <><Loader2 className="w-5 h-5 animate-spin" /> מכין תשלום...</> : `לתשלום - ₪${finalAmount.toLocaleString()}`}
       </button>
     </form>
   )

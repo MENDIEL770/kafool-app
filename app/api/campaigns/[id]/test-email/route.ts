@@ -6,7 +6,7 @@ import { sendThankYouEmail } from '@/lib/email'
 export const runtime = 'nodejs'
 
 // Send a test of the thank-you email to an address the manager types in, using
-// the (possibly unsaved) subject/body/image from the editor — rendered exactly
+// the (possibly unsaved) subject/body/image from the editor - rendered exactly
 // like the real one. Org-scoped.
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -14,7 +14,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 })
-  // RLS lets any user read an active campaign — require real ownership.
+  // RLS lets any user read an active campaign - require real ownership.
   if (!(await canManageCampaign(supabase, id))) return NextResponse.json({ error: 'אין הרשאה' }, { status: 403 })
   const { data: profile } = await supabase.from('profiles').select('org_id, role').eq('id', user.id).single()
   const { data: campaign } = await supabase.from('campaigns').select('title, org_id').eq('id', id).single()
@@ -29,6 +29,6 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 
   const tpl = { subject: String(body.subject || ''), body: String(body.body || ''), image: String(body.image || '') }
   const ok = await sendThankYouEmail(to, tpl, campaign.title || '')
-  if (!ok) return NextResponse.json({ error: 'שליחת המייל נכשלה — ודא שהמייל מוגדר במערכת (RESEND).' }, { status: 500 })
+  if (!ok) return NextResponse.json({ error: 'שליחת המייל נכשלה - ודא שהמייל מוגדר במערכת (RESEND).' }, { status: 500 })
   return NextResponse.json({ ok: true })
 }

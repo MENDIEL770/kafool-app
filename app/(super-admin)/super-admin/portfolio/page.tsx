@@ -10,7 +10,7 @@ export default async function SuperAdminPortfolioPage() {
   const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
   if (profile?.role !== 'super_admin') redirect('/dashboard')
 
-  // Labels are optional — if the table isn't created yet the query just returns
+  // Labels are optional - if the table isn't created yet the query just returns
   // null and the UI falls back to an empty managed list.
   const [itemsRes, labelsRes] = await Promise.all([
     supabase

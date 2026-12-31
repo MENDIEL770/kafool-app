@@ -1,14 +1,14 @@
 'use client'
 
 /**
- * MediaGuide — interactive, animated, RTL mockup that shows a client exactly
+ * MediaGuide - interactive, animated, RTL mockup that shows a client exactly
  * where every media asset lands on a Kafool fundraising page, plus a one-click
  * PDF export of all the requirements.
  *
  * Deps for the PDF export (lazy-loaded, install once):
  *   npm i jspdf html2canvas-pro
  *
- * The interactive part uses pure CSS transitions — no extra deps.
+ * The interactive part uses pure CSS transitions - no extra deps.
  * We use html2canvas-pro (not the original html2canvas) because it parses
  * Tailwind v4's oklch() color values, which the original throws on while
  * scanning the page stylesheets.
@@ -36,21 +36,21 @@ interface Media {
 }
 
 const MEDIA: Media[] = [
-  { id: 'hero-desktop', zone: 'hero', device: 'desktop', name: 'באנר עליון — דסקטופ', size: '1920 × 640 px', ratio: '3:1 (פנורמי)', format: 'JPG / WebP', maxWeight: '2MB', color: BRAND_BLUE },
-  { id: 'hero-mobile', zone: 'hero', device: 'mobile', name: 'באנר עליון — נייד', size: '1080 × 1350 px', ratio: '4:5 (או 1:1)', format: 'JPG / WebP', maxWeight: '2MB', color: '#4F46E5' },
+  { id: 'hero-desktop', zone: 'hero', device: 'desktop', name: 'באנר עליון - דסקטופ', size: '1920 × 640 px', ratio: '3:1 (פנורמי)', format: 'JPG / WebP', maxWeight: '2MB', color: BRAND_BLUE },
+  { id: 'hero-mobile', zone: 'hero', device: 'mobile', name: 'באנר עליון - נייד', size: '1080 × 1350 px', ratio: '4:5 (או 1:1)', format: 'JPG / WebP', maxWeight: '2MB', color: '#4F46E5' },
   { id: 'logo', zone: 'logo', name: 'לוגו הקמפיין', size: '500 × 500 px', ratio: '1:1', format: 'PNG שקוף', maxWeight: '500KB', color: '#059669' },
   { id: 'og', zone: 'og', name: 'תמונת שיתוף לרשתות (OG)', size: '1200 × 630 px', ratio: '1.91:1', format: 'JPG / PNG', maxWeight: '2MB', color: '#DB2777' },
   { id: 'popup', zone: 'popup', name: 'פרסומת פופ-אפ', size: '1080 × 1080 px', ratio: '1:1 (או 4:5)', format: 'JPG / PNG', maxWeight: '2MB', color: BRAND_FLAME },
   { id: 'gallery', zone: 'gallery', name: 'גלריית הקמפיין', size: '1200 × 800 px', ratio: '3:2', format: 'JPG / WebP', maxWeight: '2MB', color: '#7C3AED' },
-  { id: 'donate', zone: 'donate', name: 'כפתורי תרומה (עיצוב)', size: '500 × 500 px', ratio: '1:1 — מוצג כעיגול', format: 'JPG / PNG', maxWeight: '~1MB', color: '#0891B2' },
-  { id: 'group', zone: 'group', name: 'תמונת קבוצה', size: '600 × 600 px', ratio: '1:1 — נחתכת לעיגול', format: 'JPG / PNG', maxWeight: '~1MB', color: '#CA8A04' },
+  { id: 'donate', zone: 'donate', name: 'כפתורי תרומה (עיצוב)', size: '500 × 500 px', ratio: '1:1 - מוצג כעיגול', format: 'JPG / PNG', maxWeight: '~1MB', color: '#0891B2' },
+  { id: 'group', zone: 'group', name: 'תמונת קבוצה', size: '600 × 600 px', ratio: '1:1 - נחתכת לעיגול', format: 'JPG / PNG', maxWeight: '~1MB', color: '#CA8A04' },
 ]
 
 const TIPS = [
-  'דחסו תמונות לפני העלאה — קובץ קל = טעינה מהירה יותר לתורמים.',
-  'העדיפו פורמט WebP לתמונות צילום — איכות זהה במשקל נמוך משמעותית.',
+  'דחסו תמונות לפני העלאה - קובץ קל = טעינה מהירה יותר לתורמים.',
+  'העדיפו פורמט WebP לתמונות צילום - איכות זהה במשקל נמוך משמעותית.',
   'ודאו רקע שקוף (PNG) בלוגו, כדי שישב יפה על כל צבע באנר.',
-  'שמרו על הפנים והאלמנטים החשובים במרכז הבאנר — הקצוות עלולים להיחתך בנייד.',
+  'שמרו על הפנים והאלמנטים החשובים במרכז הבאנר - הקצוות עלולים להיחתך בנייד.',
 ]
 
 export default function MediaGuide() {
@@ -163,7 +163,7 @@ export default function MediaGuide() {
           <BrandMark />
           <div>
             <h1 className="text-xl sm:text-2xl font-extrabold leading-tight" style={{ color: BRAND_BLUE }}>
-              דרישות קבצי מדיה — דף גיוס
+              דרישות קבצי מדיה - דף גיוס
             </h1>
             <p className="text-sm text-gray-500">עברו עם העכבר על כל פריט כדי לראות איפה הוא יושב בדף</p>
           </div>
@@ -350,7 +350,7 @@ export default function MediaGuide() {
               </div>
             </div>
 
-            {/* OG share preview — WhatsApp/Facebook style card on the side */}
+            {/* OG share preview - WhatsApp/Facebook style card on the side */}
             <div className="mt-5">
               <p className="text-xs text-gray-400 mb-2">כך נראה השיתוף בוואטסאפ / פייסבוק:</p>
               <Floating label={MEDIA.find(m => m.id === 'og')!} active={isActive('og')} side>
@@ -376,7 +376,7 @@ export default function MediaGuide() {
         </div>
       </div>
 
-      {/* Hidden printable node — inline HEX styles only (html2canvas-safe) */}
+      {/* Hidden printable node - inline HEX styles only (html2canvas-safe) */}
       <PrintableGuide ref={printRef} />
     </div>
   )
@@ -434,7 +434,7 @@ const PrintableGuide = forwardRef<HTMLDivElement>(function PrintableGuide(_props
       <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '20px', paddingBottom: '16px', borderBottom: `3px solid ${BRAND_FLAME}` }}>
         <div style={{ width: '44px', height: '44px', borderRadius: '10px', background: BRAND_BLUE, display: 'flex', alignItems: 'center', justifyContent: 'center', color: BRAND_FLAME, fontSize: '24px' }}>♥</div>
         <div>
-          <div style={{ fontSize: '22px', fontWeight: 800, color: BRAND_BLUE }}>דרישות קבצי מדיה — דף גיוס Kafool</div>
+          <div style={{ fontSize: '22px', fontWeight: 800, color: BRAND_BLUE }}>דרישות קבצי מדיה - דף גיוס Kafool</div>
           <div style={{ fontSize: '13px', color: '#64748B' }}>מדריך הכנת הקבצים להעלאה למערכת</div>
         </div>
       </div>

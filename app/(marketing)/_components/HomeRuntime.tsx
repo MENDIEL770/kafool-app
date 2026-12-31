@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react'
 
-// Hero background photos (extracted from the reference) — crossfade every 5.5s.
+// Hero background photos (extracted from the reference) - crossfade every 5.5s.
 const HERO_IMGS = ['/marketing/hero-1.jpg', '/marketing/hero-2.jpg', '/marketing/hero-3.jpg']
 const FOCUS = ['32% 50%', '29% 52%', '52% 18%']
 const BANNERS: Record<string, string> = { einav: '/marketing/einav.jpg', skaya: '/marketing/skaya.jpg', ogen: '/marketing/ogen.jpg' }

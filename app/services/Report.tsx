@@ -1,7 +1,7 @@
 import type { ReportSnapshot } from '@/lib/services/report'
 
 // Renders a report snapshot. Used both for the inline result preview (inside the
-// quiz) and for the personal report page (/report/[token]). Pure presentation —
+// quiz) and for the personal report page (/report/[token]). Pure presentation -
 // every value is precomputed in buildReport().
 export default function Report({ report, showClosing = true }: { report: ReportSnapshot; showClosing?: boolean }) {
   const res = report

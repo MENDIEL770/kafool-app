@@ -1,9 +1,9 @@
-/* Fundraising pages — button styles (picked: F "arrow" for the main donate
+/* Fundraising pages - button styles (picked: F "arrow" for the main donate
    action, C "tonal" for secondary actions). Colors come from the campaign's
    own primary color via --kf-c, so every campaign keeps its brand. */
 
 
-/* F — main donate button: lifts slightly, tinted shadow, arrow slides forward */
+/* F - main donate button: lifts slightly, tinted shadow, arrow slides forward */
 .kf-cta {
   display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
   transition: transform .16s cubic-bezier(.3,.7,.4,1), box-shadow .2s ease, filter .2s ease;
@@ -19,7 +19,7 @@
 .kf-cta:active { transform: scale(.97); }
 [dir="ltr"] .kf-cta .kf-ar { scale: -1 1; }
 
-/* C — soft tonal secondary button (share, other amount) */
+/* C - soft tonal secondary button (share, other amount) */
 .kf-tonal {
   background: color-mix(in srgb, var(--kf-c, #2563eb) 11%, #fff);
   color: var(--kf-c, #2563eb);

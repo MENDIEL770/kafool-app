@@ -3,7 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 // Outgoing webhook to the Kafool+ (ambassadors) system. Fires on every confirmed
 // donation in campaigns flagged for sync (settings.kafool_plus_sync === true).
 // No-op until KAFOOL_WEBHOOK_SECRET is set. The Kafool+ side dedupes by `id`, so
-// a resend is safe. Never send card details — only the fields below.
+// a resend is safe. Never send card details - only the fields below.
 const ENDPOINT = 'https://plus.kafool.com/api/kafool/webhook'
 
 // POST with a small retry. HTTP 200 = success. setTimeout backoff is fine here
@@ -48,7 +48,7 @@ export async function syncDonationToKafoolPlus(
     // phone is the required matching key on the Kafool+ side
     const phone = (args.phone || d.donor_phone || '').trim()
     if (!phone) {
-      console.warn('Kafool+ sync skipped — no phone for donation', d.id)
+      console.warn('Kafool+ sync skipped - no phone for donation', d.id)
       return
     }
 

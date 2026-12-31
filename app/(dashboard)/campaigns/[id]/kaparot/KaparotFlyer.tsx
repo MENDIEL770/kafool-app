@@ -34,7 +34,7 @@ export default function KaparotFlyer({ templateUrl, headline, subtext, contact, 
       const { default: html2canvas } = await import('html2canvas-pro')
       const canvas = await html2canvas(ref.current, { scale: 2, useCORS: true, backgroundColor: '#ffffff' })
       const a = document.createElement('a'); a.href = canvas.toDataURL('image/png'); a.download = 'kaparot-flyer.png'; a.click()
-    } catch { alert('הייצוא נכשל — ייתכן שהתבנית נטענת מדומיין שחוסם ייצוא. נסה להעלות אותה מחדש.') }
+    } catch { alert('הייצוא נכשל - ייתכן שהתבנית נטענת מדומיין שחוסם ייצוא. נסה להעלות אותה מחדש.') }
     setBusy(null)
   }
   async function exportPdf() {
@@ -47,7 +47,7 @@ export default function KaparotFlyer({ templateUrl, headline, subtext, contact, 
       const w = pdf.internal.pageSize.getWidth(), h = pdf.internal.pageSize.getHeight()
       pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, w, h)
       pdf.save('kaparot-flyer.pdf')
-    } catch { alert('הייצוא נכשל — ייתכן שהתבנית נטענת מדומיין שחוסם ייצוא.') }
+    } catch { alert('הייצוא נכשל - ייתכן שהתבנית נטענת מדומיין שחוסם ייצוא.') }
     setBusy(null)
   }
 
@@ -60,7 +60,7 @@ export default function KaparotFlyer({ templateUrl, headline, subtext, contact, 
             ? <img src={templateUrl} crossOrigin="anonymous" alt="" className="absolute inset-0 w-full h-full object-cover" />
             : <div className="absolute inset-0 flex items-center justify-center text-gray-300 text-sm text-center px-6">העלה תבנית פלייר כדי לראות תצוגה מקדימה</div>}
 
-          {/* Logo — fixed top-right corner */}
+          {/* Logo - fixed top-right corner */}
           {logoUrl && <img src={logoUrl} crossOrigin="anonymous" alt="" className="absolute top-3 right-3 h-10 w-auto object-contain" />}
 
           {/* Editable text zones */}
@@ -93,7 +93,7 @@ export default function KaparotFlyer({ templateUrl, headline, subtext, contact, 
           {busy === 'pdf' ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileText className="w-4 h-4" />} ייצוא להדפסה (PDF)
         </button>
       </div>
-      <p className="text-[11px] text-gray-400 text-center">התבנית היא הרקע — הטקסט למעלה נערך בשדות שמעל. השאירו בתבנית מקום ריק לכותרת ולפרטים בתחתית.</p>
+      <p className="text-[11px] text-gray-400 text-center">התבנית היא הרקע - הטקסט למעלה נערך בשדות שמעל. השאירו בתבנית מקום ריק לכותרת ולפרטים בתחתית.</p>
     </div>
   )
 }

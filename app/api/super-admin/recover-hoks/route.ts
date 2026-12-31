@@ -4,8 +4,8 @@ import { createClient, createServiceClient } from '@/lib/supabase/server'
 export const runtime = 'nodejs'
 
 // Super-admin tool: find הו"ק commitments that came through Kafool (an intent
-// exists) but were never recorded — because Kesher sent no callback (e.g. a
-// future-dated first charge) — and let the admin record the confirmed ones.
+// exists) but were never recorded - because Kesher sent no callback (e.g. a
+// future-dated first charge) - and let the admin record the confirmed ones.
 // The donor's intent has the monthly amount + group but NOT the installment
 // count (the donor sets that inside Kesher), so the admin supplies months per row.
 
@@ -81,7 +81,7 @@ export async function POST(req: NextRequest) {
       // recording the הו"ק a second time when the deferred charge finally posts.
       const oblRef = String(it.obligation_ref || '').trim()
 
-      // idempotency: already recorded — by obligation ref (preferred) or phone+monthly.
+      // idempotency: already recorded - by obligation ref (preferred) or phone+monthly.
       let dup = false
       if (oblRef) {
         const { data: byRef } = await admin.from('donations').select('id')

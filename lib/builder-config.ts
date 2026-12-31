@@ -1,11 +1,11 @@
 /**
- * Shared page-builder configuration — the single source of truth for the block
+ * Shared page-builder configuration - the single source of truth for the block
  * list, theme defaults, and the stored config shape. Used by both the builder
  * UI (super-admin) and the public donation page so they never drift.
  *
  * The config is persisted inside `campaigns.settings.builder` (a JSONB sub-key,
  * no migration needed). When that key is ABSENT the public page renders exactly
- * as before (full backward compatibility) — visibility gating only kicks in once
+ * as before (full backward compatibility) - visibility gating only kicks in once
  * a campaign has been edited in the builder at least once.
  */
 

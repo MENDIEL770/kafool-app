@@ -15,7 +15,7 @@ export default async function SuperAdminOrgsPage() {
     .order('created_at', { ascending: false })
 
   // owner_id references auth.users (not profiles), so there is no PostgREST
-  // relationship to embed — fetch the owner profiles separately and attach them.
+  // relationship to embed - fetch the owner profiles separately and attach them.
   const ownerIds = [...new Set((orgsRaw ?? []).map(o => o.owner_id).filter(Boolean))]
   const { data: owners } = ownerIds.length
     ? await supabase.from('profiles').select('id, full_name, phone').in('id', ownerIds)

@@ -4,12 +4,12 @@
 // delaySendMessagesMilliseconds, set from the super-admin page), so a burst of
 // donations never fires at once. Every send is logged to `whatsapp_outbox`.
 //
-// The SMS fallback (Yemot, same text without emoji) goes out — at most once per
-// message — when:
+// The SMS fallback (Yemot, same text without emoji) goes out - at most once per
+// message - when:
 //   • the platform number isn't connected (blocked / logged out / suspended),
 //   • the send call itself fails, or
 //   • GreenAPI later reports the message as noAccount / failed (the recipient
-//     has no WhatsApp, e.g. a kosher phone) — see handleWhatsAppStatus.
+//     has no WhatsApp, e.g. a kosher phone) - see handleWhatsAppStatus.
 // When WhatsApp isn't configured at all nothing is sent (no surprise SMSes).
 
 import type { SupabaseClient } from '@supabase/supabase-js'
@@ -24,7 +24,7 @@ export interface SendArgs {
   smsFallback?: boolean // default true
 }
 
-// SMS can't carry emoji reliably — drop them and tidy the leftover spacing.
+// SMS can't carry emoji reliably - drop them and tidy the leftover spacing.
 export function smsText(message: string): string {
   return message
     .replace(/[\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}️‍]/gu, '')
@@ -56,7 +56,7 @@ async function smsFallback(supabase: SupabaseClient, rowId: string | null, to: s
 }
 
 /**
- * Send to a donor / group manager. Best-effort — never throws, so it can't
+ * Send to a donor / group manager. Best-effort - never throws, so it can't
  * break a donation flow.
  */
 export async function sendWhatsAppOrSms(supabase: SupabaseClient, a: SendArgs): Promise<void> {

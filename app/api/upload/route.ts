@@ -4,7 +4,7 @@ import { createClient as createUserClient } from '@/lib/supabase/server'
 
 const BUCKET = 'campaign-media'
 const MAX_BYTES = 15 * 1024 * 1024
-// Raster images only — no SVG/HTML, which could carry script.
+// Raster images only - no SVG/HTML, which could carry script.
 const EXT: Record<string, string> = {
   'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif',
 }
@@ -25,7 +25,7 @@ export async function POST(req: NextRequest) {
   // Signed-in managers may write (and overwrite) their own paths, and may also
   // upload an SVG logo (served from the storage domain, not kafool.com).
   // Anonymous visitors (the public "create a group" form) only get a fresh,
-  // server-named raster image under groups/public/ — never an overwrite.
+  // server-named raster image under groups/public/ - never an overwrite.
   const auth = await createUserClient()
   const { data: { user } } = await auth.auth.getUser()
   const ext = EXT[file.type] || (user && file.type === 'image/svg+xml' ? 'svg' : '')

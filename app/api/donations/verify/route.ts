@@ -19,7 +19,7 @@ export async function GET(req: NextRequest) {
   const tx = (searchParams.get('tx') || '').trim()
   const phone = (searchParams.get('phone') || '').trim()
   const amount = Number(searchParams.get('amount') || '')
-  // Either a transaction id, or a phone+amount (for Bit — no tx exists until the
+  // Either a transaction id, or a phone+amount (for Bit - no tx exists until the
   // in-app payment settles and the callback records the order).
   if (!campaignId || (!tx && !(phone && amount > 0))) return NextResponse.json({ confirmed: false }, { status: 400 })
 

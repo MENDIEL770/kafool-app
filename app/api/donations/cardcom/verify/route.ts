@@ -6,7 +6,7 @@ import { rateLimit, clientIp } from '@/lib/rate-limit'
 export const runtime = 'nodejs'
 
 // Called from the /thanks page (with the LowProfileId the modal stashed) to
-// confirm + record the CardCom donation — a fast, idempotent backstop to the
+// confirm + record the CardCom donation - a fast, idempotent backstop to the
 // webhook so the donor sees confirmation even if the webhook lags.
 export async function POST(req: NextRequest) {
   const b = await req.json().catch(() => ({}))

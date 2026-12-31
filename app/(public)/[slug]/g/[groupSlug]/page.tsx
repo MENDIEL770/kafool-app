@@ -16,13 +16,13 @@ function adminClient() {
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || 'https://kafool.com'
 
-export const revalidate = 60 // ISR — cache for 60 seconds
+export const revalidate = 60 // ISR - cache for 60 seconds
 
 // Route params can arrive percent-encoded (Hebrew slugs), so decode defensively
 // before matching them against the stored slug.
 function dec(s: string): string { try { return decodeURIComponent(s) } catch { return s } }
 
-// Social-share preview for a GROUP link — same image the campaign uses so a shared
+// Social-share preview for a GROUP link - same image the campaign uses so a shared
 // group URL shows a rich card (with the group's name in the title).
 export async function generateMetadata({ params }: { params: Promise<{ slug: string; groupSlug: string }> }): Promise<Metadata> {
   const p = await params
@@ -128,7 +128,7 @@ export default async function GroupPage({ params, searchParams }: { params: Prom
   ])
 
   // Surface each donation's original currency (foreign donations show as $/€/£),
-  // and hide anonymous names — same shape the campaign page uses.
+  // and hide anonymous names - same shape the campaign page uses.
   const feedDonations = (donations || []).map(({ custom_data, ...d }) => {
     const cd = custom_data as Record<string, unknown> | null
     const anon = !!cd && (cd.anonymous === true || cd.anonymous === 'true')
@@ -150,7 +150,7 @@ export default async function GroupPage({ params, searchParams }: { params: Prom
     bank:     o.kesher_url_bank || '',
   }
 
-  // Payment provider + Nedarim links — guarded so the page still renders if the
+  // Payment provider + Nedarim links - guarded so the page still renders if the
   // newer columns aren't present yet (falls back to Kesher / legacy links).
   let paymentProvider = 'kesher'
   let nedarim: { mosad: string; apiValid: string; active: boolean } | null = null
@@ -175,7 +175,7 @@ export default async function GroupPage({ params, searchParams }: { params: Prom
     }
   }
 
-  // Per-campaign payment override (optional) — same rule as the campaign page:
+  // Per-campaign payment override (optional) - same rule as the campaign page:
   // the campaign's own clearing links win, empty inherits the org, and a campaign
   // with no settings.payment (every existing one) is unaffected.
   applyCampaignPaymentOverride(campaign.settings, (patch) => {

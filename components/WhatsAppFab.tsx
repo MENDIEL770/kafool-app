@@ -4,12 +4,12 @@ import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 
 // Floating WhatsApp contact button for public campaign pages. The manager sets a
-// phone (a plain local 05… number works — converted to 972) and an optional
+// phone (a plain local 05… number works - converted to 972) and an optional
 // opening message in the campaign settings; nothing renders when no phone is set.
 //
 // Positioning is done with INLINE styles (never dropped by CSS purge) and the
 // button is portaled to <body> so no transformed/filtered ancestor can shift it
-// — otherwise a position:fixed button can "jump" from its intended corner.
+// - otherwise a position:fixed button can "jump" from its intended corner.
 function normalizeWaPhone(raw?: string): string {
   let d = (raw || '').replace(/\D/g, '')
   if (!d) return ''
@@ -35,7 +35,7 @@ export default function WhatsAppFab({ phone, message, raised = false }: { phone?
       aria-label="צור קשר בוואטסאפ"
       style={{
         position: 'fixed',
-        right: '20px',                       // right corner — the accessibility button owns the left
+        right: '20px',                       // right corner - the accessibility button owns the left
         bottom: raised ? '92px' : '20px',   // lift above a sticky bottom bar (e.g. cart)
         zIndex: 60,
         width: '56px',

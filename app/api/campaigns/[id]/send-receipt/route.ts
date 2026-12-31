@@ -23,7 +23,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 })
-  // RLS lets any user read an active campaign — require real ownership.
+  // RLS lets any user read an active campaign - require real ownership.
   if (!(await canManageCampaign(supabase, id))) return NextResponse.json({ error: 'אין הרשאה' }, { status: 403 })
   const { data: profile } = await supabase.from('profiles').select('org_id, role').eq('id', user.id).single()
   const { data: campaign } = await supabase.from('campaigns').select('title, org_id').eq('id', id).single()
@@ -60,7 +60,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       <p style="text-align:center;color:#9ca3af;font-size:12px;margin-top:18px;">${campaign.title || ''} · נשלח דרך Kafool</p>
     </div></body></html>`
 
-  const ok = await sendHtmlEmail(to, `קבלה — ${campaign.title || ''}`, html)
-  if (!ok) return NextResponse.json({ error: 'שליחת המייל נכשלה — ודא שהמייל מוגדר במערכת.' }, { status: 500 })
+  const ok = await sendHtmlEmail(to, `קבלה - ${campaign.title || ''}`, html)
+  if (!ok) return NextResponse.json({ error: 'שליחת המייל נכשלה - ודא שהמייל מוגדר במערכת.' }, { status: 500 })
   return NextResponse.json({ ok: true, to })
 }

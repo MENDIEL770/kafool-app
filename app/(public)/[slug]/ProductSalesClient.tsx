@@ -80,7 +80,7 @@ export default function ProductSalesClient({ campaign, initialLang, paymentUrls,
 
   return (
     <div dir={en ? 'ltr' : 'rtl'} className="min-h-screen bg-gray-50 text-gray-900" style={{ ['--pc' as string]: primary }}>
-      {/* Banner — the dedicated mobile banner on phones, the desktop one from md up */}
+      {/* Banner - the dedicated mobile banner on phones, the desktop one from md up */}
       {(mobileBanner || desktopBanner) && (
         <div className="w-full bg-white">
           {mobileBanner && <img src={mobileBanner} alt={campaign.title} className="w-full max-h-[560px] object-contain mx-auto md:hidden" />}
@@ -145,12 +145,12 @@ export default function ProductSalesClient({ campaign, initialLang, paymentUrls,
 
       {/* Kafool footer */}
       <p className="text-center text-sm text-gray-500 px-4 pb-6 max-w-3xl mx-auto">
-        עמוד מכירה זה הוקם באמצעות פלטפורמת Kafool — פתרונות גיוס מתקדמים
+        עמוד מכירה זה הוקם באמצעות פלטפורמת Kafool - פתרונות גיוס מתקדמים
       </p>
       <Footer />
       <div className="h-24" />
 
-      {/* Sticky cart bar — always pinned to the bottom, even with an empty cart */}
+      {/* Sticky cart bar - always pinned to the bottom, even with an empty cart */}
       {products.length > 0 && (
         <div className="fixed bottom-0 inset-x-0 z-30 border-t border-gray-200 bg-white/95 backdrop-blur shadow-[0_-8px_30px_-12px_rgba(0,0,0,0.2)]">
           <div className="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
@@ -164,7 +164,7 @@ export default function ProductSalesClient({ campaign, initialLang, paymentUrls,
                   <div className="text-xl font-black" style={{ color: primary }}>{ils(grandTotal)}</div>
                 </>
               ) : (
-                <div className="text-gray-400">{en ? 'Your cart is empty — add products' : 'העגלה ריקה — הוסיפו מוצרים'}</div>
+                <div className="text-gray-400">{en ? 'Your cart is empty - add products' : 'העגלה ריקה - הוסיפו מוצרים'}</div>
               )}
             </div>
             <button
@@ -199,7 +199,7 @@ export default function ProductSalesClient({ campaign, initialLang, paymentUrls,
   )
 }
 
-// ── Product detail modal — enlarged images + full description ─────────────────
+// ── Product detail modal - enlarged images + full description ─────────────────
 function ProductDetailModal({ product, primary, en, q, onQty, onClose }: {
   product: Product; primary: string; en: boolean; q: number; onQty: (v: number) => void; onClose: () => void
 }) {
@@ -211,7 +211,7 @@ function ProductDetailModal({ product, primary, en, q, onQty, onClose }: {
   return (
     <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/60 p-0 md:p-4" onClick={onClose}>
       <div className="bg-white w-full md:max-w-lg md:rounded-2xl rounded-t-2xl max-h-[94vh] flex flex-col overflow-hidden" onClick={e => e.stopPropagation()} dir={en ? 'ltr' : 'rtl'}>
-        {/* Close — in normal flow in a header bar, so it never shifts or misses a click */}
+        {/* Close - in normal flow in a header bar, so it never shifts or misses a click */}
         <div className="flex justify-end px-3 py-2 border-b border-gray-100 shrink-0">
           <button onClick={onClose} className="tap-target w-8 h-8 rounded-full text-gray-500 hover:bg-gray-100 text-2xl leading-none flex items-center justify-center" aria-label="סגור">×</button>
         </div>
@@ -308,7 +308,7 @@ function CheckoutModal({ en, primary, fields, lines, subtotal, shipCost, grandTo
   const [payMethod, setPayMethod] = useState('')
   const [bankView, setBankView] = useState(false)
   const [copied, setCopied] = useState<string | null>(null)
-  // Bit is paid asynchronously in the app after an SMS link — once the buyer taps
+  // Bit is paid asynchronously in the app after an SMS link - once the buyer taps
   // "I've paid" we wait on our side (poll) for the callback to record the order,
   // instead of dumping them on the thank-you page before it exists.
   const [waiting, setWaiting] = useState(false)
@@ -344,7 +344,7 @@ function CheckoutModal({ en, primary, fields, lines, subtotal, shipCost, grandTo
   })
 
   // While the loading screen is up, poll the verify endpoint until the provider's
-  // callback records the order — by transaction id when we captured one from the
+  // callback records the order - by transaction id when we captured one from the
   // success redirect, otherwise by phone+amount. Give up gracefully after ~3 min.
   useEffect(() => {
     if (!waiting || confirmed) return
@@ -365,7 +365,7 @@ function CheckoutModal({ en, primary, fields, lines, subtotal, shipCost, grandTo
     return () => clearInterval(iv)
   }, [waiting, confirmed, campaign.id, grandTotal, phoneField, vals, pendingTx])
 
-  // Record the order (lead) — cart + shipping + fields + payment method — so it
+  // Record the order (lead) - cart + shipping + fields + payment method - so it
   // lands in the orders table via the same intent → payment-callback attachment.
   function recordIntent(method: { key: string; label: string }) {
     const { name, phone, email } = buyer()
@@ -460,7 +460,7 @@ function CheckoutModal({ en, primary, fields, lines, subtotal, shipCost, grandTo
           </div>
         )}
 
-        {/* Method chooser — routes to the matching clearing link */}
+        {/* Method chooser - routes to the matching clearing link */}
         {step === 'method' && (
           <div className="overflow-y-auto px-5 py-4 space-y-2">
             <p className="text-sm text-gray-500">{en ? 'Choose how to pay' : 'בחרו איך לשלם'} · <b style={{ color: primary }}>{ils(grandTotal)}</b></p>
@@ -501,12 +501,12 @@ function CheckoutModal({ en, primary, fields, lines, subtotal, shipCost, grandTo
             // ── התשלום נקלט ──
             <div className="px-6 py-12 text-center space-y-4">
               <div className="mx-auto w-16 h-16 rounded-full flex items-center justify-center text-4xl" style={{ backgroundColor: '#ECFDF5' }}>✅</div>
-              <h3 className="text-2xl font-black text-gray-900">{en ? 'Payment received — order complete!' : 'התשלום התקבל — ההזמנה הושלמה!'}</h3>
+              <h3 className="text-2xl font-black text-gray-900">{en ? 'Payment received - order complete!' : 'התשלום התקבל - ההזמנה הושלמה!'}</h3>
               <p className="text-sm text-gray-500 leading-relaxed">{en ? 'Thank you! We\'ve recorded your order and will be in touch.' : 'תודה רבה! ההזמנה נקלטה במערכת וניצור איתך קשר בהקדם.'}</p>
               <button onClick={onClose} className="w-full rounded-xl py-3 text-white font-bold" style={{ backgroundColor: primary }}>{en ? 'Done' : 'סיום'}</button>
             </div>
           ) : waiting ? (
-            // ── חלון טעינה — ממתינים לאישור התשלום מחברת הסליקה ──
+            // ── חלון טעינה - ממתינים לאישור התשלום מחברת הסליקה ──
             <div className="px-6 py-10 text-center space-y-5">
               <div className="mx-auto w-14 h-14 rounded-full border-4 border-gray-200 animate-spin" style={{ borderTopColor: primary }} />
               <div className="space-y-2">
@@ -515,24 +515,24 @@ function CheckoutModal({ en, primary, fields, lines, subtotal, shipCost, grandTo
                     <h3 className="text-2xl font-black text-gray-900">{en ? 'Waiting for your Bit payment…' : 'ממתינים לתשלום שלך בביט…'}</h3>
                     <p className="text-base font-bold" style={{ color: primary }}>{en ? 'An SMS with a payment link is on its way 📲' : 'עוד רגע יגיע אליך SMS עם קישור לתשלום 📲'}</p>
                     <p className="text-sm text-gray-500 leading-relaxed max-w-sm mx-auto">
-                      {en ? 'Open the link and complete the payment in the Bit app. As soon as it\'s done, the order completes automatically here — no need to do anything else.'
-                          : 'פתחו את הקישור והשלימו את התשלום באפליקציית ביט. ברגע שהתשלום יושלם — הרכישה תיסגר כאן אוטומטית, אין צורך לעשות דבר נוסף.'}
+                      {en ? 'Open the link and complete the payment in the Bit app. As soon as it\'s done, the order completes automatically here - no need to do anything else.'
+                          : 'פתחו את הקישור והשלימו את התשלום באפליקציית ביט. ברגע שהתשלום יושלם - הרכישה תיסגר כאן אוטומטית, אין צורך לעשות דבר נוסף.'}
                     </p>
                   </>
                 ) : (
                   <>
                     <h3 className="text-2xl font-black text-gray-900">{en ? 'Confirming your payment…' : 'מאמתים את התשלום…'}</h3>
                     <p className="text-sm text-gray-500 leading-relaxed max-w-sm mx-auto">
-                      {en ? 'Please wait a moment while we get confirmation from the payment provider. The order completes automatically — no need to do anything.'
-                          : 'רק רגע — ממתינים לאישור מחברת הסליקה. ההזמנה תיסגר כאן אוטומטית ברגע שהתשלום יאושר, אין צורך לעשות דבר.'}
+                      {en ? 'Please wait a moment while we get confirmation from the payment provider. The order completes automatically - no need to do anything.'
+                          : 'רק רגע - ממתינים לאישור מחברת הסליקה. ההזמנה תיסגר כאן אוטומטית ברגע שהתשלום יאושר, אין צורך לעשות דבר.'}
                     </p>
                   </>
                 )}
               </div>
               {timedOut && (
                 <div className="rounded-xl bg-amber-50 border border-amber-100 px-4 py-3 text-sm text-amber-700 max-w-sm mx-auto">
-                  {en ? 'Still waiting for confirmation. If you already paid, it may take a moment — you can close this and we\'ll follow up.'
-                      : 'עדיין ממתינים לאישור. אם כבר שילמת — ייתכן שזה ייקח עוד רגע. אפשר לסגור, וההזמנה תיקלט כשהתשלום יאושר.'}
+                  {en ? 'Still waiting for confirmation. If you already paid, it may take a moment - you can close this and we\'ll follow up.'
+                      : 'עדיין ממתינים לאישור. אם כבר שילמת - ייתכן שזה ייקח עוד רגע. אפשר לסגור, וההזמנה תיקלט כשהתשלום יאושר.'}
                 </div>
               )}
               <button onClick={() => { setWaiting(false); setTimedOut(false) }} className="block mx-auto text-xs text-gray-400 hover:text-gray-600">{en ? 'Back to payment' : 'חזרה לתשלום'}</button>
@@ -543,7 +543,7 @@ function CheckoutModal({ en, primary, fields, lines, subtotal, shipCost, grandTo
                 <div className="mx-4 mt-3 rounded-2xl px-5 py-4 text-center" style={{ backgroundColor: '#0A2E36', color: '#fff' }}>
                   <p className="text-lg md:text-xl font-black leading-tight">{en ? 'A payment link will be sent to you by SMS 📲' : 'קישור לתשלום יישלח אליך ב-SMS 📲'}</p>
                   <p className="mt-1.5 text-base font-bold" style={{ color: '#37E5E0' }}>{en ? 'Open it and pay in the Bit app' : 'היכנסו לקישור והשלימו את התשלום באפליקציית ביט'}</p>
-                  <p className="mt-1.5 text-sm" style={{ color: '#d7fbfa' }}>{en ? 'The order completes automatically once the Bit payment is done ✓' : 'לאחר השלמת התשלום באפליקציה — הרכישה תושלם אוטומטית ✓'}</p>
+                  <p className="mt-1.5 text-sm" style={{ color: '#d7fbfa' }}>{en ? 'The order completes automatically once the Bit payment is done ✓' : 'לאחר השלמת התשלום באפליקציה - הרכישה תושלם אוטומטית ✓'}</p>
                 </div>
               )}
               <div className="w-full overflow-y-auto" style={{ WebkitOverflowScrolling: 'touch' }}>
@@ -555,7 +555,7 @@ function CheckoutModal({ en, primary, fields, lines, subtotal, shipCost, grandTo
                   allow="payment"
                   onLoad={e => {
                     // The provider redirects the iframe to our successurl (same-origin) once the
-                    // payment is submitted — that's our cue to open the loading screen and wait
+                    // payment is submitted - that's our cue to open the loading screen and wait
                     // for the callback to confirm. While on the provider's own (cross-origin)
                     // page reading location throws, so we stay put.
                     try {
@@ -569,7 +569,7 @@ function CheckoutModal({ en, primary, fields, lines, subtotal, shipCost, grandTo
                 />
               </div>
               <div className="px-5 pb-4 pt-3 space-y-1.5 border-t border-gray-100 text-center">
-                <p className="text-xs text-gray-400">{en ? 'After you pay, hold on — the order is confirmed automatically.' : 'לאחר השלמת התשלום — המתינו רגע, ההזמנה תיקלט אוטומטית.'}</p>
+                <p className="text-xs text-gray-400">{en ? 'After you pay, hold on - the order is confirmed automatically.' : 'לאחר השלמת התשלום - המתינו רגע, ההזמנה תיקלט אוטומטית.'}</p>
                 {/* fallback for providers that show their own success page (no detectable redirect) */}
                 <button onClick={() => { setTimedOut(false); setWaiting(true) }} className="block mx-auto text-xs font-semibold" style={{ color: primary }}>{en ? 'Finished paying? Continue' : 'סיימתם לשלם? המשיכו לאישור'}</button>
                 <button onClick={() => setStep('method')} className="block mx-auto text-xs text-gray-400 hover:text-gray-600">{en ? 'Back' : 'חזרה'}</button>

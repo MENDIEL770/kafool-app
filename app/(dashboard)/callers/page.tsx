@@ -228,10 +228,10 @@ export default function CallersPage() {
                 return (
                   <tr key={c.id} className="hover:bg-gray-50 transition-colors">
                     <td className="max-lg:!hidden px-4 py-3 font-medium text-gray-400">{i + 1}</td>
-                    <td data-title className="px-4 py-3 font-medium"><span className="lg:hidden text-gray-400">{i + 1}. </span>{c.profiles?.full_name || '—'}</td>
+                    <td data-title className="px-4 py-3 font-medium"><span className="lg:hidden text-gray-400">{i + 1}. </span>{c.profiles?.full_name || '-'}</td>
                     <td data-corner className="px-4 py-3"><StatusBadge status={c.status} /></td>
                     <td data-label="שיחות היום" className="px-4 py-3">{c.total_called}</td>
-                    <td data-label="תרומות" className="px-4 py-3">—</td>
+                    <td data-label="תרומות" className="px-4 py-3">-</td>
                     <td data-label="גייס" className="px-4 py-3 font-semibold text-green-600">₪{(c.total_donated || 0).toLocaleString()}</td>
                     <td data-label="יעד" className="px-4 py-3 min-w-[120px]">
                       <div className="flex max-lg:flex-1 max-lg:max-w-[60%] items-center gap-2">

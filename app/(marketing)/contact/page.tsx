@@ -15,7 +15,7 @@ const WAYS = [
   { href: WA, title: 'צ׳אט בוואטסאפ', sub: 'מענה מהיר', icon: <path d="M4 20l1.4-4A8 8 0 1 1 8 18.6z" /> },
   { href: 'tel:0535035770', title: '053-503-5770', sub: 'טלפון', ltr: true, icon: <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" /> },
   { href: 'mailto:admin@kafool.com', title: 'admin@kafool.com', sub: 'מייל', ltr: true, icon: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" /></> },
-  { title: 'א׳–ה׳, 09:00–18:00', sub: 'שעות פעילות', icon: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></> },
+  { title: 'א׳-ה׳, 09:00-18:00', sub: 'שעות פעילות', icon: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></> },
 ]
 
 export default function ContactPage() {

@@ -5,11 +5,11 @@ import { useState, useEffect, useRef } from 'react'
 const TARGET = 127500
 const SCENES = [
   { key: 'fund', label: 'עמוד גיוס', url: 'kafool.com/yeshivat-or',
-    title: 'דף גיוס שממיר', desc: 'תרומה חלקה ב-iFrame בתוך הדף — התורם לא יוצא החוצה, והסכום עולה בזמן אמת' },
+    title: 'דף גיוס שממיר', desc: 'תרומה חלקה ב-iFrame בתוך הדף - התורם לא יוצא החוצה, והסכום עולה בזמן אמת' },
   { key: 'admin', label: 'דשבורד ניהול', url: 'kafool.com/dashboard',
-    title: 'הכל במקום אחד', desc: 'קמפיינים, תורמים, קבוצות ודוחות — שליטה מלאה בלחיצה אחת' },
+    title: 'הכל במקום אחד', desc: 'קמפיינים, תורמים, קבוצות ודוחות - שליטה מלאה בלחיצה אחת' },
   { key: 'callers', label: 'חמ״ל טלפנים', url: 'kafool.com/war-room',
-    title: 'חמ״ל טלפנים חי', desc: 'הקצאת לידים אוטומטית ומעקב שיחות בזמן אמת — שמכפילים את הגיוס' },
+    title: 'חמ״ל טלפנים חי', desc: 'הקצאת לידים אוטומטית ומעקב שיחות בזמן אמת - שמכפילים את הגיוס' },
 ]
 const DONORS = [
   { name: 'משפחת כהן', amount: 360 },

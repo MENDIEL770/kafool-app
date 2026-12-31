@@ -97,7 +97,7 @@ export default function ProjectEditorModal({
       const msg = String(d.error || '')
       // Most likely a duplicate slug.
       setError(msg.includes('duplicate') || msg.includes('unique')
-        ? 'הכתובת (slug) כבר תפוסה — בחר כתובת אחרת.'
+        ? 'הכתובת (slug) כבר תפוסה - בחר כתובת אחרת.'
         : msg || 'השמירה נכשלה')
       return
     }
@@ -140,7 +140,7 @@ export default function ProjectEditorModal({
             <Field label="תווית / סגנון">
               <select value={label} onChange={e => setLabel(e.target.value)}
                 className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400 bg-white">
-                <option value="">— ללא תווית —</option>
+                <option value="">- ללא תווית -</option>
                 {label && !labels.some(l => l.name === label) && <option value={label}>{label}</option>}
                 {labels.map(l => <option key={l.id} value={l.name}>{l.name}</option>)}
               </select>
@@ -156,12 +156,12 @@ export default function ProjectEditorModal({
           </Field>
 
           <Field label="תיאור הפרויקט">
-            <textarea value={description} onChange={e => setDescription(e.target.value)} rows={4} placeholder="ספר על הפרויקט — מה עיצבנו, עבור מי, מה היה האתגר…"
+            <textarea value={description} onChange={e => setDescription(e.target.value)} rows={4} placeholder="ספר על הפרויקט - מה עיצבנו, עבור מי, מה היה האתגר…"
               className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400 resize-y" />
           </Field>
 
           <Field label="וידאו (YouTube / Vimeo / Google Drive, אופציונלי)">
-            <input value={videoUrl} onChange={e => setVideoUrl(e.target.value)} placeholder="YouTube / Vimeo / Google Drive — הדבק קישור" dir="ltr"
+            <input value={videoUrl} onChange={e => setVideoUrl(e.target.value)} placeholder="YouTube / Vimeo / Google Drive - הדבק קישור" dir="ltr"
               className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400" />
           </Field>
 
@@ -181,7 +181,7 @@ export default function ProjectEditorModal({
             </p>
             {images.length === 0 ? (
               <p className="text-xs text-gray-400 bg-gray-50 rounded-lg py-6 text-center">
-                אין תמונות נוספות. בלי תמונות/תיאור/וידאו — המודעה תוצג כתמונה בודדת (ללא עמוד פרויקט).
+                אין תמונות נוספות. בלי תמונות/תיאור/וידאו - המודעה תוצג כתמונה בודדת (ללא עמוד פרויקט).
               </p>
             ) : (
               <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">

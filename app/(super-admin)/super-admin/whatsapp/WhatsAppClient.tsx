@@ -15,13 +15,13 @@ type Status = {
 // GreenAPI stateInstance → Hebrew label + whether it can send.
 const STATE: Record<string, { label: string; ok: boolean }> = {
   authorized: { label: 'מחובר ושולח', ok: true },
-  notAuthorized: { label: 'לא מחובר — צריך לסרוק QR ב-Green API', ok: false },
+  notAuthorized: { label: 'לא מחובר - צריך לסרוק QR ב-Green API', ok: false },
   blocked: { label: 'המספר חסום בוואטסאפ', ok: false },
   suspended: { label: 'הגבלה זמנית מוואטסאפ', ok: false },
   yellowCard: { label: 'הגבלה זמנית מוואטסאפ', ok: false },
   starting: { label: 'מופעל מחדש (עד כ-5 דקות)', ok: false },
   sleepMode: { label: 'הטלפון כבוי', ok: false },
-  'not-configured': { label: 'לא הוגדר — חסרים פרטי Green API ב-Vercel', ok: false },
+  'not-configured': { label: 'לא הוגדר - חסרים פרטי Green API ב-Vercel', ok: false },
 }
 
 export default function WhatsAppClient() {
@@ -156,7 +156,7 @@ export default function WhatsAppClient() {
         <h2 className="font-bold text-gray-800 flex items-center gap-2 mb-1"><Settings2 className="w-4 h-4 text-gray-400" /> הגדרת המספר ב-Green API</h2>
         <p className="text-xs text-gray-400 mb-3">קובע כמה שניות בין הודעה להודעה, ומחבר את הדיווח על הודעות שלא הגיעו (בשביל ה-SMS). לוחצים פעם אחת אחרי חיבור המספר.</p>
         {!st?.webhookToken && <p className="text-xs text-amber-700 mb-3">חסר GREENAPI_WEBHOOK_TOKEN ב-Vercel.</p>}
-        {st && !st.sms && <p className="text-xs text-amber-700 mb-3">חסר YEMOT_API_KEY — גיבוי ה-SMS לא יעבוד.</p>}
+        {st && !st.sms && <p className="text-xs text-amber-700 mb-3">חסר YEMOT_API_KEY - גיבוי ה-SMS לא יעבוד.</p>}
         <div className="flex items-center gap-2">
           <label className="text-xs text-gray-500 whitespace-nowrap">שניות בין הודעות:</label>
           <input type="number" min={1} max={300} value={delay} onChange={e => setDelay(e.target.value)} dir="ltr" className="w-20 rounded-xl border border-gray-200 px-3 py-2 text-sm" />
@@ -183,7 +183,7 @@ export default function WhatsAppClient() {
       {/* Full sample of a donation's messages */}
       <div className={card}>
         <h2 className="font-bold text-gray-800 mb-1">דוגמה מלאה של תרומה</h2>
-        <p className="text-xs text-gray-400 mb-3">שולח כמו בתרומה אמיתית (בנוסחים של הקמפיין): תודה לתורם, הודעה להעברה עם תמונה, ועדכון לשגריר — עם 8–14 שניות בין הודעה להודעה. לא נרשמת תרומה ואין גיבוי SMS. לוקח עד כחצי דקה.</p>
+        <p className="text-xs text-gray-400 mb-3">שולח כמו בתרומה אמיתית (בנוסחים של הקמפיין): תודה לתורם, הודעה להעברה עם תמונה, ועדכון לשגריר - עם 8-14 שניות בין הודעה להודעה. לא נרשמת תרומה ואין גיבוי SMS. לוקח עד כחצי דקה.</p>
         <div className="flex gap-2 mb-3" role="radiogroup" aria-label="סוג התרומה">
           {([['one_time', 'תרומה חד״פ'], ['hok', 'הוראת קבע']] as const).map(([k, label]) => (
             <button key={k} type="button" role="radio" aria-checked={demo.kind === k} onClick={() => setDemo(d => ({ ...d, kind: k }))}

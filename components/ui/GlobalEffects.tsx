@@ -34,7 +34,7 @@ function useNavLoader() {
   const [loading, setLoading] = useState<false | 'logo' | 'bar'>(false)
   const [prevPath, setPrevPath] = useState(pathname)
 
-  // כשמשתמש לוחץ על קישור — הצג loader
+  // כשמשתמש לוחץ על קישור - הצג loader
   useEffect(() => {
     function handleClick(e: MouseEvent) {
       const anchor = (e.target as HTMLElement).closest('a') as HTMLAnchorElement | null
@@ -51,7 +51,7 @@ function useNavLoader() {
     return () => document.removeEventListener('click', handleClick)
   }, [])
 
-  // כשה-pathname משתנה — הסתר loader
+  // כשה-pathname משתנה - הסתר loader
   useEffect(() => {
     if (pathname !== prevPath) {
       setLoading(false)
@@ -114,10 +114,10 @@ export default function GlobalEffects() {
           <path id="h12" d="M 9.171875 0.390625 C 15.125 0.390625 19.109375 -3.625 19.953125 -8.953125 L 20.96875 -15.40625 L 16.8125 -15.40625 L 15.859375 -9.421875 C 15.328125 -6.0625 13.46875 -3.34375 9.90625 -3.34375 C 8.109375 -3.34375 6.90625 -4.046875 6.3125 -5.328125 C 10.21875 -5.5625 12.796875 -8.109375 13.359375 -11.671875 L 13.953125 -15.40625 L 9.828125 -15.40625 L 9.265625 -11.84375 C 8.953125 -9.96875 7.859375 -8.359375 5.859375 -7.90625 C 5.859375 -8.28125 5.890625 -8.734375 5.984375 -9.140625 L 6.953125 -15.40625 L 2.8125 -15.40625 L 1.71875 -8.5 C 1.59375 -7.859375 1.546875 -7.234375 1.546875 -6.625 C 1.546875 -2.125 4.4375 0.390625 9.171875 0.390625 Z"/>
         </defs>
 
-        {/* סמל — fill */}
+        {/* סמל - fill */}
         <path fill="rgb(94.5%,36.9%,30.2%)" d={symbolPath} />
 
-        {/* סמל — stroke רץ */}
+        {/* סמל - stroke רץ */}
         <path
           fill="none"
           stroke="rgb(94.5%,36.9%,30.2%)"
@@ -130,13 +130,13 @@ export default function GlobalEffects() {
           d={symbolPath}
         />
 
-        {/* אותיות גדולות — כ א פ ל (RTL: ל ← פ ← א ← כ) */}
+        {/* אותיות גדולות - כ א פ ל (RTL: ל ← פ ← א ← כ) */}
         <g fill="rgb(25.1%,42%,70.6%)" style={{ opacity: 0, animation: si(0.05) }}><use xlinkHref="#lg3" x="421.282518" y="326.941531"/></g>
         <g fill="rgb(25.1%,42%,70.6%)" style={{ opacity: 0, animation: si(0.13) }}><use xlinkHref="#lg2" x="226.182145" y="326.941531"/></g>
         <g fill="rgb(25.1%,42%,70.6%)" style={{ opacity: 0, animation: si(0.21) }}><use xlinkHref="#lg1" x="154.914132" y="326.941531"/></g>
         <g fill="rgb(25.1%,42%,70.6%)" style={{ opacity: 0, animation: si(0.29) }}><use xlinkHref="#lg0" x="93.088881"  y="326.941531"/></g>
 
-        {/* שורה 2 אדום — כפול בהשפעה. */}
+        {/* שורה 2 אדום - כפול בהשפעה. */}
         <g style={{ opacity: 0, animation: si(0.40) }} fill="rgb(94.5%,36.9%,30.2%)"><use xlinkHref="#h10" x="429.348772" y="368.542334"/></g>
         <g style={{ opacity: 0, animation: si(0.44) }} fill="rgb(94.5%,36.9%,30.2%)"><use xlinkHref="#h9"  x="413.211646" y="368.542334"/></g>
         <g style={{ opacity: 0, animation: si(0.48) }} fill="rgb(94.5%,36.9%,30.2%)"><use xlinkHref="#h4"  x="404.118726" y="368.542334"/></g>
@@ -149,7 +149,7 @@ export default function GlobalEffects() {
         <g style={{ opacity: 0, animation: si(0.76) }} fill="rgb(94.5%,36.9%,30.2%)"><use xlinkHref="#h1"  x="280.297858" y="368.542334"/></g>
         <g style={{ opacity: 0, animation: si(0.80) }} fill="rgb(94.5%,36.9%,30.2%)"><use xlinkHref="#h0"  x="270.980422" y="368.542334"/></g>
 
-        {/* שורה 2 כחול — כפול בתוצאות. */}
+        {/* שורה 2 כחול - כפול בתוצאות. */}
         <g style={{ opacity: 0, animation: si(0.84) }} fill="rgb(25.1%,42%,70.6%)"><use xlinkHref="#h10" x="251.110709" y="368.542334"/></g>
         <g style={{ opacity: 0, animation: si(0.88) }} fill="rgb(25.1%,42%,70.6%)"><use xlinkHref="#h9"  x="234.973583" y="368.542334"/></g>
         <g style={{ opacity: 0, animation: si(0.92) }} fill="rgb(25.1%,42%,70.6%)"><use xlinkHref="#h4"  x="225.880663" y="368.542334"/></g>

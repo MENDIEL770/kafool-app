@@ -30,7 +30,7 @@ export async function getOrgStripe(
   return {
     secretKey: (decryptSecret(data?.stripe_secret_key as string) || '').trim() || null,
     webhookSecret: (decryptSecret(data?.stripe_webhook_secret as string) || '').trim() || null,
-    // publishable key is public (used in the browser) — stored/returned as-is.
+    // publishable key is public (used in the browser) - stored/returned as-is.
     publishableKey: ((data?.stripe_publishable_key as string) || '').trim() || null,
   }
 }

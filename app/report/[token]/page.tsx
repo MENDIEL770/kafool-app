@@ -6,11 +6,11 @@ import { Mark } from '../../services/_svg'
 import Report from '../../services/Report'
 import type { ReportSnapshot } from '@/lib/services/report'
 
-// Personal report — never indexed, never listed. Each page loads ONLY the row
+// Personal report - never indexed, never listed. Each page loads ONLY the row
 // for its token, server-side with the service role (the leads table has RLS on
 // and no public policy), so there is no way to browse between reports.
 export const metadata: Metadata = {
-  title: 'דוח מוכנות לקמפיין — כפול',
+  title: 'דוח מוכנות לקמפיין - כפול',
   robots: { index: false, follow: false, nocache: true },
 }
 export const dynamic = 'force-dynamic'

@@ -3,7 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 
 // Sticky "current org" context for super admins. A regular user is always
 // scoped to their own profile.org_id. A super admin defaults to GLOBAL
-// (no org) and can "enter" an org — stored in the kf_org cookie — so every
+// (no org) and can "enter" an org - stored in the kf_org cookie - so every
 // dashboard screen shows that org until they go back to the global overview.
 export const ORG_COOKIE = 'kf_org'
 

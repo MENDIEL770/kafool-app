@@ -6,7 +6,7 @@ import RecoverHoksAdmin from './RecoverHoksAdmin'
 
 export const dynamic = 'force-dynamic'
 
-// Super-admin view of the toolbox — reachable from the super-admin sidebar even
+// Super-admin view of the toolbox - reachable from the super-admin sidebar even
 // in global context (the dashboard /tools redirects a global super-admin away).
 // Shows the roadmap ("בקרוב") cards, which are hidden from regular managers.
 export default async function SuperAdminToolsPage() {

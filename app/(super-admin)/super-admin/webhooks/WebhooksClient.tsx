@@ -85,7 +85,7 @@ export default function WebhooksClient({ logs, campaignsById }: {
           <span className="w-10 h-10 rounded-2xl bg-blue-600 text-white flex items-center justify-center"><Webhook className="w-5 h-5" /></span>
           ניתוח וובהוקים
         </h1>
-        <p className="text-sm text-gray-400 mt-1">כל קריאת תשלום נכנסת (קשר / נדרים / CardCom), הסינון לקמפיין, והתוצאה — נקלט, כפילות, סונן או נכשל.</p>
+        <p className="text-sm text-gray-400 mt-1">כל קריאת תשלום נכנסת (קשר / נדרים / CardCom), הסינון לקמפיין, והתוצאה - נקלט, כפילות, סונן או נכשל.</p>
       </div>
 
       {/* Status filter cards */}
@@ -134,7 +134,7 @@ export default function WebhooksClient({ logs, campaignsById }: {
                 <span className="min-w-0 max-sm:order-last max-sm:w-full sm:flex-1 text-sm text-gray-700 sm:truncate">
                   {cam ? <span className="font-semibold text-gray-800">{cam.title}</span>
                        : campaignId ? <span className="text-red-500 font-mono text-xs">קמפיין לא נמצא: {campaignId.slice(0, 8)}…</span>
-                       : <span className="text-gray-400">— ללא שיוך —</span>}
+                       : <span className="text-gray-400">- ללא שיוך -</span>}
                   {amount && <span className="text-gray-400"> · ₪{amount}</span>}
                   {txn && <span className="text-gray-300 text-xs"> · txn {txn}</span>}
                 </span>
@@ -144,7 +144,7 @@ export default function WebhooksClient({ logs, campaignsById }: {
               {open && (
                 <div className="px-4 pb-4 space-y-2">
                   {log.note && <div className="text-xs"><span className="font-semibold text-gray-500">תוצאה:</span> <span className="text-gray-700 break-words">{log.note}</span></div>}
-                  <div className="text-[11px] text-gray-400">IP: {log.ip || '—'}</div>
+                  <div className="text-[11px] text-gray-400">IP: {log.ip || '-'}</div>
                   <pre dir="ltr" className="text-[11px] bg-gray-900 text-gray-100 rounded-xl p-3 overflow-x-auto max-h-72">{JSON.stringify(log.body, null, 2)}</pre>
                 </div>
               )}

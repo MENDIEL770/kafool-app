@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
 
 // Portfolio writes run with the service role (after verifying the caller is a
-// super admin) so they never silently fail on RLS — the browser-client inserts
+// super admin) so they never silently fail on RLS - the browser-client inserts
 // were being rejected and swallowed, which looked like "upload does nothing".
 
 async function requireSuperAdmin(): Promise<{ ok: true } | { ok: false; res: NextResponse }> {

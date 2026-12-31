@@ -56,7 +56,7 @@ const STR = {
   readLess: ['הצג פחות', 'Show less'],
 } as const
 
-// Donor card — fixed uniform height regardless of dedication length (up to 3
+// Donor card - fixed uniform height regardless of dedication length (up to 3
 // lines fit). Long dedications show a bold "show more" at the end of the last
 // line; clicking it expands just that card to reveal the full text.
 function DonorCard({ d, donorGroup, primaryColor, campaignSlug, liked, onToggleLike, plans }: {
@@ -152,7 +152,7 @@ import Footer from '../_components/Footer'
 interface Org { id: string; name: string; slug: string; logo_url: string | null }
 interface Donation { id: string; donor_name: string | null; amount: number; dedication: string | null; created_at: string; group_id?: string | null; payment_type?: 'one_time' | 'hok' | null; monthly_amount?: number | null; installments?: number | null; currency?: string; orig_amount?: number | null }
 
-// A donation's public amount label — in its ORIGINAL currency when it came in as
+// A donation's public amount label - in its ORIGINAL currency when it came in as
 // foreign (e.g. $50), otherwise ₪. `amount` is always ₪ (used for campaign totals).
 function donationAmount(d: Donation): string {
   const cur = (d.currency || 'ils').toLowerCase()
@@ -165,7 +165,7 @@ function donationAmount(d: Donation): string {
 
 // Normalize a phone number for a wa.me link: digits only, international format.
 // A malformed number (e.g. a local "05…") makes WhatsApp open an "invalid number"
-// page that flashes and closes — so convert a local Israeli 0-prefix to 972, and
+// page that flashes and closes - so convert a local Israeli 0-prefix to 972, and
 // strip a 00 international prefix. Anything already in country-code form is kept.
 function normalizeWaPhone(raw?: string): string {
   let d = (raw || '').replace(/\D/g, '')
@@ -181,7 +181,7 @@ type PlanForAvatar = { amount: number; months?: number | null; image_url?: strin
 // use that graphic as the donor's avatar. A button's total is monthly × months
 // for a standing order, else its one-time amount; the donation's total is `amount`
 // (already the full commitment for a הו"ק). So a 180×12 gift won't borrow a
-// 180×24 button's graphic — only an exact total match wins.
+// 180×24 button's graphic - only an exact total match wins.
 function planAvatarImage(d: Donation, plans: PlanForAvatar[] | undefined, lang: Lang): string | null {
   if (!plans?.length || !d.amount) return null
   const planTotal = (p: PlanForAvatar) => (p.payment_type === 'hok' ? p.amount * (Number(p.months) || 1) : p.amount)
@@ -222,7 +222,7 @@ function getVideoEmbed(url: string): string | null {
   // Google Drive share link → embeddable preview player
   const gd = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=|.*[?&]id=)([\w-]+)/)
   if (gd) return `https://drive.google.com/file/d/${gd[1]}/preview`
-  // Direct video file (uploaded) — played in a <video> element by VideoModal
+  // Direct video file (uploaded) - played in a <video> element by VideoModal
   if (VIDEO_FILE.test(u)) return u
   return null
 }
@@ -319,7 +319,7 @@ function StickyHeader({ org, campaign, primaryColor, onDonate, lang, onToggleLan
   // the campaign's own logo (uploaded by the manager in the media tab),
   // falling back to the org logo, then the Kafool logo
   const logoUrl = campaign.logo_url || org.logo_url || null
-  // only an explicit short tagline — never the campaign "about" text
+  // only an explicit short tagline - never the campaign "about" text
   const tagline = settings?.tagline?.trim() || null
 
   return (
@@ -424,7 +424,7 @@ function VideoModal({ embedUrl, onClose }: { embedUrl: string; onClose: () => vo
         className="relative w-full max-w-3xl"
         onClick={e => e.stopPropagation()}
       >
-        {/* כפתור סגירה מעל הנגן — לא חופף לפקדי היוטיוב */}
+        {/* כפתור סגירה מעל הנגן - לא חופף לפקדי היוטיוב */}
         <button
           onClick={onClose}
           className="absolute -top-11 right-0 z-10 inline-flex items-center gap-1.5 px-3 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white text-sm font-medium transition-colors"
@@ -503,7 +503,7 @@ function BannerCarousel({ banners, videoEmbed, onPlayVideo }: {
         />
       ))}
 
-      {/* כפתור פלאי — inline style למניעת RTL flip */}
+      {/* כפתור פלאי - inline style למניעת RTL flip */}
       {videoEmbed && (
         <button
           onClick={e => { e.stopPropagation(); onPlayVideo() }}
@@ -649,7 +649,7 @@ function DonationPlans({ plans, plansEn, primaryColor, campaignSlug, groups, but
 }) {
   // When the page is in a foreign currency (e.g. English → $ with Stripe on), the
   // ₪ button amounts are shown converted by the live rate. The amount passed on
-  // click stays ₪ — the donation modal re-converts it to the same figure on open.
+  // click stays ₪ - the donation modal re-converts it to the same figure on open.
   const foreignDisplay = displayCurrency !== 'ils' && !!fxRate && fxRate > 0
   const curSym = ({ usd: '$', eur: '€', gbp: '£' } as Record<string, string>)[displayCurrency] || (displayCurrency.toUpperCase() + ' ')
   const fmtAmt = (ils: number) => foreignDisplay
@@ -685,7 +685,7 @@ function DonationPlans({ plans, plansEn, primaryColor, campaignSlug, groups, but
   // same amount (e.g. 180 monthly vs 180 one-time) don't both highlight.
   const finalAmount = selected != null ? (displayPlans[selected]?.amount ?? null) : (custom ? Number(custom) : null)
 
-  // One source for the breakdown text and the donate arguments — used by the button
+  // One source for the breakdown text and the donate arguments - used by the button
   // under the amounts AND (via onPick) by the floating bar, so they always match.
   const selPlan = selected != null ? displayPlans[selected] : undefined
   const selUsd = Number(selPlan?.amount_usd) || 0
@@ -717,7 +717,7 @@ function DonationPlans({ plans, plansEn, primaryColor, campaignSlug, groups, but
   // side by side on desktop). Buttons WRAP onto multiple rows so none get cut.
   const large = buttonSize === 'large'
   // The plan (amount) buttons follow the configured button shape on EVERY screen
-  // — they used to be hard-coded to circles on desktop (md:rounded-full).
+  // - they used to be hard-coded to circles on desktop (md:rounded-full).
   const planShape = buttonRadius.includes('full') ? 'rounded-full'
     : buttonRadius.includes('xl') ? 'rounded-3xl'   // מעוגל
     : 'rounded-lg'                                    // מרובע
@@ -785,7 +785,7 @@ function DonationPlans({ plans, plansEn, primaryColor, campaignSlug, groups, but
                     </div>
                   )}
                 </div>
-                {/* טקסט מתחת — moves clear of the ring when selected (transform: no layout shift) */}
+                {/* טקסט מתחת - moves clear of the ring when selected (transform: no layout shift) */}
                 <div className={`text-center transition-transform duration-200 ${isActive ? 'translate-y-2.5' : ''}`}>
                   <div className="text-xs md:text-sm font-bold text-gray-800">
                     {planAmt(amount, amount_usd)}{payment_type === 'hok' ? ` ${t('perMonth')}` : ''}
@@ -796,7 +796,7 @@ function DonationPlans({ plans, plansEn, primaryColor, campaignSlug, groups, but
             )
           })}
 
-          {/* סכום אחר — פותח ישירות את חלון פרטי-התורם, שם מזינים את הסכום */}
+          {/* סכום אחר - פותח ישירות את חלון פרטי-התורם, שם מזינים את הסכום */}
           {otherAmountPlacement === 'grid' && (
             <button
               type="button"
@@ -905,7 +905,7 @@ function ProgressSection({ raised, goal, donorsCount, primaryColor, bricks, show
           </div>
         </div>
 
-        {/* Progress bar — always shown; fills by raised/goal even when the goal is hidden.
+        {/* Progress bar - always shown; fills by raised/goal even when the goal is hidden.
             With a bonus goal it fills past the goal toward the bonus target, the overflow
             segment tinted lighter, and the percentage climbs above 100%. */}
         <div className="relative">
@@ -946,7 +946,7 @@ function ProgressSection({ raised, goal, donorsCount, primaryColor, bricks, show
           )}
         </div>
 
-        {/* קיר הלבנים — נבנה מהיסוד כלפי מעלה, שורות בהיסט כמו קיר אמיתי */}
+        {/* קיר הלבנים - נבנה מהיסוד כלפי מעלה, שורות בהיסט כמו קיר אמיתי */}
         {showGoal && bricksTotal > 0 && (() => {
           const COLS = 15
           const rows: boolean[][] = []
@@ -1070,7 +1070,7 @@ function CommunitySection({ donations, groups, primaryColor, campaignSlug, onCre
   const [sortBy, setSortBy] = useState<SortBy>('recent')
   const [liked, setLiked] = useState<Set<string>>(new Set())
   const [visible, setVisible] = useState(12)
-  // Group filter is client-side — switching groups just re-renders the donor
+  // Group filter is client-side - switching groups just re-renders the donor
   // list (like a category filter), no full page reload. Seeded from the group
   // the visitor arrived through, if any.
   const [groupFilter, setGroupFilter] = useState<string | null>(initialGroupId ?? null)
@@ -1128,7 +1128,7 @@ function CommunitySection({ donations, groups, primaryColor, campaignSlug, onCre
         {/* ── Donors Tab ── */}
         {tab === 'donors' && (
           <div className="space-y-4">
-            {/* פילטר קבוצות — מסנן את התצוגה בלבד, ללא טעינת דף */}
+            {/* פילטר קבוצות - מסנן את התצוגה בלבד, ללא טעינת דף */}
             {groups.length > 0 && (
               <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 {[{ id: null as string | null, name: lang === 'en' ? 'All donors' : 'כל התורמים' }, ...groups].map(g => {
@@ -1225,7 +1225,7 @@ function CommunitySection({ donations, groups, primaryColor, campaignSlug, onCre
             {groups.length === 0 && (
               <div className="text-center py-8 text-gray-400">
                 <p className="text-sm font-medium">
-                  {lang === 'en' ? 'No groups yet — be the first to open one!' : 'עדיין אין קבוצות — היו הראשונים לפתוח קבוצת גיוס!'}
+                  {lang === 'en' ? 'No groups yet - be the first to open one!' : 'עדיין אין קבוצות - היו הראשונים לפתוח קבוצת גיוס!'}
                 </p>
               </div>
             )}
@@ -1371,8 +1371,8 @@ function AboutSection({ campaign, gallery, groupSettings }: { campaign: Campaign
     const el = aboutRef.current
     if (el) setAboutClamped(el.scrollHeight > 280)
   }, [aboutText, lang])
-  // The lightbox shows ONE set at a time — either just the about image, or the
-  // gallery — so the two aren't mixed into a single navigation.
+  // The lightbox shows ONE set at a time - either just the about image, or the
+  // gallery - so the two aren't mixed into a single navigation.
   const [lbImages, setLbImages] = useState<{ url: string; caption?: string | null }[]>([])
   const [lbIdx, setLbIdx] = useState<number | null>(null)
   const touchX = useRef<number | null>(null)
@@ -1408,7 +1408,7 @@ function AboutSection({ campaign, gallery, groupSettings }: { campaign: Campaign
     <div className="space-y-6">
       <h2 className="text-2xl font-black text-gray-900">{t('aboutCampaign')}</h2>
 
-        {/* תמונת אודות עומדת — לחיצה מרחיבה */}
+        {/* תמונת אודות עומדת - לחיצה מרחיבה */}
         {aboutImage && (
           <button type="button" onClick={openAbout}
             className="block w-full rounded-3xl overflow-hidden shadow-md bg-gray-50 group relative focus:outline-none cursor-zoom-in">
@@ -1420,7 +1420,7 @@ function AboutSection({ campaign, gallery, groupSettings }: { campaign: Campaign
           </button>
         )}
 
-        {/* Stacked mode — every image one after another, by their set order */}
+        {/* Stacked mode - every image one after another, by their set order */}
         {gallery.length > 0 && galleryStacked && (
           <div className="space-y-4">
             {gallery.map((g, i) => (
@@ -1436,10 +1436,10 @@ function AboutSection({ campaign, gallery, groupSettings }: { campaign: Campaign
           </div>
         )}
 
-        {/* Carousel mode (default) — one rotating image */}
+        {/* Carousel mode (default) - one rotating image */}
         {gallery.length > 0 && !galleryStacked && (
           <div className="relative rounded-3xl overflow-hidden shadow-md bg-gray-50 cursor-zoom-in" onClick={() => openGallery(idx)}>
-            {/* object-contain so the whole image shows — nothing gets cropped */}
+            {/* object-contain so the whole image shows - nothing gets cropped */}
             <img src={gallery[idx].image_url} alt={gallery[idx].caption || ''} className="w-full h-auto max-h-[70vh] object-contain" loading="lazy" />
             {gallery[idx].caption && (
               <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/75 px-7 pb-7 pt-10 pointer-events-none">
@@ -1474,7 +1474,7 @@ function AboutSection({ campaign, gallery, groupSettings }: { campaign: Campaign
               if (Math.abs(dx) > 40) { if (dx < 0) lbNext(); else lbPrev() }
             }}
           >
-            {/* backdrop — only this closes */}
+            {/* backdrop - only this closes */}
             <div className="absolute inset-0 bg-black/90 backdrop-blur-sm" onClick={closeLb} />
             <img src={lbImages[lbIdx].url} alt={lbImages[lbIdx].caption || ''} draggable={false}
               className="relative z-10 max-w-full max-h-full object-contain rounded-lg select-none pointer-events-none shadow-2xl" />
@@ -1482,7 +1482,7 @@ function AboutSection({ campaign, gallery, groupSettings }: { campaign: Campaign
               className="absolute z-20 top-4 left-4 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-gray-800 shadow-lg flex items-center justify-center transition-colors">
               <X className="w-5 h-5" />
             </button>
-            {/* stable bottom control bar — prev · counter · next */}
+            {/* stable bottom control bar - prev · counter · next */}
             {lbImages.length > 1 && (
               <div className="absolute z-20 bottom-5 inset-x-0 flex items-center justify-center gap-3">
                 <button type="button" aria-label="הקודם" onClick={lbPrev}
@@ -1583,7 +1583,7 @@ function FloatingBar({ primaryColor, buttonRadius, onDonate, pickLabel, whatsapp
   )
 }
 
-// Social-proof popups (top of page): cycles through the latest donations, 1–2 visible
+// Social-proof popups (top of page): cycles through the latest donations, 1-2 visible
 // at a time, to make a visitor feel others just donated.
 function DonationToasts({ donations, groups, primaryColor, plans }: { donations: Donation[]; groups: Group[]; primaryColor: string; plans?: PlanForAvatar[] }) {
   const lang = useLang()
@@ -1714,7 +1714,7 @@ function PopupAd({ ad, campaignId }: { ad?: { image_url?: string; link?: string 
   return (
     <div className="fixed inset-0 z-[80] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={() => setOpen(false)}>
       <div className="relative max-w-md" onClick={e => e.stopPropagation()}>
-        {/* close — always-visible corner button, one click closes */}
+        {/* close - always-visible corner button, one click closes */}
         <button onClick={() => setOpen(false)} aria-label="סגור"
           className="absolute z-10 top-2 left-2 w-10 h-10 rounded-full bg-black/55 hover:bg-black/75 text-white flex items-center justify-center shadow-lg transition-colors">
           <X className="w-5 h-5" />
@@ -1840,7 +1840,7 @@ export default function DonationPageClient({ org, campaign, donations: initialDo
     ? `/${campaign.slug}/donate?group=${activeGroup.id}`
     : `/${campaign.slug}/donate`
 
-  // Amount picked in the grid — mirrored in the floating donate bar.
+  // Amount picked in the grid - mirrored in the floating donate bar.
   const [pick, setPick] = useState<DonationPick | null>(null)
 
   function openDonate(amount?: number, groupSlug?: string, method?: 'one_time' | 'hok', months?: number, formMode?: string, foreignAmount?: number) {
@@ -1992,10 +1992,10 @@ export default function DonationPageClient({ org, campaign, donations: initialDo
       {/* 2. Hero */}
       {isOn('hero') && <HeroSection campaign={campaign} countdown={countdown} groupSettings={gs} />}
 
-      {/* סרטוני הקמפיין — מעל כפתור התרומה ומעל "אודות" */}
+      {/* סרטוני הקמפיין - מעל כפתור התרומה ומעל "אודות" */}
       {isOn('video') && <CampaignVideos campaign={campaign} />}
 
-      {/* בנייד — כפתור קיצור ל"אודות" לפני כפתורי התרומה */}
+      {/* בנייד - כפתור קיצור ל"אודות" לפני כפתורי התרומה */}
       {isOn('gallery') && (
       <div className="md:hidden bg-white px-4 pt-4 -mb-2 text-center">
         <button
@@ -2015,18 +2015,18 @@ export default function DonationPageClient({ org, campaign, donations: initialDo
       {/* 4. Progress */}
       {isOn('goal') && <ProgressSection raised={raisedAmount} goal={campaign.goal_amount} donorsCount={donations.length} primaryColor={primaryColor} showGoal={(campaign.settings as { show_goal?: boolean })?.show_goal !== false} bonusGoal={Number((campaign as { bonus_goal_amount?: number | null }).bonus_goal_amount) || 0} bricks={(campaign.settings as { show_bricks?: boolean })?.show_bricks === false ? undefined : (campaign.settings as { bricks?: { total: number; price: number; label?: string } })?.bricks} />}
 
-      {/* 5+7. About (right) + Community (left) — two columns */}
+      {/* 5+7. About (right) + Community (left) - two columns */}
       {(isOn('gallery') || isOn('donors')) && (
       <section className="py-10 px-4 bg-white border-t border-gray-100 scroll-mt-20" id="about">
         <div className="max-w-6xl mx-auto">
           <div className={`flex flex-col lg:flex-row gap-10 ${lang === 'en' ? 'lg:flex-row-reverse' : ''}`}>
-            {/* אודות — ימין בעברית, שמאל באנגלית (טקסט מיושר לשמאל) */}
+            {/* אודות - ימין בעברית, שמאל באנגלית (טקסט מיושר לשמאל) */}
             {isOn('gallery') && (
             <div className="lg:w-[45%] shrink-0" dir={lang === 'en' ? 'ltr' : undefined}>
               <AboutSection campaign={campaign} gallery={gallery} groupSettings={gs} />
             </div>
             )}
-            {/* תורמים — שמאל בעברית, ימין באנגלית */}
+            {/* תורמים - שמאל בעברית, ימין באנגלית */}
             {isOn('donors') && (
             <div className="flex-1 min-w-0">
               {activeGroup && (

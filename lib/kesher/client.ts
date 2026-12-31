@@ -11,7 +11,7 @@ export interface KesherCredentials {
 }
 
 export interface GetLinkTokenParams {
-  amountAgorot: number          // באגורות — מחולק ל-100 לפני שליחה לקשר
+  amountAgorot: number          // באגורות - מחולק ל-100 לפני שליחה לקשר
   donorFirstName?: string
   donorLastName?: string
   donorEmail?: string
@@ -138,12 +138,12 @@ export async function getLinkToken(
   let token: string
 
   if (credentials.username) {
-    // Full API mode — get token from Kesher
+    // Full API mode - get token from Kesher
     const response = await callKesher(credentials, 'GetLinkToken', payload)
     token = response?.Token || response?.token || ''
     if (!token) throw new Error('לא התקבל token מקשר')
   } else {
-    // Legacy mode — build static URL (fallback)
+    // Legacy mode - build static URL (fallback)
     token = ''
   }
 
@@ -160,7 +160,7 @@ export interface KesherRefundResult { success: boolean; code?: number; descripti
 /**
  * Refund (credit) a Kesher credit-card transaction by its original transaction
  * number. Uses the org's full-API credentials; requires them (the legacy static
- * link mode can't refund via API — do it in the Kesher dashboard).
+ * link mode can't refund via API - do it in the Kesher dashboard).
  */
 export async function refundKesherTransaction(campaignId: string, transactionNum: string, amount?: number): Promise<KesherRefundResult> {
   const credentials = await getKesherCredentials(campaignId)

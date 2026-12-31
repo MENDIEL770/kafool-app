@@ -32,7 +32,7 @@ function timeAgo(iso: string): string {
 export default async function AbandonedPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const supabase = await createClient()
-  // access gate — real ownership (a plain read succeeds for any active campaign)
+  // access gate - real ownership (a plain read succeeds for any active campaign)
   if (!(await canManageCampaign(supabase, id))) redirect('/campaigns')
   const { data: campaign } = await supabase.from('campaigns').select('id, title, slug, settings').eq('id', id).single()
   if (!campaign) redirect('/campaigns')
@@ -70,9 +70,9 @@ export default async function AbandonedPage({ params }: { params: Promise<{ id: 
     const ageMin = (Date.now() - new Date(it.created_at).getTime()) / 60000
     return {
       id: it.id,
-      name: String(cd.__name || '').trim() || '—',
+      name: String(cd.__name || '').trim() || '-',
       rawMethod: String(cd.__method || ''),
-      method: METHOD_LABEL[String(cd.__method || '')] || String(cd.__method || '') || '—',
+      method: METHOD_LABEL[String(cd.__method || '')] || String(cd.__method || '') || '-',
       phone: it.phone || '',
       email: it.donor_email || '',
       amount: Math.round(Number(it.amount) || 0),

@@ -82,7 +82,7 @@ interface Props {
   defaultCurrency?: string
   ilsRate?: number   // ₪ per 1 unit of foreign currency (manager-set), for conversion
   presetForeignAmount?: number   // explicit foreign amount (e.g. a button's $ price), skips conversion
-  hokMonthsMode?: 'list' | 'range'   // הו"ק month picker: preset list (default) or free 2–60
+  hokMonthsMode?: 'list' | 'range'   // הו"ק month picker: preset list (default) or free 2-60
   hokDefaultMonths?: number   // pre-selected months for a הו"ק (when a button doesn't set its own)
   bankDetails?: { account_name?: string | null; bank?: string | null; branch?: string | null; account_number?: string | null; note?: string | null } | null
   disabledMethods?: string[]   // per-campaign: payment methods to hide even if the org offers them
@@ -150,7 +150,7 @@ export default function DonationModal({
   const [copiedBank, setCopiedBank] = useState<string | null>(null)
   const copyBank = (v: string) => { navigator.clipboard?.writeText(v).then(() => { setCopiedBank(v); setTimeout(() => setCopiedBank(c => c === v ? null : c), 1500) }).catch(() => {}) }
   // The pre-step is available once configured (choice/info/consent). It is NEVER
-  // applied globally — only when a button's form setting is explicitly 'choice'.
+  // applied globally - only when a button's form setting is explicitly 'choice'.
   const hasPreStep = !!(preStep && preStep.enabled)
   const preStepType = preStep?.type || 'choice'
   const allForms = customForms || []
@@ -215,7 +215,7 @@ export default function DonationModal({
   const [clientSecret, setClientSecret] = useState<string | null>(null)
   const [stripePromise, setStripePromise] = useState<Promise<Stripe | null> | null>(null)
   const [stripeError, setStripeError] = useState<string | null>(null)
-  // CardCom hosted page — server-created URL loaded in an iframe (₪ only).
+  // CardCom hosted page - server-created URL loaded in an iframe (₪ only).
   // JAFFA opens CardCom pages too, so it shares this flow through its own endpoints.
   const isJaffa = paymentProvider === 'jaffa'
   const isCardcom = (paymentProvider === 'cardcom' || isJaffa) && !isForeign
@@ -224,7 +224,7 @@ export default function DonationModal({
   const [bitBusy, setBitBusy] = useState(false)
   // CardCom: the donor may postpone the (first) charge. '' = charge today.
   const [chargeDate, setChargeDate] = useState('')
-  // Apple Pay only exists on Apple devices — never offer it elsewhere.
+  // Apple Pay only exists on Apple devices - never offer it elsewhere.
   const [hasApplePay, setHasApplePay] = useState(false)
   useEffect(() => { setHasApplePay('ApplePaySession' in window) }, [])
   const fetchClientSecret = useCallback(() => Promise.resolve(clientSecret || ''), [clientSecret])
@@ -233,7 +233,7 @@ export default function DonationModal({
   // method is only the DEFAULT selection, never a lock. In ₪ both run through the
   // Kesher URL (הו"ק falls back to the one-time base), and Bit / bank appear when
   // their link is set. Foreign currency goes through Stripe (one-time / monthly
-  // only — no Bit / bank), so those two are hidden when a foreign currency is set.
+  // only - no Bit / bank), so those two are hidden when a foreign currency is set.
   const availableMethods = (isForeign
     ? PAYMENT_METHODS.filter(m => m.key === 'one_time' || m.key === 'hok')
     : PAYMENT_METHODS.filter(m =>
@@ -298,7 +298,7 @@ export default function DonationModal({
     }
   }, [isOpen, presetAmount, presetGroupSlug, presetMethod, presetMonths, hasPreStep, presetFormMode, defaultFormId, defaultCurrency, ilsRate, presetForeignAmount, hokDefaultMonths])
 
-  // Bit / bank aren't available in a foreign currency (Stripe) — fall back to one-time.
+  // Bit / bank aren't available in a foreign currency (Stripe) - fall back to one-time.
   useEffect(() => {
     if (isForeign && paymentMethod !== 'one_time' && paymentMethod !== 'hok') setPaymentMethod('one_time')
   }, [isForeign, paymentMethod])
@@ -331,7 +331,7 @@ export default function DonationModal({
   // shown amount uses the live rate (the reset effect seeded it with the fallback).
   useEffect(() => {
     if (!isForeign || qtyField) return
-    if (presetForeignAmount && presetForeignAmount > 0) return // explicit $ price — don't convert
+    if (presetForeignAmount && presetForeignAmount > 0) return // explicit $ price - don't convert
     const presetIls = typeof presetAmount === 'number' ? presetAmount : 0
     if (!presetIls || customAmount) return
     setAmount(Math.round(presetIls / rateFor(currency)))
@@ -427,8 +427,8 @@ export default function DonationModal({
       const emailTemplate = (btnE?.enabled === true && hasContent(btnE)) ? btnE
         : (formE && formE.enabled !== false && hasContent(formE)) ? formE
         : null
-      // Always record the intent (the "lead") when a donor reaches payment — so
-      // an abandoned donation can be detected and the manager notified — carrying
+      // Always record the intent (the "lead") when a donor reaches payment - so
+      // an abandoned donation can be detected and the manager notified - carrying
       // the donor name + chosen method for that SMS. Skipped for foreign (Stripe)
       // donations: their amount is in $/€ while the recorded gift lands in ₪, which
       // would break abandonment matching and risk false "abandoned" alerts.
@@ -526,13 +526,13 @@ export default function DonationModal({
 
   // Bit on a phone: redirect the WHOLE browser to the provider's hosted Bit page
   // (not an iframe). There the page runs in the top-level mobile context, detects
-  // the phone, and opens the Bit app directly — an iframe is blocked from
+  // the phone, and opens the Bit app directly - an iframe is blocked from
   // navigating to the bit:// deep-link, which is why it fell back to the SMS.
   // After payment the page returns to our /thanks via the successurl.
   function startBit() {
     const url = buildPaymentUrl()
     setBitBusy(true)
-    // persistDonor() already fired on click — let the intent save land first.
+    // persistDonor() already fired on click - let the intent save land first.
     setTimeout(() => { window.location.href = url }, 250)
   }
 
@@ -542,7 +542,7 @@ export default function DonationModal({
   function changeCurrency(next: string) {
     if (next === currency) return
     const v = Math.round(finalAmount * rateFor(currency) / rateFor(next))
-    // Quantity-driven forms price in ₪ per unit — leave those to the ₪ flow.
+    // Quantity-driven forms price in ₪ per unit - leave those to the ₪ flow.
     if (!qtyField) {
       if (amount > 0) setAmount(v)
       else setCustomAmount(v > 0 ? String(v) : '')
@@ -555,7 +555,7 @@ export default function DonationModal({
     const params = new URLSearchParams()
     const isNedarim = paymentProvider === 'nedarim'
     if (isNedarim) {
-      // Nedarim Plus hosted form uses capitalized param names — its amount field
+      // Nedarim Plus hosted form uses capitalized param names - its amount field
       // reads "Amount", NOT Kesher's "total" (which is why the amount used to
       // arrive blank). Monthly amount + Tashlumim mirrors the Kesher hok flow.
       if (finalAmount) params.set('Amount', String(finalAmount))
@@ -585,7 +585,7 @@ export default function DonationModal({
         params.set('credittype', '4')
       }
     }
-    // Encode the group into addactiondata (campaignId|groupSlug) — Kesher echoes
+    // Encode the group into addactiondata (campaignId|groupSlug) - Kesher echoes
     // it back as addData on the webhook, so Bit/bank donations get group-attributed
     // even without returning to /thanks (Kesher doesn't echo the raw `group` param).
     params.set('addactiondata', campaign.id + (selectedGroupSlug ? `|${selectedGroupSlug}` : ''))
@@ -744,7 +744,7 @@ export default function DonationModal({
           {step === 'details' && (
             <div className="px-5 py-4 space-y-4">
 
-              {/* בחירה שנעשתה בשלב הקודם — עם אפשרות לשנות */}
+              {/* בחירה שנעשתה בשלב הקודם - עם אפשרות לשנות */}
               {hasPreStep && choice && (
                 <button type="button" onClick={() => setStep('choice')}
                   className="w-full flex items-center justify-between gap-2 text-right px-3 py-2.5 rounded-xl bg-gray-50 border border-gray-100 text-sm">
@@ -753,7 +753,7 @@ export default function DonationModal({
                 </button>
               )}
 
-              {/* מטבע לתרומה — ₪ עובר בקשר/נדרים, מטבע חוץ עובר ב-Stripe */}
+              {/* מטבע לתרומה - ₪ עובר בקשר/נדרים, מטבע חוץ עובר ב-Stripe */}
               {stripeEnabled && allowedCurrencies.length > 1 && (
                 <div className="space-y-1.5">
                   <label className="text-xs font-medium text-gray-500">{en ? 'Currency' : 'מטבע לתרומה'}</label>
@@ -780,7 +780,7 @@ export default function DonationModal({
                 </div>
               )}
 
-              {/* אמצעי תשלום — מתחת לשדה סכום התרומה */}
+              {/* אמצעי תשלום - מתחת לשדה סכום התרומה */}
               {hasMultipleMethods && (
                 <div className="space-y-1.5">
                   <label className="text-xs font-medium text-gray-500">{T.paymentMethod}</label>
@@ -842,18 +842,18 @@ export default function DonationModal({
                         </div>
                       ))}
                       {bankDetails.note && <p className="text-gray-500 pt-0.5 whitespace-pre-line border-t border-gray-200 mt-1.5 pt-1.5">{bankDetails.note}</p>}
-                      <p className="text-[11px] text-gray-400 pt-1">{en ? 'Or just continue for a fast bank transfer through the system.' : 'או פשוט המשיכו — לביצוע העברה בנקאית מהירה דרך המערכת.'}</p>
+                      <p className="text-[11px] text-gray-400 pt-1">{en ? 'Or just continue for a fast bank transfer through the system.' : 'או פשוט המשיכו - לביצוע העברה בנקאית מהירה דרך המערכת.'}</p>
                     </div>
                   )}
                 </div>
               )}
 
-              {/* standing-order duration — chosen in the form, sent to Kesher */}
+              {/* standing-order duration - chosen in the form, sent to Kesher */}
               {paymentMethod === 'hok' && (
                 <div className="space-y-1.5">
                   <label className="text-xs font-medium text-gray-500">{T.hokMonths}</label>
                   {hokMonthsMode === 'range' ? (
-                    // Free choice 2–60 — full list so any number of payments can be picked.
+                    // Free choice 2-60 - full list so any number of payments can be picked.
                     <select
                       value={months}
                       onChange={e => setMonths(Number(e.target.value))}
@@ -955,7 +955,7 @@ export default function DonationModal({
                   className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-400 resize-none" />
               </div>
 
-              {/* שדות מותאמים אישית (משלוח וכו') — מוגדרים בקמפיין */}
+              {/* שדות מותאמים אישית (משלוח וכו') - מוגדרים בקמפיין */}
               {activeForm && activeForm.fields.map(f => {
                 const val = customValues[f.id] || ''
                 const onChange = (v: string) => setCustomValues(p => ({ ...p, [f.id]: v }))
@@ -981,7 +981,7 @@ export default function DonationModal({
                             ₪{qtyUnit.toLocaleString()} {en ? 'each' : 'ליחידה'} × {quantity} = <strong className="text-gray-900">₪{qtyTotal.toLocaleString()}</strong>
                           </p>
                         )}
-                        {/* upsell — the next quantity tier that improves the discount */}
+                        {/* upsell - the next quantity tier that improves the discount */}
                         {(() => {
                           const next = [...(f.tiers || [])].sort((a, b) => a.minQty - b.minQty)
                             .find(t => t.minQty > quantity && (Number(t.discountPercent) || 0) > qtyPrice.discount)
@@ -991,8 +991,8 @@ export default function DonationModal({
                             <button type="button" onClick={() => onChange(String(next.minQty))}
                               className="w-full text-center text-xs rounded-lg px-3 py-2 bg-green-50 border border-green-200 text-green-700 hover:bg-green-100 transition">
                               {en
-                                ? <>Buy {next.minQty} and get {next.discountPercent}% off — save ₪{save.toLocaleString()}</>
-                                : <>בחר <strong>{next.minQty} יחידות</strong> וקבל <strong>{next.discountPercent}% הנחה</strong> — תחסוך <strong>₪{save.toLocaleString()}</strong></>}
+                                ? <>Buy {next.minQty} and get {next.discountPercent}% off - save ₪{save.toLocaleString()}</>
+                                : <>בחר <strong>{next.minQty} יחידות</strong> וקבל <strong>{next.discountPercent}% הנחה</strong> - תחסוך <strong>₪{save.toLocaleString()}</strong></>}
                             </button>
                           )
                         })()}
@@ -1000,7 +1000,7 @@ export default function DonationModal({
                     ) : f.type === 'select' ? (
                       <select value={val} onChange={e => onChange(e.target.value)}
                         className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm bg-white outline-none focus:ring-2 focus:ring-blue-400">
-                        <option value="">—</option>
+                        <option value="">-</option>
                         {(f.options || []).map(o => <option key={o} value={o}>{o}</option>)}
                       </select>
                     ) : (f.type === 'textarea' || f.type === 'note' || f.type === 'address') ? (
@@ -1083,12 +1083,12 @@ export default function DonationModal({
               )}
 
               <p className="text-center text-xs text-gray-400 flex items-center justify-center gap-1">
-                <span></span> {T.securePay} — {isForeign ? 'Stripe' : isCardcom ? (en ? 'CardCom' : 'קארדקום') : paymentProvider === 'nedarim' ? 'נדרים פלוס' : 'קשר'}
+                <span></span> {T.securePay} - {isForeign ? 'Stripe' : isCardcom ? (en ? 'CardCom' : 'קארדקום') : paymentProvider === 'nedarim' ? 'נדרים פלוס' : 'קשר'}
               </p>
             </div>
           )}
 
-          {/* Step: Payment (foreign) — Stripe embedded checkout, inline */}
+          {/* Step: Payment (foreign) - Stripe embedded checkout, inline */}
           {step === 'payment' && isForeign && (
             <div className="px-5 py-4 space-y-3">
               <button
@@ -1116,7 +1116,7 @@ export default function DonationModal({
             </div>
           )}
 
-          {/* Step: Payment — CardCom hosted page (server-created URL) in an iframe */}
+          {/* Step: Payment - CardCom hosted page (server-created URL) in an iframe */}
           {step === 'payment' && isCardcom && (
             cardcomError ? (
               <div className="px-5 py-10 text-center space-y-3">
@@ -1135,7 +1135,7 @@ export default function DonationModal({
             )
           )}
 
-          {/* Step: Payment (₪) — the provider's payment page loads in an iframe */}
+          {/* Step: Payment (₪) - the provider's payment page loads in an iframe */}
           {step === 'payment' && !isForeign && !isCardcom && (() => {
             const payUrl = buildPaymentUrl()
             const isValid = payUrl.startsWith('http://') || payUrl.startsWith('https://')
@@ -1160,8 +1160,8 @@ export default function DonationModal({
                     </div>
                     <p className="text-xs leading-snug text-right">
                       {en
-                        ? 'A payment link is sent by SMS — open it and pay in the Bit app. Recorded only after payment ✓'
-                        : <>קישור לתשלום יישלח ב‑SMS — היכנסו אליו והשלימו בביט. <span style={{ color: '#37E5E0' }}>התרומה נכנסת רק לאחר התשלום ✓</span></>}
+                        ? 'A payment link is sent by SMS - open it and pay in the Bit app. Recorded only after payment ✓'
+                        : <>קישור לתשלום יישלח ב‑SMS - היכנסו אליו והשלימו בביט. <span style={{ color: '#37E5E0' }}>התרומה נכנסת רק לאחר התשלום ✓</span></>}
                     </p>
                   </div>
                 )}

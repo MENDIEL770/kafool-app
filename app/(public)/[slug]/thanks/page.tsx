@@ -53,7 +53,7 @@ export default async function ThanksPage({
     const { recomputeCampaignRaised } = await import('@/lib/donations')
     const supabaseService = await createServiceClient()
 
-    // האם העסקה כבר נרשמה? (קובע אם לשלוח SMS — פעם אחת בלבד)
+    // האם העסקה כבר נרשמה? (קובע אם לשלוח SMS - פעם אחת בלבד)
     const { data: existing } = await supabaseService
       .from('donations')
       .select('id')
@@ -83,7 +83,7 @@ export default async function ThanksPage({
       groupId = g?.id ?? null
     }
 
-    // upsert לפי מספר העסקה — דורס שורה שאולי ה-webhook יצר קודם, ואידמפוטנטי ברענון.
+    // upsert לפי מספר העסקה - דורס שורה שאולי ה-webhook יצר קודם, ואידמפוטנטי ברענון.
     // receipt_url נשמר בעמודה ייעודית (לא ב-custom_data, כי attachCustomData דורס אותו).
     const row: Record<string, unknown> = {
       campaign_id: campaign.id,
@@ -106,7 +106,7 @@ export default async function ThanksPage({
     let saved: SavedRow | null = null
     {
       const up = await supabaseService.from('donations').upsert(row, { onConflict: 'kesher_transaction_id' }).select('id, custom_data').single()
-      // אם עמודת receipt_url עדיין לא הורצה במיגרציה — ננסה שוב בלעדיה (הקבלה עדיין ב-kesher_raw).
+      // אם עמודת receipt_url עדיין לא הורצה במיגרציה - ננסה שוב בלעדיה (הקבלה עדיין ב-kesher_raw).
       if (up.error && /receipt_url/i.test(up.error.message)) {
         delete row.receipt_url
         const up2 = await supabaseService.from('donations').upsert(row, { onConflict: 'kesher_transaction_id' }).select('id, custom_data').single()
@@ -119,7 +119,7 @@ export default async function ThanksPage({
     // Custom form values (e.g. the redeemed souls on a kaparot page) live on the
     // donor's intent, and are normally re-attached by the payment webhook. When
     // the thank-you redirect records the donation first, the webhook then sees the
-    // row already exists and skips that step — so the fields (and the kaparot
+    // row already exists and skips that step - so the fields (and the kaparot
     // confirmation email) would be lost. Recover them here from the matching
     // recent intent.
     if (saved?.id) {
@@ -151,7 +151,7 @@ export default async function ThanksPage({
         }
       }
 
-      // Kaparot confirmation email — lists the redeemed souls. The origin kaparot
+      // Kaparot confirmation email - lists the redeemed souls. The origin kaparot
       // campaign is carried on the intent (__kaparot_origin), so this fires even
       // when the donation is funneled into a normal campaign. Only on a NEW record
       // (isNew) so a page refresh doesn't re-send; the webhook won't duplicate it
@@ -176,7 +176,7 @@ export default async function ThanksPage({
             souls: soulsCount, names, amount: recordedAmount,
             customBody: kCfg.email?.body || null, imageUrl: kCfg.email?.image_url || null,
           })
-          await sendHtmlEmail(donorEmail, kCfg.email?.subject?.trim() || `אישור פדיון כפרות — ${orgName}`, html)
+          await sendHtmlEmail(donorEmail, kCfg.email?.subject?.trim() || `אישור פדיון כפרות - ${orgName}`, html)
         } catch (e) {
           console.error('kaparot email (thanks) error:', e)
         }
@@ -202,7 +202,7 @@ export default async function ThanksPage({
       }).catch(() => {})
     }
   } else if (sp.errorCode && (sp.dp || '').trim()) {
-    // Explicit payment failure returned to /thanks — let the donor know (WhatsApp)
+    // Explicit payment failure returned to /thanks - let the donor know (WhatsApp)
     // with a retry link, if the org's WhatsApp add-on is active.
     const { notifyDonationFailedWhatsApp } = await import('@/lib/donations')
     const svc = await createServiceClient()

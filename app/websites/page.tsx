@@ -11,7 +11,7 @@ import SiteFooterLinks from '@/components/site/SiteFooterLinks'
 const WA = 'https://wa.me/972535035770?text=' + encodeURIComponent('שלום, אני רוצה לשמוע על בניית אתרים ומערכות בכפול.')
 
 export const metadata: Metadata = {
-  title: 'כפול בניית אתרים ומערכות — תיק עבודות',
+  title: 'כפול בניית אתרים ומערכות - תיק עבודות',
   description: 'אתרי תדמית, דפי נחיתה, חנויות אונליין ומערכות ניהול מותאמות אישית. תיק העבודות של כפול ובנייה מקצה לקצה לעסקים ומותגים.',
 }
 
@@ -25,9 +25,9 @@ const S = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLineca
 type Project = { title: string; sub: string; href: string; img?: string; w?: number; h?: number }
 const PROJECTS: Project[] = [
   { title: 'פלטפורמת כפול', sub: 'מערכת גיוס, סליקה וניהול קמפיינים מקצה לקצה', href: 'https://www.kafool.com' },
-  { title: 'בית חב״ד ענב', sub: 'אתר קמפיין — משכן קבע', href: 'https://www.kafool.com/einav', img: '/marketing/einav.jpg', w: 1600, h: 900 },
-  { title: 'בית חב״ד סקיה', sub: 'אתר קמפיין — שותפות קבע', href: 'https://www.kafool.com/skaya', img: '/marketing/skaya.jpg', w: 750, h: 480 },
-  { title: 'בית חב״ד שירגאו', sub: 'אתר קמפיין — קניית השטח', href: 'https://www.kafool.com/ogen', img: '/marketing/ogen.jpg', w: 1600, h: 1024 },
+  { title: 'בית חב״ד ענב', sub: 'אתר קמפיין - משכן קבע', href: 'https://www.kafool.com/einav', img: '/marketing/einav.jpg', w: 1600, h: 900 },
+  { title: 'בית חב״ד סקיה', sub: 'אתר קמפיין - שותפות קבע', href: 'https://www.kafool.com/skaya', img: '/marketing/skaya.jpg', w: 750, h: 480 },
+  { title: 'בית חב״ד שירגאו', sub: 'אתר קמפיין - קניית השטח', href: 'https://www.kafool.com/ogen', img: '/marketing/ogen.jpg', w: 1600, h: 1024 },
 ]
 
 // אתרים שבנינו, עם הדמיה במחשב ובטלפון. צילומים: public/marketing/sites/<key>-desktop.jpg (1600×1000), <key>-phone.jpg (640×1385)
@@ -39,9 +39,9 @@ const SITES = [
 
 const BUILD = [
   { t: 'אתרי תדמית', d: 'נוכחות דיגיטלית מקצועית שמשדרת אמינות ומביאה פניות.', icon: <svg viewBox="0 0 24 24" {...S}><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 9h18M7 6.5h.01" /></svg> },
-  { t: 'דפי נחיתה ומכירה', d: 'דף ממוקד להמרה אחת — ליד, רכישה או הרשמה — בלי הסחות.', icon: <svg viewBox="0 0 24 24" {...S}><path d="M12 3v12M8 11l4 4 4-4" /><path d="M5 20h14" /></svg> },
-  { t: 'חנויות אונליין', d: 'מכירה, סליקה וניהול מלאי — הכל ישירות באתר שלכם.', icon: <svg viewBox="0 0 24 24" {...S}><path d="M6 6h15l-1.5 9h-12z" /><circle cx="9" cy="20" r="1.4" /><circle cx="18" cy="20" r="1.4" /><path d="M6 6 5 3H3" /></svg> },
-  { t: 'מערכות ניהול מותאמות', d: 'כלי פנימי שבנוי בדיוק לתהליך העבודה שלכם — לא תבנית גנרית.', icon: <svg viewBox="0 0 24 24" {...S}><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 9h18M8 13h8M8 16.5h5" /></svg> },
+  { t: 'דפי נחיתה ומכירה', d: 'דף ממוקד להמרה אחת - ליד, רכישה או הרשמה - בלי הסחות.', icon: <svg viewBox="0 0 24 24" {...S}><path d="M12 3v12M8 11l4 4 4-4" /><path d="M5 20h14" /></svg> },
+  { t: 'חנויות אונליין', d: 'מכירה, סליקה וניהול מלאי - הכל ישירות באתר שלכם.', icon: <svg viewBox="0 0 24 24" {...S}><path d="M6 6h15l-1.5 9h-12z" /><circle cx="9" cy="20" r="1.4" /><circle cx="18" cy="20" r="1.4" /><path d="M6 6 5 3H3" /></svg> },
+  { t: 'מערכות ניהול מותאמות', d: 'כלי פנימי שבנוי בדיוק לתהליך העבודה שלכם - לא תבנית גנרית.', icon: <svg viewBox="0 0 24 24" {...S}><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 9h18M8 13h8M8 16.5h5" /></svg> },
 ]
 
 const STEPS = [
@@ -104,7 +104,7 @@ export default function WebsitesPage() {
             <span className="hl"><span>אתרים ומערכות</span></span>
             <span className="hl second"><span style={{ color: '#FF7A63' }}>שעובדים בשבילכם.</span></span>
           </h1>
-          <p className="fade-in" style={{ margin: '24px auto 0', maxWidth: 640, fontSize: 'clamp(18px,2vw,22px)', lineHeight: 1.5, color: 'rgba(255,255,255,.88)' }}>מאתר תדמית ועד מערכת ניהול שלמה — אנחנו בונים לכם כלי דיגיטלי מהיר, מעוצב ונגיש, מקצה לקצה.</p>
+          <p className="fade-in" style={{ margin: '24px auto 0', maxWidth: 640, fontSize: 'clamp(18px,2vw,22px)', lineHeight: 1.5, color: 'rgba(255,255,255,.88)' }}>מאתר תדמית ועד מערכת ניהול שלמה - אנחנו בונים לכם כלי דיגיטלי מהיר, מעוצב ונגיש, מקצה לקצה.</p>
           <div className="fade-in later" style={{ marginTop: 36, display: 'flex', flexWrap: 'wrap', gap: 12, justifyContent: 'center' }}>
             <a className="pill" href="#work" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 54, padding: '0 30px', borderRadius: 1000, background: '#FFFFFF', color: '#14204A', fontSize: 17, fontWeight: 500, textDecoration: 'none' }}>לתיק העבודות</a>
             <a className="pill" href={WA} style={{ display: 'inline-flex', alignItems: 'center', minHeight: 54, padding: '0 30px', borderRadius: 1000, background: 'rgba(255,255,255,.12)', color: '#FFFFFF', fontSize: 17, fontWeight: 500, textDecoration: 'none' }}>שלחו לנו וואטסאפ</a>

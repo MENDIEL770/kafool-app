@@ -7,7 +7,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 // Do NOT use "the user's client can read the campaign" as a permission check:
 // RLS (campaigns_public_read) lets everyone read every ACTIVE campaign, because
 // the public donation page needs it. So that read succeeds for a manager of a
-// different org too. Here the campaign must belong to the user's own org — or
+// different org too. Here the campaign must belong to the user's own org - or
 // the user is a super admin.
 export async function canManageCampaign(supabase: SupabaseClient, campaignId: string, knownOrgId?: string | null): Promise<boolean> {
   const ctx = await getContext(supabase)

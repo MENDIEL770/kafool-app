@@ -4,7 +4,7 @@ import { createClient as createAdmin } from '@supabase/supabase-js'
 
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{1,48}[a-z0-9]$/
 
-// GET /api/org/slug?slug=xxx — check availability
+// GET /api/org/slug?slug=xxx - check availability
 export async function GET(req: NextRequest) {
   const slug = req.nextUrl.searchParams.get('slug')?.toLowerCase().trim()
   if (!slug) return NextResponse.json({ error: 'חסר slug' }, { status: 400 })
@@ -32,7 +32,7 @@ export async function GET(req: NextRequest) {
   return NextResponse.json({ available })
 }
 
-// POST /api/org/slug — save new slug
+// POST /api/org/slug - save new slug
 export async function POST(req: NextRequest) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()

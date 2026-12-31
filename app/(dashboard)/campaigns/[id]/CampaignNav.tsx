@@ -52,7 +52,7 @@ export default function CampaignNav({ campaign, pageType = 'donation' }: Props) 
       : { href: `${base}/donors`, label: 'תורמים', icon: Users },
     { href: `${base}/abandoned`, label: commerce ? 'עגלות נטושות' : 'לידים שנטשו', icon: UserX },
     { href: `${base}/insights`, label: 'סקירת תנועה', icon: Activity },
-    // Groups + custom donation forms are donation-specific — hidden on sales/kaparot pages.
+    // Groups + custom donation forms are donation-specific - hidden on sales/kaparot pages.
     ...(commerce ? [] : [
       { href: `${base}/groups`, label: 'קבוצות', icon: Group },
       { href: `${base}/custom-forms`, label: 'טפסים', icon: SlidersHorizontal },

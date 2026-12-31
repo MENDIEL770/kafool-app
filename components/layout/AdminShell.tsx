@@ -3,7 +3,7 @@ import PullToRefresh from './PullToRefresh'
 import './admin.css'
 import type { Metadata, Viewport } from 'next'
 
-/** Installable on the phone's home screen — for the back office only, not for donors. */
+/** Installable on the phone's home screen - for the back office only, not for donors. */
 export const adminMetadata: Metadata = {
   manifest: '/pwa/admin.webmanifest',
   appleWebApp: { capable: true, title: 'כפול', statusBarStyle: 'black-translucent' },

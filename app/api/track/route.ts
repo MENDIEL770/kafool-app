@@ -5,7 +5,7 @@ import { rateLimit, clientIp } from '@/lib/rate-limit'
 export const dynamic = 'force-dynamic'
 
 // Records a public donation-page usage event. Called via sendBeacon/fetch from
-// lib/track.ts — kept lightweight (no auth; the campaign_id FK rejects junk).
+// lib/track.ts - kept lightweight (no auth; the campaign_id FK rejects junk).
 const VALID = new Set(['view', 'video_play', 'donate_open', 'donate_payment', 'donate_complete', 'donate_abandon'])
 
 export async function POST(req: NextRequest) {

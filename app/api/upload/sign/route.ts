@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
   if (!path) return NextResponse.json({ error: 'חסר נתיב' }, { status: 400 })
   const fullPath = `${path}.${(ext || 'jpg').toLowerCase()}`
 
-  // Real service-role client (no session cookies) — required to bypass RLS.
+  // Real service-role client (no session cookies) - required to bypass RLS.
   const admin = await createServiceClient()
   const { data, error } = await admin.storage.from(BUCKET).createSignedUploadUrl(fullPath)
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })

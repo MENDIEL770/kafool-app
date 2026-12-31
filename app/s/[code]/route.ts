@@ -16,7 +16,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ code
     const admin = await createServiceClient()
     const { data } = await admin.from('short_links').select('id, target_url, clicks').eq('code', code).maybeSingle()
     if (!data?.target_url) return NextResponse.redirect(base(req), 302)
-    // best-effort click count — never block the redirect
+    // best-effort click count - never block the redirect
     admin.from('short_links').update({ clicks: (data.clicks || 0) + 1 }).eq('id', data.id).then(() => {}, () => {})
     const target = /^https?:\/\//i.test(data.target_url) ? data.target_url : `https://${data.target_url}`
     return NextResponse.redirect(target, 302)

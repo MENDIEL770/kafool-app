@@ -8,7 +8,7 @@ import InnerRuntime from '../../(marketing)/_components/InnerRuntime'
 
 export const metadata: Metadata = {
   title: 'העיצובים שלנו · כפול',
-  description: 'תיק העבודות של כפול — עיצובים, מודעות וקמפיינים שיצרנו ללקוחות שלנו.',
+  description: 'תיק העבודות של כפול - עיצובים, מודעות וקמפיינים שיצרנו ללקוחות שלנו.',
 }
 export const revalidate = 60
 

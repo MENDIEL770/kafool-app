@@ -9,13 +9,13 @@ const groq = new Groq({
 })
 
 // Groq model for the admin agent. Override with the GROQ_MODEL env var without a
-// redeploy. Default is llama-3.1-8b-instant — available on every Groq account
+// redeploy. Default is llama-3.1-8b-instant - available on every Groq account
 // and tool-calling capable. For stronger reasoning set GROQ_MODEL to a bigger
 // tool-capable model your key has access to, e.g. 'llama-3.3-70b-versatile',
 // 'openai/gpt-oss-120b', or 'moonshotai/kimi-k2-instruct'.
 const MODEL = process.env.GROQ_MODEL || 'llama-3.1-8b-instant'
 
-// ─── Tool definitions (OpenAI format — Groq compatible) ───────────────────────
+// ─── Tool definitions (OpenAI format - Groq compatible) ───────────────────────
 
 const tools: Groq.Chat.Completions.ChatCompletionTool[] = [
   {
@@ -334,7 +334,7 @@ async function executeTool(name: string, input: Record<string, unknown>): Promis
 
 // ─── API Route ────────────────────────────────────────────────────────────────
 
-const SYSTEM_PROMPT = `אתה סוכן AI של Kafool — מערכת הפעלה לגיוס כספים.
+const SYSTEM_PROMPT = `אתה סוכן AI של Kafool - מערכת הפעלה לגיוס כספים.
 תפקידך: לעזור לסופר מנהל לנתח את המערכת, לאתר בעיות, ולתת המלצות.
 
 יכולותיך:
@@ -346,9 +346,9 @@ const SYSTEM_PROMPT = `אתה סוכן AI של Kafool — מערכת הפעלה 
 
 כללים:
 - עבוד תמיד בעברית
-- לפני שאתה מנתח — משוך נתונים עדכניים מהמערכת
+- לפני שאתה מנתח - משוך נתונים עדכניים מהמערכת
 - היה ממוקד ועסקי
-- כשאתה מזהה בעיה — הסבר אותה בבירור והצע פתרון`
+- כשאתה מזהה בעיה - הסבר אותה בבירור והצע פתרון`
 
 export async function POST(request: NextRequest) {
   // Super-admin only: the tools below run with the service-role client.
@@ -360,7 +360,7 @@ export async function POST(request: NextRequest) {
 
   const body = await request.json().catch(() => null)
   const raw: unknown[] = Array.isArray(body?.messages) ? body.messages : []
-  // Accept only plain user/assistant text turns from the client — never a
+  // Accept only plain user/assistant text turns from the client - never a
   // client-supplied system or tool message.
   const messages = raw
     .filter((m): m is { role: 'user' | 'assistant'; content: string } =>
@@ -388,7 +388,7 @@ export async function POST(request: NextRequest) {
     let msg = response.choices[0].message
     let iterations = 0
 
-    // Agentic loop — max 4 iterations to avoid timeout
+    // Agentic loop - max 4 iterations to avoid timeout
     while (msg.tool_calls && msg.tool_calls.length > 0 && iterations < 4) {
       iterations++
       apiMessages.push(msg)
@@ -430,7 +430,7 @@ export async function POST(request: NextRequest) {
     if (/model_not_found|does not exist or you do not have access/i.test(raw)) {
       friendly = `נראה שמפתח ה-Groq (GROQ_API_KEY) אינו תקף או שאין לחשבון גישה למודלים. בדקו/החליפו את המפתח ב-Vercel, ואפשר להגדיר מודל דרך GROQ_MODEL. (${MODEL})`
     } else if (/invalid api key|401|unauthorized/i.test(raw)) {
-      friendly = 'מפתח ה-Groq (GROQ_API_KEY) שגוי או פג תוקף — יש להחליפו בהגדרות הסביבה ב-Vercel.'
+      friendly = 'מפתח ה-Groq (GROQ_API_KEY) שגוי או פג תוקף - יש להחליפו בהגדרות הסביבה ב-Vercel.'
     } else if (!process.env.GROQ_API_KEY) {
       friendly = 'לא הוגדר מפתח GROQ_API_KEY בסביבה.'
     }

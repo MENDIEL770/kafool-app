@@ -49,7 +49,7 @@ export async function POST(request: Request) {
     full_name: name,
     phone: local,
     subject: src.subject,
-    message: org || '—',
+    message: org || '-',
     source: src.source,
   })
   if (error) {
@@ -57,7 +57,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: 'לא הצלחנו לשמור את הפנייה. נסו שוב.' }, { status: 500 })
   }
 
-  // IMPORTANT: await — un-awaited work gets dropped when the serverless fn returns.
+  // IMPORTANT: await - un-awaited work gets dropped when the serverless fn returns.
   const apiKey = process.env.YEMOT_API_KEY
   if (apiKey) {
     const adminSms = [
@@ -75,7 +75,7 @@ export async function POST(request: Request) {
     if (a.status === 'rejected' || !a.value.success) console.error('services/contact admin SMS failed:', a.status === 'rejected' ? a.reason : a.value.error)
     if (c.status === 'rejected' || !c.value.success) console.error('services/contact confirm SMS failed:', c.status === 'rejected' ? c.reason : c.value.error)
   } else {
-    console.error('services/contact: YEMOT_API_KEY missing — no SMS sent')
+    console.error('services/contact: YEMOT_API_KEY missing - no SMS sent')
   }
 
   return NextResponse.json({ ok: true })

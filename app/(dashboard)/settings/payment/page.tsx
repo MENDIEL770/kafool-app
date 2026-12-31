@@ -46,7 +46,7 @@ export default function PaymentSettingsPage() {
           kesher_webhook_secret: org.kesher_webhook_secret || '',
           kesher_active: org.kesher_active || false,
         })
-        // Build webhook URL — canonical www host (the apex 308-redirects and
+        // Build webhook URL - canonical www host (the apex 308-redirects and
         // Kesher won't follow it on POST, losing the call).
         const base = (process.env.NEXT_PUBLIC_BASE_URL || window.location.origin)
           .replace(/^http:/, 'https:').replace('://kafool.com', '://www.kafool.com')
@@ -80,7 +80,7 @@ export default function PaymentSettingsPage() {
   return (
     <div className="max-w-2xl mx-auto space-y-6" dir="rtl">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">הגדרות סליקה — קשר</h1>
+        <h1 className="text-2xl font-bold text-gray-900">הגדרות סליקה - קשר</h1>
         <p className="text-gray-500 text-sm mt-1">
           הגדר פעם אחת את פרטי קשר ותרומות יעובדו אוטומטית
         </p>
@@ -94,19 +94,19 @@ export default function PaymentSettingsPage() {
             היכנס לחשבון קשר שלך ועבור ל<strong> "פרויקטים ועמודי תשלום"</strong>
           </li>
           <li>
-            צור עמוד תשלום חדש או בחר קיים — העתק את <strong>מספר העמוד (Page ID)</strong>
+            צור עמוד תשלום חדש או בחר קיים - העתק את <strong>מספר העמוד (Page ID)</strong>
           </li>
           <li>
             הגדר <strong>Webhook</strong> בקשר לכתובת שמופיעה למטה
           </li>
           <li>
-            הדבק את הפרטים כאן ולחץ שמור — המערכת תעבוד לבד
+            הדבק את הפרטים כאן ולחץ שמור - המערכת תעבוד לבד
           </li>
         </ol>
       </div>
 
       <form onSubmit={handleSave} className="space-y-5">
-        {/* Webhook URL — read only */}
+        {/* Webhook URL - read only */}
         <div className="bg-gray-50 border border-gray-200 rounded-2xl p-5 space-y-3">
           <h3 className="font-semibold text-gray-700">כתובת ה-Webhook שלך</h3>
           <p className="text-xs text-gray-500">
@@ -139,7 +139,7 @@ export default function PaymentSettingsPage() {
               מספר עמוד התשלום (Page ID)
               <span className="text-red-500 mr-1">*</span>
             </label>
-            <p className="text-xs text-gray-400">נמצא בקשר תחת "עמודי תשלום" — מספר ליד שם הדף</p>
+            <p className="text-xs text-gray-400">נמצא בקשר תחת "עמודי תשלום" - מספר ליד שם הדף</p>
             <input
               type="text"
               value={form.kesher_page_id}
@@ -155,7 +155,7 @@ export default function PaymentSettingsPage() {
             <label className="text-sm font-medium text-gray-700">
               קישור לעמוד התשלום (URL)
             </label>
-            <p className="text-xs text-gray-400">הקישור המלא שקשר נותן לעמוד — אם אין Page ID, ניתן להשתמש בזה</p>
+            <p className="text-xs text-gray-400">הקישור המלא שקשר נותן לעמוד - אם אין Page ID, ניתן להשתמש בזה</p>
             <input
               type="url"
               value={form.kesher_page_url}
@@ -171,7 +171,7 @@ export default function PaymentSettingsPage() {
             <label className="text-sm font-medium text-gray-700">
               מפתח אבטחה (Webhook Secret)
             </label>
-            <p className="text-xs text-gray-400">אופציונלי — לאבטחת ה-Webhook. נמצא בהגדרות Webhook בקשר</p>
+            <p className="text-xs text-gray-400">אופציונלי - לאבטחת ה-Webhook. נמצא בהגדרות Webhook בקשר</p>
             <input
               type="password"
               value={form.kesher_webhook_secret}
@@ -186,7 +186,7 @@ export default function PaymentSettingsPage() {
           <div className="flex items-center justify-between pt-2 border-t border-gray-100">
             <div>
               <div className="text-sm font-medium text-gray-700">הפעל סליקה</div>
-              <div className="text-xs text-gray-400">כאשר מופעל — תורמים יוכלו לשלם דרך קשר</div>
+              <div className="text-xs text-gray-400">כאשר מופעל - תורמים יוכלו לשלם דרך קשר</div>
             </div>
             <button
               type="button"

@@ -1,6 +1,6 @@
 import Link from 'next/link'
 
-export const metadata = { title: 'הצהרת נגישות — Kafool' }
+export const metadata = { title: 'הצהרת נגישות - Kafool' }
 
 export default function AccessibilityStatementPage() {
   const today = new Date().toLocaleDateString('he-IL', { year: 'numeric', month: 'long', day: 'numeric' })
@@ -33,7 +33,7 @@ export default function AccessibilityStatementPage() {
               'עצירת אנימציות ותנועה',
               'פונט קריא ורווח אותיות מוגדל',
               'סמן גדול למשתמשים עם קשיי מיקוד',
-              'מצב תרומה נגיש — תהליך תרומה פשוט ללא הסחות',
+              'מצב תרומה נגיש - תהליך תרומה פשוט ללא הסחות',
               'דף "דלג לתוכן" לניווט מהיר',
               'תמיכה ב-VoiceOver ו-TalkBack',
             ].map((item, i) => (
@@ -49,7 +49,7 @@ export default function AccessibilityStatementPage() {
           <h2 className="text-xl font-bold text-gray-800">מגבלות ידועות</h2>
           <p className="text-gray-600 text-sm">
             אנו עורכים בדיקות נגישות שוטפות. נכון לתאריך {today} לא ידועות לנו מגבלות נגישות משמעותיות.
-            אם נתקלת בבעיה — נשמח לשמוע.
+            אם נתקלת בבעיה - נשמח לשמוע.
           </p>
         </section>
 
@@ -59,7 +59,7 @@ export default function AccessibilityStatementPage() {
             <p><strong>שם:</strong> רכז הנגישות של Kafool</p>
             <p><strong>אימייל:</strong> <a href="mailto:accessibility@kafool.com" className="text-blue-600 hover:underline">accessibility@kafool.com</a></p>
             <p><strong>טלפון:</strong> <a href="tel:1800000000" className="text-blue-600 hover:underline" dir="ltr">1-800-000-000</a></p>
-            <p><strong>שעות מענה:</strong> ימים א׳–ה׳, 9:00–17:00</p>
+            <p><strong>שעות מענה:</strong> ימים א׳-ה׳, 9:00-17:00</p>
           </div>
         </section>
 

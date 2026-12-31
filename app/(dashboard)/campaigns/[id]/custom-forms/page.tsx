@@ -20,8 +20,8 @@ interface CustomField {
   type: FieldType
   required: boolean
   options?: string[]    // for type 'select'
-  unitPrice?: number    // for type 'quantity' — base price per unit
-  tiers?: PriceTier[]   // for type 'quantity' — % discount from a minimum quantity
+  unitPrice?: number    // for type 'quantity' - base price per unit
+  tiers?: PriceTier[]   // for type 'quantity' - % discount from a minimum quantity
 }
 interface EmailTpl { subject?: string; body?: string; image?: string }
 interface CustomForm {
@@ -211,7 +211,7 @@ export default function CustomFormsPage() {
         <h1 className="text-2xl font-bold text-gray-900">טפסים בהתאמה אישית</h1>
         <p className="text-sm text-gray-500 mt-1">
           ברירת המחדל היא טופס פרטי-התורם הקיים. כאן אפשר להוסיף טופס מותאם עם שדות נוספים
-          (כתובת למשלוח, הערות ועוד), להגדיר אילו שדות חובה ולסדר אותם — ולהחיל אותו על התרומות.
+          (כתובת למשלוח, הערות ועוד), להגדיר אילו שדות חובה ולסדר אותם - ולהחיל אותו על התרומות.
         </p>
       </div>
 
@@ -228,11 +228,11 @@ export default function CustomFormsPage() {
             <option value="">טופס פרטי-התורם הרגיל (ברירת מחדל)</option>
             {forms.map(f => <option key={f.id} value={f.id}>{f.name || 'ללא שם'}</option>)}
           </select>
-          <p className="text-[11px] text-gray-400">החלה לכפתור ספציפי תתווסף בהמשך — בינתיים הבחירה כאן חלה על כל התרומות בקמפיין.</p>
+          <p className="text-[11px] text-gray-400">החלה לכפתור ספציפי תתווסף בהמשך - בינתיים הבחירה כאן חלה על כל התרומות בקמפיין.</p>
         </CardContent>
       </Card>
 
-      {/* Pre-step choice — built here, activated per-button in the buttons settings */}
+      {/* Pre-step choice - built here, activated per-button in the buttons settings */}
       <Card>
         <CardHeader><CardTitle className="text-base">שלב מקדים (לפני הטופס)</CardTitle></CardHeader>
         <CardContent className="space-y-3">
@@ -359,7 +359,7 @@ export default function CustomFormsPage() {
                 className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-400 resize-y" />
             </div>
             {form.fields.length === 0 && (
-              <p className="text-sm text-gray-400 text-center py-3">אין שדות עדיין — הוסף שדה ראשון.</p>
+              <p className="text-sm text-gray-400 text-center py-3">אין שדות עדיין - הוסף שדה ראשון.</p>
             )}
             {form.fields.map((field, idx) => (
               <div key={field.id} className="rounded-xl border border-gray-200 bg-gray-50/60 p-3 space-y-2">
@@ -411,20 +411,20 @@ export default function CustomFormsPage() {
                   return (
                     <div className="sm:pr-12 space-y-2.5">
                       <div className="flex items-center gap-2">
-                        <span className="text-[11px] text-gray-500 shrink-0 font-medium">מחיר ליחידה — גיבוי (₪):</span>
+                        <span className="text-[11px] text-gray-500 shrink-0 font-medium">מחיר ליחידה - גיבוי (₪):</span>
                         <input type="number" min="0" value={field.unitPrice ?? ''} dir="ltr"
                           onChange={e => updateField(form.id, field.id, { unitPrice: Number(e.target.value) || 0 })}
                           placeholder="230"
                           className="w-24 border border-gray-200 rounded-lg px-2 py-1 text-sm outline-none focus:ring-2 focus:ring-blue-400" />
                       </div>
-                      <p className="text-[11px] text-gray-400">מחיר היחידה נלקח מהסכום שהוגדר בכפתור התרומה; השדה למעלה משמש רק כגיבוי אם אין סכום. ההנחות מופעלות מכמות מינימלית (אופציונלי — לדוגמה: מ-10 יח׳ — 13% הנחה):</p>
+                      <p className="text-[11px] text-gray-400">מחיר היחידה נלקח מהסכום שהוגדר בכפתור התרומה; השדה למעלה משמש רק כגיבוי אם אין סכום. ההנחות מופעלות מכמות מינימלית (אופציונלי - לדוגמה: מ-10 יח׳ - 13% הנחה):</p>
                       {tiers.map((tier, ti) => (
                         <div key={ti} className="flex flex-wrap items-center gap-2">
                           <span className="text-[11px] text-gray-400 shrink-0">מ-</span>
                           <input type="number" min="1" value={tier.minQty} dir="ltr"
                             onChange={e => setTiers(tiers.map((tt, j) => (j === ti ? { ...tt, minQty: Number(e.target.value) || 1 } : tt)))}
                             className="w-16 border border-gray-200 rounded-lg px-2 py-1 text-sm outline-none focus:ring-2 focus:ring-blue-400" />
-                          <span className="text-[11px] text-gray-400 shrink-0">יח׳ —</span>
+                          <span className="text-[11px] text-gray-400 shrink-0">יח׳ -</span>
                           <input type="number" min="0" max="100" value={tier.discountPercent} dir="ltr"
                             onChange={e => setTiers(tiers.map((tt, j) => (j === ti ? { ...tt, discountPercent: Number(e.target.value) || 0 } : tt)))}
                             className="w-16 border border-gray-200 rounded-lg px-2 py-1 text-sm outline-none focus:ring-2 focus:ring-blue-400" />

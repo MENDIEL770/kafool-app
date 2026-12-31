@@ -67,7 +67,7 @@ export default function MarketingHeader({ hiddenPages = [] }: { hiddenPages?: st
     <>
     <header className={`sticky top-0 z-50 border-b transition-all duration-500 ${shell}`} dir="rtl">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-        <Link href="/" aria-label="כפול — לדף הבית" className="flex items-center h-11 shrink-0">
+        <Link href="/" aria-label="כפול - לדף הבית" className="flex items-center h-11 shrink-0">
           <KafoolLogo />
         </Link>
 

@@ -2,13 +2,13 @@
 // from a free public source at request time and cached briefly. Used both for the
 // in-form currency conversion and for recording a foreign donation's ₪ value.
 //
-// Source: frankfurter.app (European Central Bank reference rates — free, no key,
+// Source: frankfurter.app (European Central Bank reference rates - free, no key,
 // refreshed every business day). If it's unreachable we fall back to open.er-api,
 // then to a caller-supplied manual rate, then to a sane default. So a live rate is
 // used whenever possible, and the flow never breaks when the source is down.
 
 const CACHE = new Map<string, { rate: number; at: number }>()
-const TTL_MS = 1000 * 60 * 60 * 3 // 3h — ECB refs update at most once/business day
+const TTL_MS = 1000 * 60 * 60 * 3 // 3h - ECB refs update at most once/business day
 
 async function fromFrankfurter(cur: string): Promise<number | null> {
   try {

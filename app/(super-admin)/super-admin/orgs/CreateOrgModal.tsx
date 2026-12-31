@@ -234,7 +234,7 @@ export default function CreateOrgModal({ onClose }: Props) {
                 {form.ownerEmail
                   ? (form.accountMode === 'invite'
                       ? `הזמנה נשלחה ל-${form.ownerEmail}`
-                      : `החשבון נוצר — ${form.ownerEmail} יכול להתחבר עם הסיסמה שהוגדרה`)
+                      : `החשבון נוצר - ${form.ownerEmail} יכול להתחבר עם הסיסמה שהוגדרה`)
                   : 'הארגון מוכן לשימוש'}
               </p>
             </div>

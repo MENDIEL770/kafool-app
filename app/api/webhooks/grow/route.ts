@@ -24,11 +24,11 @@ async function handle(raw: Record<string, unknown>): Promise<void> {
 
   const evt = parseGrowWebhook(raw)
   if (!evt.success) {
-    console.log('Grow webhook: not a success status — ignoring')
+    console.log('Grow webhook: not a success status - ignoring')
     return
   }
   if (!evt.ref) {
-    console.warn('Grow webhook: missing ref (cField1) — cannot match a lead')
+    console.warn('Grow webhook: missing ref (cField1) - cannot match a lead')
     return
   }
 

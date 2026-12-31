@@ -1,5 +1,5 @@
 /* Inner site pages (about / faq / contact / design). Everything is scoped under
-   .kp and builds on app/services/services.css — the home page's styles. */
+   .kp and builds on app/services/services.css - the home page's styles. */
 
 /* Navigation */
 .kp .sp-nav { position: absolute; top: 0; left: 0; right: 0; z-index: 20; }

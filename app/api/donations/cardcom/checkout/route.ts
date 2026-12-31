@@ -39,7 +39,7 @@ export async function POST(req: NextRequest) {
   const months = method === 'hok' ? Math.max(2, Math.min(60, Math.round(Number(b.months)) || 12)) : 0
   const chargeDate = b.chargeDate ? String(b.chargeDate) : ''
   if (chargeDate && (!methods.future_date || (method !== 'one_time' && method !== 'hok') || !validChargeDate(chargeDate))) return NextResponse.json({ error: 'תאריך החיוב אינו תקין' }, { status: 400 })
-  // ReturnValue is echoed back in the webhook + GetLpResult — carry campaign + group + months + anonymity.
+  // ReturnValue is echoed back in the webhook + GetLpResult - carry campaign + group + months + anonymity.
   const returnValue = `${campaignId}|${groupSlug}|${months}|${b.anonymous ? 'anon' : ''}${chargeDate ? `|${chargeDate}|${amount}` : ''}`
   const key = process.env.WEBHOOK_SECRET
   const webHookUrl = `${BASE}/api/webhooks/cardcom${key ? `?key=${encodeURIComponent(key)}` : ''}`

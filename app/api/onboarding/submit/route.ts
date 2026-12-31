@@ -2,10 +2,10 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createServiceClient } from '@/lib/supabase/server'
 
 /**
- * Public intake submit — the client fills their details + chooses a password.
+ * Public intake submit - the client fills their details + chooses a password.
  * Gated by a valid intake_token (not a logged-in session). We create the
  * Supabase auth account immediately (password handled by Supabase, never stored
- * by us) and save the details on the lead. The account has NO org/profile yet —
+ * by us) and save the details on the lead. The account has NO org/profile yet -
  * dashboard access opens only when the super admin activates it.
  */
 export async function POST(req: NextRequest) {
