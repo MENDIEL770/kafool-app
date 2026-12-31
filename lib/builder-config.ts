@@ -52,7 +52,7 @@ export const DEFAULT_BLOCKS: BuilderBlock[] = [
 
 export const DEFAULT_DESIGN: BuilderDesign = {
   primary: '#1a56db', secondary: '#16a34a', cta: '#f59e0b', bg: '#ffffff',
-  titleFont: 'Heebo', bodyFont: 'Rubik', radius: 'full', fontSize: 16,
+  titleFont: 'Noto Sans Hebrew', bodyFont: 'Noto Sans Hebrew', radius: 'full', fontSize: 16,
 }
 
 export const DEFAULT_CONFIG: BuilderConfig = { blocks: DEFAULT_BLOCKS, design: DEFAULT_DESIGN }

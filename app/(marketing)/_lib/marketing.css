@@ -22,7 +22,7 @@ html{font-size:16px;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:tr
 @media (max-width:1024px){html{font-size:1.5625vw}}
 @media (max-width:640px){html{font-size:100%}}
 html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!important}.lenis.lenis-stopped{overflow:hidden}
-body{min-height:100vh;background:var(--background);color:var(--foreground);font-family:'Rubik',system-ui,sans-serif;overflow-x:clip}
+body{min-height:100vh;background:var(--background);color:var(--foreground);font-family:var(--font-noto),system-ui,sans-serif;overflow-x:clip}
 :focus-visible{outline:2px solid var(--brand-light);outline-offset:2px}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
 main{width:100%;overflow-x:clip;padding:.5rem}
