@@ -50,10 +50,10 @@ export async function recordCardcomDonation(
     return st === 'pending' || st === 'failed' ? `cardcom: ${txn} is ${st}` : `cardcom: duplicate ${txn}`
   }
 
-  const anon = anonRaw === 'anon'   // the donor asked not to be named: don't keep the cardholder's name
-  const name = anon ? null : (r.UIValues?.CardOwnerName || t?.CardOwnerName || '').trim() || null
-  const phone = anon ? null : (r.UIValues?.CardOwnerPhone || t?.CardOwnerPhone || '').trim() || null
-  const email = anon ? null : (r.UIValues?.CardOwnerEmail || t?.CardOwnerEmail || '').trim() || null
+  const anon = anonRaw === 'anon'   // the donor asked not to be named: kept for the org, hidden on the public pages
+  const name = (r.UIValues?.CardOwnerName || t?.CardOwnerName || '').trim() || null
+  const phone = (r.UIValues?.CardOwnerPhone || t?.CardOwnerPhone || '').trim() || null
+  const email = (r.UIValues?.CardOwnerEmail || t?.CardOwnerEmail || '').trim() || null
 
   let groupId: string | null = null
   if (groupSlug.trim()) {
@@ -78,6 +78,7 @@ export async function recordCardcomDonation(
     payment_type: isHok ? 'hok' : 'one_time',
     ...(isHok ? { monthly_amount: paid, installments: 1 } : {}),
     kesher_transaction_id: txn, kesher_raw: raw, receipt_url: receiptUrl,
+    ...(anon ? { custom_data: { anonymous: 'true' } } : {}),
   }).select('id').single()
   // The webhook and the thank-you page race; the unique transaction id lets one win.
   if (error) return error.code === '23505' ? `cardcom: ${future ? `${txn} is being handled` : `duplicate ${txn}`}` : `cardcom insert error: ${error.message}`
@@ -106,7 +107,7 @@ export async function recordCardcomDonation(
       hokNote = `, standing order ${res.recurringId || '?'} opened, next charge ${firstCharge}`
     } else if (future) {
       // No charge was scheduled and none was made - this must not count as a donation.
-      await supabase.from('donations').update({ payment_status: 'failed', custom_data: { 'חיוב עתידי': 'הכרטיס אושר אך תזמון החיוב נכשל. יש לבדוק בקארדקום' } }).eq('id', donationId)
+      await supabase.from('donations').update({ payment_status: 'failed', custom_data: { ...(anon ? { anonymous: 'true' } : {}), 'חיוב עתידי': 'הכרטיס אושר אך תזמון החיוב נכשל. יש לבדוק בקארדקום' } }).eq('id', donationId)
       return `cardcom ${txn}: SCHEDULING FAILED: ${res.error}`
     } else {
       hokData = { 'הוראת קבע': `לא אושרה (נגבה חודש אחד מתוך ${months}). יש לבדוק ולהקים בקארדקום` }

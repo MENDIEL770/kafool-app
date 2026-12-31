@@ -41,7 +41,7 @@ export async function POST(req: NextRequest) {
   try {
     const page = await openJaffaPage(guid, {
       method, amount, months, firstName, lastName: rest.join(' '), email, phone,
-      receiptName: b.anonymous ? undefined : name,
+      receiptName: name,
       product: `תרומה - ${campaign.title || ''}`.trim(), lang: b.lang === 'en' ? 'en' : 'he',
       successUrl: `${BASE}/${campaign.slug}/thanks`, errorUrl: `${BASE}/${campaign.slug}`,
       postUrl: `${BASE}/api/webhooks/jaffa?ref=${id}`,

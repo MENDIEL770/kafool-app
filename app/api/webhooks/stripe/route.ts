@@ -8,7 +8,7 @@ import type Stripe from 'stripe'
 
 export const runtime = 'nodejs'
 
-type Meta = { campaignId?: string; groupSlug?: string; phone?: string; name?: string; installments?: string }
+type Meta = { campaignId?: string; groupSlug?: string; phone?: string; name?: string; installments?: string; anonymous?: string }
 
 // campaignId can live on the session (one-time) or, for a standing order, on the
 // invoice's subscription metadata. Read from the UNVERIFIED body only to pick the
@@ -58,7 +58,7 @@ async function recordDonation(
       group_id: groupId,
       kesher_transaction_id: args.txnId,
       payment_status: 'completed',
-      custom_data: { payment_method: 'stripe', stripe_currency: args.currency, stripe_amount: args.paid, ...(args.subscriptionId ? { stripe_subscription: args.subscriptionId } : {}) },
+      custom_data: { payment_method: 'stripe', stripe_currency: args.currency, stripe_amount: args.paid, ...(args.meta.anonymous === 'true' ? { anonymous: 'true' } : {}), ...(args.subscriptionId ? { stripe_subscription: args.subscriptionId } : {}) },
       kesher_raw: args.raw as Record<string, unknown>,
     }).select('id').single()
 

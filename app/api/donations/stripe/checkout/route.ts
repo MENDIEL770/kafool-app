@@ -51,6 +51,7 @@ export async function POST(req: NextRequest) {
 
   const meta: Record<string, string> = { campaignId, groupSlug, phone, name }
   if (recurring && months > 0) meta.installments = String(months)
+  if (body.anonymous === true) meta.anonymous = 'true'
   const productName = `תרומה - ${campaign.title || ''}`.trim()
   const emailOpt = email && /.+@.+\..+/.test(email) ? { customer_email: email } : {}
   // Embedded Checkout loads inside our page (iframe) and returns to this URL.

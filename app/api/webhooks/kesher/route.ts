@@ -112,9 +112,10 @@ async function handle(body: Record<string, unknown>): Promise<string> {
   if (body.isSucces !== undefined || body.transactionNumber !== undefined) {
     const success = String(body.isSucces ?? '').toLowerCase() === 'true'
     if (!success) return `ignored: isSucces=${body.isSucces}`
-    // addData = "campaignId" or "campaignId|groupSlug" (we encode the group there)
+    // addData = "campaignId", "campaignId|groupSlug" or "campaignId|groupSlug|anon"
     const rawAdd = String(body.addData ?? body.Details ?? body.adddata ?? body.ref ?? '').trim()
-    const [addCampaign, addGroup] = rawAdd.split('|')
+    const [addCampaign, addGroup, addAnon] = rawAdd.split('|')
+    const anon = addAnon === 'anon'
     const campaignId = (addCampaign || '').trim() || null
     const amount = Number(String(body.total ?? body.Sum ?? 0).replace(/[^\d.]/g, '')) || 0
     const txn = String(body.transactionNumber ?? body.NumTransaction ?? '').trim()
@@ -154,7 +155,11 @@ async function handle(body: Record<string, unknown>): Promise<string> {
         .gt('created_at', sinceIso)
         .order('created_at', { ascending: false })
         .limit(30)
-      const named = (cands ?? []).filter(c => String((c.custom_data as Record<string, unknown> | null)?.__name || '').trim())
+      // An anonymous donor's name is taken only for an anonymous payment, never for someone else's.
+      const named = (cands ?? []).filter(c => {
+        const cd = c.custom_data as Record<string, unknown> | null
+        return String(cd?.__name || '').trim() && (cd?.anonymous === 'true') === anon
+      })
       const recent12 = named.filter(c => new Date(c.created_at).getTime() > Date.now() - 12 * 60_000)
       const match =
         named.find(c => Math.round(Number(c.amount)) === Math.round(amount)) ||
@@ -183,6 +188,7 @@ async function handle(body: Record<string, unknown>): Promise<string> {
         campaign_id: campaignId, org_id: campaign.org_id, amount,
         donor_name: donorName, donor_phone: donorPhone, donor_email: donorEmail, group_id: groupId,
         kesher_transaction_id: txn, kesher_obligation_ref: obligationRef || null, payment_status: 'completed', kesher_raw: body,
+        ...(anon ? { custom_data: { anonymous: 'true' } } : {}),
       }).select('id').single()
       // Re-attach the custom-form values + pre-step choice from the intent, and send
       // the thank-you email (per-button override → per-form → campaign default).
