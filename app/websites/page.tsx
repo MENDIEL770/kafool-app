@@ -33,6 +33,13 @@ const PROJECTS: Project[] = [
   { title: 'בית חב״ד שירגאו', sub: 'אתר קמפיין — קניית השטח', href: 'https://www.kafool.com/ogen', img: '/marketing/ogen.jpg', w: 1600, h: 1024 },
 ]
 
+// אתרים שבנינו, עם הדמיה במחשב ובטלפון. צילומים: public/marketing/sites/<key>-desktop.jpg (1600×1000), <key>-phone.jpg (640×1385)
+const SITES = [
+  { key: 'moshiach-office', title: 'משיח אופיס', kind: 'אתר תוכן ופעילות', sub: 'מרכז הפקות לשלוחים: סרטונים, ערכות, אירועים וחומרי פרסום, מוכנים לשימוש בכל קהילה.', href: 'https://moshiach-office.co.il' },
+  { key: 'maatana', title: 'מתנה עם ערך', kind: 'דף מכירה למוצר', sub: 'מתקן מפתחות 770 עם הקדשה ולוגו בהתאמה אישית, מהצגת המוצר ועד העיצוב וההזמנה.', href: 'https://maatana.co.il' },
+  { key: 'mitkonenim', title: 'מדרשת הגאולה', kind: 'אתר לימוד ושידורים', sub: 'שידור חי שבועי, מערכי שיעור לפרשה, מראות קודש ושאלות ותשובות, במקום אחד.', href: 'https://mitkonenim.co.il' },
+]
+
 const BUILD = [
   { t: 'אתרי תדמית', d: 'נוכחות דיגיטלית מקצועית שמשדרת אמינות ומביאה פניות.', icon: <svg viewBox="0 0 24 24" {...S}><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 9h18M7 6.5h.01" /></svg> },
   { t: 'דפי נחיתה ומכירה', d: 'דף ממוקד להמרה אחת — ליד, רכישה או הרשמה — בלי הסחות.', icon: <svg viewBox="0 0 24 24" {...S}><path d="M12 3v12M8 11l4 4 4-4" /><path d="M5 20h14" /></svg> },
@@ -113,6 +120,23 @@ export default function WebsitesPage() {
         <Mark center />
         <h2 className="rv" style={{ margin: '0 0 12px', fontSize: 'clamp(32px,5vw,60px)', lineHeight: 1.12, fontWeight: 500 }}>תיק העבודות שלנו</h2>
         <p className="rv" style={{ margin: '0 auto', maxWidth: 560, fontSize: 'clamp(17px,1.7vw,20px)' }}>אתרים ומערכות שבנינו ללקוחות שלנו. לחצו כדי לראות אותם באוויר.</p>
+        <div className="ws">
+          {SITES.map(p => (
+            <a className="rv ws-card" href={p.href} target="_blank" rel="noopener noreferrer" key={p.key}>
+              <span className="ws-mock">
+                <span className="ws-lap"><Image src={`/marketing/sites/${p.key}-desktop.jpg`} width={1600} height={1000} alt={`האתר של ${p.title} במחשב`} sizes="(max-width: 860px) 86vw, 580px" /></span>
+                <span className="ws-ph"><Image src={`/marketing/sites/${p.key}-phone.jpg`} width={640} height={1385} alt={`האתר של ${p.title} בטלפון`} sizes="(max-width: 860px) 24vw, 150px" /></span>
+              </span>
+              <span className="ws-text">
+                <small>{p.kind}</small>
+                <b>{p.title}</b>
+                <span>{p.sub}</span>
+                <span className="ws-go">לאתר החי <GoArrow /></span>
+              </span>
+            </a>
+          ))}
+        </div>
+        <h3 className="rv ws-more">ועוד: המערכת שלנו ודפי גיוס</h3>
         <div className="wp">
           {PROJECTS.map((p, i) => (
             <a className="rv wp-card" href={p.href} target="_blank" rel="noopener noreferrer" style={{ '--d': `${(i % 3) * 60}ms` } as React.CSSProperties} key={p.href}>
