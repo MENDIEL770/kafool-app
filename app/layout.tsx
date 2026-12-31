@@ -1,25 +1,8 @@
 import type { Metadata } from "next";
-import { Noto_Sans_Hebrew, Rubik } from "next/font/google";
+import { preload } from "react-dom";
 import "./globals.css";
+import "./fonts.css"; // Noto Sans Hebrew (the site font) and Rubik, from public/fonts
 import GlobalEffects from "@/components/ui/GlobalEffects";
-
-// Site font: Noto Sans Hebrew (chosen 2026-12). Variable font, so every weight
-// Tailwind asks for (font-medium…font-black) renders without extra files.
-const noto = Noto_Sans_Hebrew({
-  subsets: ["latin", "hebrew"],
-  display: "swap",
-  preload: true,
-  variable: "--font-noto",
-});
-
-// Still loaded for the marketing pages, whose stylesheet names 'Rubik' directly.
-const rubik = Rubik({
-  subsets: ["latin", "hebrew"],
-  weight: ["400", "500", "700", "900"],
-  display: "swap",
-  preload: false,
-  variable: "--font-rubik",
-});
 
 export const metadata: Metadata = {
   title: "Kafool — Fundraising Operating System",
@@ -31,8 +14,12 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  // The two files every Hebrew page needs, fetched before the stylesheet asks for them.
+  for (const script of ["hebrew", "latin"]) {
+    preload(`/fonts/noto-sans-hebrew-${script}-v1.woff2`, { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
+  }
   return (
-    <html lang="he" dir="rtl" className={`${noto.className} ${noto.variable} ${rubik.variable}`}>
+    <html lang="he" dir="rtl">
       <body className="min-h-full flex flex-col antialiased">
         <GlobalEffects />
         {children}

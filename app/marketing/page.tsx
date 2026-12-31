@@ -1,13 +1,10 @@
 import type { Metadata } from 'next'
-import { Rubik } from 'next/font/google'
 import '../services/services.css'
 import './marketing.css'
 import { Mark, NavLogo, WaIcon } from '../services/_svg'
 import ServicesRuntime from '../services/ServicesRuntime'
 import BizContact from './BizContact'
 import SiteFooterLinks from '@/components/site/SiteFooterLinks'
-
-const rubik = Rubik({ subsets: ['hebrew', 'latin'], weight: ['400', '500'], display: 'swap', variable: '--font-services-rubik' })
 
 const WA = 'https://wa.me/972535035770?text=' + encodeURIComponent('שלום, אני רוצה לשמוע על שירותי השיווק של כפול.')
 
@@ -76,7 +73,7 @@ function Cta({ links, dark = false, pad = '0 24px' }: { links: { href: string; l
 
 export default function MarketingPage() {
   return (
-    <div className={'kp ' + rubik.variable} dir="rtl" id="top" style={{ position: 'relative' }}>
+    <div className="kp" dir="rtl" id="top" style={{ position: 'relative' }}>
       <ServicesRuntime />
 
       {/* Top nav — over the hero, scrolls away with it */}

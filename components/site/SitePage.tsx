@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import '@/app/services/services.css'
 import './site-page.css'
 import { Mark, NavLogo, WaIcon } from '@/app/services/_svg'
@@ -48,7 +48,7 @@ export default function SitePage({ current, eyebrow, title, accent, sub, heroExt
   children: ReactNode
 }) {
   return (
-    <div className="kp" dir="rtl" id="top" style={{ position: 'relative', '--font-services': 'var(--font-noto)' } as CSSProperties}>
+    <div className="kp" dir="rtl" id="top" style={{ position: 'relative' }}>
       <ServicesRuntime />
 
       {/* Sits over the hero and scrolls away with it — not a floating header */}

@@ -1,4 +1,4 @@
-/* Font loaded via next/font in layout.tsx — no duplicate @import needed */
+/* Fonts: app/fonts.css */
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";

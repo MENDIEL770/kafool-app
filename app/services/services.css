@@ -2,7 +2,7 @@
    approved prototype (Main.dc.html). Scoped under .kp so they never leak to the
    rest of the app; loaded only on this route via the component import. */
 
-.kp { width: 100%; box-sizing: border-box; overflow-x: clip; font-family: var(--font-services), 'Noto Sans Hebrew', system-ui, sans-serif; color: #14204A; background: #F3F4F8; line-height: 1.55; }
+.kp { width: 100%; box-sizing: border-box; overflow-x: clip; font-family: var(--font-noto), system-ui, sans-serif; color: #14204A; background: #F3F4F8; line-height: 1.55; }
 .kp a { color: inherit; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .kp h1 { letter-spacing: -.012em; }
 .kp h2 { letter-spacing: -.008em; }

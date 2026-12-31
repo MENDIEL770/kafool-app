@@ -7,6 +7,9 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [{ source: '/services', destination: '/', permanent: false }]
   },
+  async headers() {
+    return [{ source: '/fonts/:file*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] }]
+  },
   images: {
     // modern formats + long cache; enables next/image optimization for our
     // Supabase-hosted media (banners, gallery, logos, plan designs).
