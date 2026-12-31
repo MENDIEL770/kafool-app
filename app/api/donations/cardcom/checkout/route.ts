@@ -52,7 +52,7 @@ export async function POST(req: NextRequest) {
       // No receipt for a postponed charge: nothing was paid yet.
       receipt: methods.receipt && !chargeDate ? {
         description: `תרומה - ${(campaign as { title?: string }).title || ''}`.trim(),
-        name: b.anonymous ? 'תורם אנונימי' : String(b.name || '').trim() || 'תורם',
+        name: String(b.name || '').trim() || 'תורם',
         email: String(b.email || '').trim() || undefined, phone: String(b.phone || '').trim() || undefined,
       } : undefined,
       coinId: 1,

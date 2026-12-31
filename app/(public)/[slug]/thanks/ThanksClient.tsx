@@ -120,11 +120,11 @@ export default function ThanksClient({
       const donor = JSON.parse(raw)
       if (!donor.anonymous && donor.name) setDonorName(donor.name)
       localStorage.removeItem('kafool_donor')
-      if (transactionNumber) {
+      if (transactionNumber && !donor.anonymous) {
         createClient()
           .from('donations')
           .update({
-            donor_name: donor.anonymous ? null : donor.name || null,
+            donor_name: donor.name || null,
             donor_phone: donor.phone || null,
             donor_email: donor.email || null,
             dedication: donor.dedication || null,

@@ -71,11 +71,13 @@ export async function recordJaffaCheckout(supabase: SupabaseClient, checkoutId: 
     const { data: g } = await supabase.from('groups').select('id').eq('campaign_id', c.campaign_id).eq('slug', c.group_slug).maybeSingle()
     groupId = (g as { id?: string } | null)?.id ?? null
   }
-  const [name, phone, email] = c.anonymous ? [null, null, null] : [c.donor_name, c.donor_phone, c.donor_email]
+  // Kept for an anonymous donor too: the flag below hides the name from the public pages.
+  const [name, phone, email] = [c.donor_name, c.donor_phone, c.donor_email]
   const { data: inserted, error } = await supabase.from('donations').insert({
     campaign_id: c.campaign_id, org_id: (campaign as { org_id: string }).org_id, currency: 'ILS', ...totals,
     donor_name: name, donor_phone: phone, donor_email: email, group_id: groupId,
     payment_status: 'completed', payment_type: isHok ? 'hok' : 'one_time', kesher_transaction_id: txn, receipt_url: receiptUrl,
+    ...(c.anonymous ? { custom_data: { anonymous: 'true' } } : {}),
     kesher_raw: { lowProfileId: code, DealNumber: row.DealNumber, RowID: row.RowID, ReceiptNo: row.ReceiptNo, FullAmount: row.FullAmount, RestOfPaymentsInKeva: row.RestOfPaymentsInKeva, Last4: row.Credit4Digit, Brand: row.CreditCardType },
   }).select('id').single()
   // The report and the thank-you page race; the unique transaction id lets one win.

@@ -22,6 +22,7 @@ interface DonationFeedItem extends Partial<Donation> {
   id: string
   amount: number
   donor_name: string | null
+  custom_data?: Record<string, unknown> | null
   created_at: string
   isNew?: boolean
 }
@@ -60,7 +61,7 @@ export default function WarRoomPage() {
       const today = new Date().toISOString().split('T')[0]
 
       const [{ data: recentDons }, { data: topCallers }, { data: grps }, { data: allDons }] = await Promise.all([
-        supabase.from('donations').select('id, amount, donor_name, created_at').eq('campaign_id', activeCampaign.id).eq('payment_status', 'completed').order('created_at', { ascending: false }).limit(10),
+        supabase.from('donations').select('id, amount, donor_name, created_at, custom_data').eq('campaign_id', activeCampaign.id).eq('payment_status', 'completed').order('created_at', { ascending: false }).limit(10),
         supabase.from('callers').select('id, total_donated, profiles(full_name)').eq('org_id', profile.org_id).order('total_donated', { ascending: false }).limit(5),
         supabase.from('groups').select('*').eq('campaign_id', activeCampaign.id).order('raised_amount', { ascending: false }),
         supabase.from('donations').select('id').eq('campaign_id', activeCampaign.id).eq('payment_status', 'completed').gte('created_at', today),
@@ -178,7 +179,7 @@ export default function WarRoomPage() {
                 className={`flex items-center justify-between p-3 rounded-xl transition-all duration-500 ${d.isNew ? 'bg-green-500/30 border border-green-400/50 scale-[1.02]' : 'bg-gray-700'}`}
               >
                 <div>
-                  <div className="font-medium text-gray-100 text-sm">{d.donor_name || 'אנונימי'}</div>
+                  <div className="font-medium text-gray-100 text-sm">{(String(d.custom_data?.anonymous) !== 'true' && d.donor_name) || 'אנונימי'}</div>
                   <div className="text-xs text-gray-400">{new Date(d.created_at).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })}</div>
                 </div>
                 <div className={`font-bold text-lg ${d.isNew ? 'text-green-300' : 'text-green-400'}`}>

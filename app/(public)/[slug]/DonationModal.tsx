@@ -169,6 +169,7 @@ export default function DonationModal({
     paymentMethod: en ? 'Payment method' : 'אמצעי תשלום',
     hokMonths: en ? 'Number of monthly payments' : 'מספר חודשי הוראת הקבע',
     anonymous: en ? 'Anonymous donation' : 'תרומה אנונימית',
+    anonymousNote: en ? 'Your name will not appear on the site. Your details are kept only for the organization and the receipt.' : 'השם לא יופיע באתר. הפרטים נשמרים רק אצל הארגון ולצורך הקבלה.',
     firstName: en ? 'First name' : 'שם',
     lastName: en ? 'Last name' : 'שם משפחה',
     phone: en ? 'Phone' : 'טלפון',
@@ -180,7 +181,7 @@ export default function DonationModal({
     noGroup: en ? 'No group' : 'ללא קבוצה',
     noCreditHold: en ? '* Does not hold your credit limit' : '* לא תופס את מסגרת האשראי',
     continueToPay: en ? 'Continue to payment' : 'המשך לתשלום',
-    fillRequired: en ? 'Please enter name, phone and email to continue (or check "Anonymous donation")' : 'יש למלא שם, טלפון ואימייל כדי להמשיך (או לסמן "תרומה אנונימית")',
+    fillRequired: en ? 'Please enter name, phone and email to continue' : 'יש למלא שם, טלפון ואימייל כדי להמשיך',
     perMonth: en ? '/mo' : 'לחודש',
     months: en ? 'months' : 'חודשים',
     total: en ? 'total' : 'בסך הכל',
@@ -370,9 +371,10 @@ export default function DonationModal({
   const qtyUnit = qtyPrice.unit
   const qtyTotal = qtyField ? quantity * qtyUnit : 0
   const finalAmount = qtyField ? qtyTotal : (amount || Number(customAmount) || 0)
-  // required donor details (unless anonymous): name, phone, email
-  const detailsValid = form.anonymous || (!!form.firstName.trim() && !!form.phone.trim() && !!form.email.trim())
-  // required custom-form fields must be filled (regardless of anonymous)
+  // required donor details: name, phone, email. Also when anonymous: the organization
+  // and the receipt need them, only the public pages don't show the name.
+  const detailsValid = !!form.firstName.trim() && !!form.phone.trim() && !!form.email.trim()
+  // required custom-form fields must be filled
   const customValid = !activeForm || activeForm.fields.filter(f => f.required && f.type !== 'quantity').every(f => (customValues[f.id] || '').trim())
   const canProceed = finalAmount > 0 && detailsValid && customValid && (!postponed || validChargeDate(chargeDate))
 
@@ -442,7 +444,8 @@ export default function DonationModal({
             phone: form.phone || null,
             amount: finalAmount,
             groupSlug: selectedGroupSlug || null,
-            customData: labeled,
+            // Travels with the name, so whoever recovers the name also learns to hide it.
+            customData: form.anonymous ? { ...labeled, anonymous: 'true' } : labeled,
             donorName,
             paymentMethod,
             donorEmail: form.email || null,
@@ -472,6 +475,7 @@ export default function DonationModal({
           email: form.email,
           recurring: paymentMethod === 'hok',
           months: paymentMethod === 'hok' ? months : 0,
+          anonymous: form.anonymous,
           currency,
         }),
       })
@@ -588,7 +592,7 @@ export default function DonationModal({
     // Encode the group into addactiondata (campaignId|groupSlug) - Kesher echoes
     // it back as addData on the webhook, so Bit/bank donations get group-attributed
     // even without returning to /thanks (Kesher doesn't echo the raw `group` param).
-    params.set('addactiondata', campaign.id + (selectedGroupSlug ? `|${selectedGroupSlug}` : ''))
+    params.set('addactiondata', campaign.id + (selectedGroupSlug || form.anonymous ? `|${selectedGroupSlug || ''}` : '') + (form.anonymous ? '|anon' : ''))
     // Nedarim-hosted payment pages route their server CallBack by Param1/Param2,
     // so the webhook can attach the donation to the right campaign/group.
     params.set('Param1', campaign.id)
@@ -602,7 +606,7 @@ export default function DonationModal({
       if (name) sParams.set('dn', name)
       if (form.phone) sParams.set('dp', form.phone)
       if (form.email) sParams.set('de', form.email)
-    }
+    } else sParams.set('da', '1') // no details in the link: the server takes them from the saved intent
     if (form.dedication) sParams.set('dd', form.dedication)
     if (selectedGroupSlug) sParams.set('dg', selectedGroupSlug)
     // Standing order: carry type + monthly amount + #months so the thanks page
@@ -915,36 +919,36 @@ export default function DonationModal({
                 <span className="text-sm text-gray-600">{T.anonymous}</span>
               </label>
 
-              {!form.anonymous && (
-                <>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="space-y-1">
-                      <label className="text-xs font-medium text-gray-500">{T.firstName} <span className="text-red-400">*</span></label>
-                      <input value={form.firstName} onChange={e => setField('firstName', e.target.value)}
-                        className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-400" />
-                    </div>
-                    <div className="space-y-1">
-                      <label className="text-xs font-medium text-gray-500">{T.lastName}</label>
-                      <input value={form.lastName} onChange={e => setField('lastName', e.target.value)}
-                        className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-400" />
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="space-y-1">
-                      <label className="text-xs font-medium text-gray-500">{T.phone} <span className="text-red-400">*</span></label>
-                      <input type="tel" value={form.phone} onChange={e => setField('phone', e.target.value)}
-                        className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-400"
-                        dir="ltr" placeholder="050-0000000" />
-                    </div>
-                    <div className="space-y-1">
-                      <label className="text-xs font-medium text-gray-500">{T.email} <span className="text-red-400">*</span></label>
-                      <input type="email" value={form.email} onChange={e => setField('email', e.target.value)}
-                        className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-400"
-                        dir="ltr" placeholder="you@example.com" />
-                    </div>
-                  </div>
-                </>
+              {form.anonymous && (
+                <p className="text-xs text-gray-500 -mt-2">{T.anonymousNote}</p>
               )}
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <label className="text-xs font-medium text-gray-500">{T.firstName} <span className="text-red-400">*</span></label>
+                  <input value={form.firstName} onChange={e => setField('firstName', e.target.value)}
+                    className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-400" />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-xs font-medium text-gray-500">{T.lastName}</label>
+                  <input value={form.lastName} onChange={e => setField('lastName', e.target.value)}
+                    className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-400" />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <label className="text-xs font-medium text-gray-500">{T.phone} <span className="text-red-400">*</span></label>
+                  <input type="tel" value={form.phone} onChange={e => setField('phone', e.target.value)}
+                    className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-400"
+                    dir="ltr" placeholder="050-0000000" />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-xs font-medium text-gray-500">{T.email} <span className="text-red-400">*</span></label>
+                  <input type="email" value={form.email} onChange={e => setField('email', e.target.value)}
+                    className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-400"
+                    dir="ltr" placeholder="you@example.com" />
+                </div>
+              </div>
 
               <div className="space-y-1">
                 <label className="text-xs font-medium text-gray-500">
@@ -1076,7 +1080,7 @@ export default function DonationModal({
                 </p>
               )}
 
-              {finalAmount > 0 && !form.anonymous && !detailsValid && (
+              {finalAmount > 0 && !detailsValid && (
                 <p className="text-center text-xs text-amber-600 -mt-1">
                   {T.fillRequired}
                 </p>

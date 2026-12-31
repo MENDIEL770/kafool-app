@@ -70,7 +70,10 @@ export async function attachCustomData(
         // was already set (e.g. a manual order).
         const rawMethod = String((match.custom_data as Record<string, unknown>).__method || '')
         if (rawMethod && !clean.payment_method) clean.payment_method = rawMethod
-        await supabase.from('donations').update({ custom_data: clean }).eq('id', args.donationId)
+        // What the payment itself recorded (anonymous, original currency) wins over the form.
+        const { data: don } = await supabase.from('donations').select('custom_data').eq('id', args.donationId).maybeSingle()
+        const own = (don as { custom_data?: Record<string, unknown> | null } | null)?.custom_data || {}
+        await supabase.from('donations').update({ custom_data: { ...clean, ...own } }).eq('id', args.donationId)
       }
       // Only trust the intent's email template on a STRONG (phone+amount) match.
       // An amount-only match could be a different donor's planted intent, so we

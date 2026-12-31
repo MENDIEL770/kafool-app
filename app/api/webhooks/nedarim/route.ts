@@ -107,6 +107,7 @@ async function handle(body: Record<string, unknown>, ip: string): Promise<string
   let donorName  = pick(body, 'ClientName', 'Name') || null
   let donorPhone = pick(body, 'Phone', 'Tel') || null
   let donorEmail = pick(body, 'Mail', 'Email') || null
+  let anon = false
 
   // Fallback: if Nedarim didn't include the donor name, recover it from the intent
   // the donor filled right before paying (match by monthly amount, recent window).
@@ -125,6 +126,7 @@ async function handle(body: Record<string, unknown>, ip: string): Promise<string
     if (match) {
       const cd = (match.custom_data as Record<string, unknown>) || {}
       donorName = String(cd.__name || '').trim() || null
+      anon = cd.anonymous === 'true'
       donorPhone = donorPhone || (match.phone as string) || null
       donorEmail = donorEmail || (match.donor_email as string) || null
     }
@@ -157,6 +159,7 @@ async function handle(body: Record<string, unknown>, ip: string): Promise<string
       installments: isHok && months > 0 ? months : null,
       monthly_amount: isHok ? monthly : null,
       kesher_raw: body,
+      ...(anon ? { custom_data: { anonymous: 'true' } } : {}),
     }).select('id').single()
     // re-attach custom-form values captured before payment (matched by phone+amount)
     if (inserted) {

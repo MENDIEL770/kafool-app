@@ -60,6 +60,7 @@ export default async function ThanksPage({
       .eq('kesher_transaction_id', transactionNumber)
       .maybeSingle()
     const isNew = !existing
+    const anon = sp.da === '1'   // anonymous: shown to the org, hidden on the public pages
 
     // פרטי התורם מגיעים על ה-successurl (dn/dp/de/dd/dg) ונשמרים בצד השרת
     const donorName = (sp.dn || '').trim() || null
@@ -89,9 +90,10 @@ export default async function ThanksPage({
       campaign_id: campaign.id,
       org_id: campaign.org_id,
       amount: recordedAmount,
-      donor_name: donorName,
-      donor_phone: donorPhone,
-      donor_email: donorEmail,
+      // Only what the link carries, so a row the webhook already filled isn't emptied.
+      ...(donorName ? { donor_name: donorName } : {}),
+      ...(donorPhone ? { donor_phone: donorPhone } : {}),
+      ...(donorEmail ? { donor_email: donorEmail } : {}),
       dedication,
       group_id: groupId,
       kesher_transaction_id: transactionNumber,
@@ -102,6 +104,7 @@ export default async function ThanksPage({
       kesher_raw: sp,
     }
     if (receiptUrl) row.receipt_url = receiptUrl
+    if (anon && isNew) row.custom_data = { anonymous: 'true' }
     type SavedRow = { id: string; custom_data: Record<string, unknown> | null }
     let saved: SavedRow | null = null
     {
@@ -126,28 +129,35 @@ export default async function ThanksPage({
       const sinceIso = new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString()
       const { data: intents } = await supabaseService
         .from('donation_intents')
-        .select('phone, amount, custom_data, created_at')
+        .select('phone, donor_email, amount, custom_data, created_at')
         .eq('campaign_id', campaign.id)
         .gte('created_at', sinceIso)
         .order('created_at', { ascending: false })
         .limit(50)
       const norm = (p?: string | null) => (p || '').replace(/\D/g, '').replace(/^0/, '972')
       const wantPhone = norm(donorPhone)
-      const amt = Math.round(recordedAmount)
+      const amt = Math.round(isHok ? monthly : recordedAmount)   // the intent holds the monthly amount
+      const same = (intents || []).filter(i => ((i.custom_data as Record<string, unknown> | null)?.anonymous === 'true') === anon)
       const match =
-        (intents || []).find(i => wantPhone && norm(i.phone as string) === wantPhone && Math.round(Number(i.amount) || 0) === amt)
-        || (intents || []).find(i => Math.round(Number(i.amount) || 0) === amt)
+        same.find(i => wantPhone && norm(i.phone as string) === wantPhone && Math.round(Number(i.amount) || 0) === amt)
+        || same.find(i => Math.round(Number(i.amount) || 0) === amt)
       const cd = match?.custom_data as Record<string, unknown> | null
+
+      if (anon && isNew && cd) {
+        await supabaseService.from('donations').update({
+          donor_name: String(cd.__name || '').trim() || null, donor_phone: match?.phone || null, donor_email: match?.donor_email || null,
+        }).eq('id', saved.id)
+      }
 
       // Fill custom_data from the intent when the row has none yet (fills empties
       // only, never overwrites; drops reserved __ keys).
-      if (cd && (!saved.custom_data || Object.keys(saved.custom_data).length === 0)) {
+      if (cd && (!saved.custom_data || Object.keys(saved.custom_data).filter(k => k !== 'anonymous').length === 0)) {
         const clean = Object.fromEntries(Object.entries(cd).filter(([k]) => !k.startsWith('__')))
         // Persist how the donation came in (credit / Bit / bank / הו"ק).
         const rawMethod = String(cd.__method || '') || (isHok ? 'hok' : '')
         if (rawMethod && !clean.payment_method) clean.payment_method = rawMethod
         if (Object.keys(clean).length > 0) {
-          await supabaseService.from('donations').update({ custom_data: clean }).eq('id', saved.id)
+          await supabaseService.from('donations').update({ custom_data: { ...clean, ...(saved.custom_data || {}) } }).eq('id', saved.id)
         }
       }
 
