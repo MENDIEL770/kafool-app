@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { preload } from "react-dom";
 import "./globals.css";
-import "./fonts.css"; // Noto Sans Hebrew (the site font) and Rubik, from public/fonts
+import "./fonts.css"; // Noto Sans Hebrew, the only site font, from public/fonts
 import GlobalEffects from "@/components/ui/GlobalEffects";
 
 export const metadata: Metadata = {

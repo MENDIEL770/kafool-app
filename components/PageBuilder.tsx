@@ -758,10 +758,10 @@ export default function PageBuilder({ campaigns = [] }: { campaigns?: BuilderCam
               <p className="text-xs font-bold text-gray-500 mb-2 uppercase tracking-wide">פונט</p>
               <div className="space-y-2">
                 <select className={inputCls} value={design.titleFont} onChange={e => setD('titleFont', e.target.value)}>
-                  {['Heebo', 'Rubik', 'Frank Ruhl Libre', 'Assistant'].map(f => <option key={f}>{f}</option>)}
+                  {['Noto Sans Hebrew', 'Heebo', 'Frank Ruhl Libre', 'Assistant'].map(f => <option key={f}>{f}</option>)}
                 </select>
                 <select className={inputCls} value={design.bodyFont} onChange={e => setD('bodyFont', e.target.value)}>
-                  {['Rubik', 'Heebo', 'Open Sans', 'Noto Sans Hebrew'].map(f => <option key={f}>{f}</option>)}
+                  {['Noto Sans Hebrew', 'Heebo', 'Open Sans'].map(f => <option key={f}>{f}</option>)}
                 </select>
               </div>
             </div>
@@ -850,10 +850,10 @@ export default function PageBuilder({ campaigns = [] }: { campaigns?: BuilderCam
             <p className="text-xs font-bold text-gray-500 mb-2 uppercase tracking-wide">פונט</p>
             <div className="space-y-2">
               <select className={inputCls} value={design.titleFont} onChange={e => setD('titleFont', e.target.value)}>
-                {['Heebo', 'Rubik', 'Frank Ruhl Libre', 'Assistant'].map(f => <option key={f}>{f}</option>)}
+                {['Noto Sans Hebrew', 'Heebo', 'Frank Ruhl Libre', 'Assistant'].map(f => <option key={f}>{f}</option>)}
               </select>
               <select className={inputCls} value={design.bodyFont} onChange={e => setD('bodyFont', e.target.value)}>
-                {['Rubik', 'Heebo', 'Open Sans', 'Noto Sans Hebrew'].map(f => <option key={f}>{f}</option>)}
+                {['Noto Sans Hebrew', 'Heebo', 'Open Sans'].map(f => <option key={f}>{f}</option>)}
               </select>
             </div>
           </div>
