@@ -89,6 +89,27 @@ interface Props {
   presetCustomData?: Record<string, string>   // extra labeled data to attach to the donation (e.g. kaparot names/souls)
 }
 
+/** A small spinner, so a slow payment page doesn't look stuck. */
+function PaymentLoading({ text, color }: { text: string; color: string }) {
+  return (
+    <div role="status" className="flex h-full min-h-40 flex-col items-center justify-center gap-3 px-5 text-sm text-gray-500">
+      <Loader2 className="h-8 w-8 animate-spin" style={{ color }} aria-hidden />
+      {text}
+    </div>
+  )
+}
+
+/** The provider's page. The spinner stays until the page itself has loaded. */
+function PaymentFrame({ src, title, loading, color }: { src: string; title: string; loading: string; color: string }) {
+  const [loaded, setLoaded] = useState('')
+  return (
+    <div className="relative min-h-0 flex-1">
+      <iframe src={src} onLoad={() => setLoaded(src)} className="absolute inset-0 block h-full w-full border-0" title={title} allow="payment" scrolling="yes" />
+      {loaded !== src && <div className="pointer-events-none absolute inset-0 bg-white"><PaymentLoading text={loading} color={color} /></div>}
+    </div>
+  )
+}
+
 export default function DonationModal({
   isOpen,
   onClose,
@@ -141,6 +162,7 @@ export default function DonationModal({
   const en = lang === 'en'
   const T = {
     securePay: en ? 'Secure payment' : 'תשלום מאובטח',
+    loadingPay: en ? 'Loading secure payment…' : 'טוען תשלום מאובטח…',
     donorDetails: en ? 'Donor details' : 'פרטי התורם',
     amountLabel: en ? 'Donation amount' : 'סכום התרומה',
     amountPh: en ? 'Enter amount...' : 'הזן סכום...',
@@ -599,7 +621,7 @@ export default function DonationModal({
   if (!isOpen) return null
 
   // The provider's page gets the whole phone screen, with one scroll: its own.
-  const framed = step === 'payment' && !isForeign && (isCardcom ? !!cardcomUrl : /^https?:/.test(buildPaymentUrl()))
+  const framed = step === 'payment' && !isForeign && (isCardcom ? !cardcomError : /^https?:/.test(buildPaymentUrl()))
 
   return (
     <div
@@ -1103,13 +1125,13 @@ export default function DonationModal({
               </div>
             ) : cardcomUrl ? (
               <div className="flex h-full flex-col">
-                <iframe src={cardcomUrl} className="block w-full min-h-0 flex-1 border-0" title={T.securePay} allow="payment" />
+                <PaymentFrame src={cardcomUrl} title={T.securePay} loading={T.loadingPay} color={primaryColor} />
                 <div className="shrink-0 border-t border-gray-100 px-5 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] text-center">
                   <button onClick={() => setStep('details')} className="min-h-10 text-sm text-gray-500 hover:text-gray-700">{T.backToDetails}</button>
                 </div>
               </div>
             ) : (
-              <div className="px-5 py-16 text-center text-gray-400 text-sm">{en ? 'Loading secure payment…' : 'טוען תשלום מאובטח…'}</div>
+              <PaymentLoading text={T.loadingPay} color={primaryColor} />
             )
           )}
 
@@ -1143,7 +1165,7 @@ export default function DonationModal({
                     </p>
                   </div>
                 )}
-                <iframe src={payUrl} className="block w-full min-h-0 flex-1 border-0" title={T.securePay} allow="payment" scrolling="yes" />
+                <PaymentFrame src={payUrl} title={T.securePay} loading={T.loadingPay} color={primaryColor} />
                 <div className="shrink-0 border-t border-gray-100 px-5 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] text-center">
                   <button onClick={() => setStep('details')} className="text-xs text-gray-400 hover:text-gray-600">
                     {T.backToDetails}
