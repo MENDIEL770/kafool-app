@@ -1,13 +1,10 @@
 import type { Metadata } from 'next'
-import { Noto_Sans_Hebrew } from 'next/font/google'
 import { notFound } from 'next/navigation'
 import { createClient as createAdmin } from '@supabase/supabase-js'
 import '../../services/services.css'
 import { Mark } from '../../services/_svg'
 import Report from '../../services/Report'
 import type { ReportSnapshot } from '@/lib/services/report'
-
-const rubik = Noto_Sans_Hebrew({ subsets: ['hebrew', 'latin'], weight: ['400', '500', '600', '700'], display: 'swap', variable: '--font-services' })
 
 // Personal report — never indexed, never listed. Each page loads ONLY the row
 // for its token, server-side with the service role (the leads table has RLS on
@@ -35,7 +32,7 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
   if (!loaded) notFound()
 
   return (
-    <div className={'kp ' + rubik.variable} dir="rtl" style={{ minHeight: '100vh' }}>
+    <div className="kp" dir="rtl" style={{ minHeight: '100vh' }}>
       <header style={{ maxWidth: 860, margin: '0 auto', boxSizing: 'border-box', padding: 'clamp(40px,8vw,72px) 24px clamp(20px,4vw,32px)', textAlign: 'center' }}>
         <Mark center />
         <p style={{ margin: 0, color: '#FF7A63', fontSize: 'clamp(15px,1.6vw,18px)' }}>דוח מוכנות אישי</p>

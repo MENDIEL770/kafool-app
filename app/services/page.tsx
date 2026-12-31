@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import { Noto_Sans_Hebrew } from 'next/font/google'
 import Image from 'next/image'
 import './services.css'
 import { Mark, NavLogo, WaIcon } from './_svg'
@@ -7,8 +6,6 @@ import Quiz from './Quiz'
 import ContactForm from './ContactForm'
 import ServicesRuntime from './ServicesRuntime'
 import SiteFooterLinks from '@/components/site/SiteFooterLinks'
-
-const noto = Noto_Sans_Hebrew({ subsets: ['hebrew', 'latin'], weight: ['400', '500', '600', '700', '800'], display: 'swap', variable: '--font-services' })
 
 const WA = 'https://wa.me/972535035770?text=' + encodeURIComponent('שלום, אני רוצה לשמוע על שירות הקמפיין המלא של כפול.')
 
@@ -45,7 +42,7 @@ function Cta({ links, dark = false, pad = '0 24px' }: { links: { href: string; l
 
 export default function ServicesPage() {
   return (
-    <div className={'kp ' + noto.variable} dir="rtl" id="top" style={{ position: 'relative' }}>
+    <div className="kp" dir="rtl" id="top" style={{ position: 'relative' }}>
       <ServicesRuntime />
 
       {/* Top nav — sits over the hero and scrolls away with it */}
